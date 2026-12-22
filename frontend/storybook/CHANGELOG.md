@@ -1,5 +1,12 @@
 # @cat-factory/storybook
 
+## 0.0.28
+
+### Patch Changes
+
+- Updated dependencies [739bde5]
+  - @cat-factory/app@0.330.1
+
 ## 0.0.27
 
 ### Patch Changes
