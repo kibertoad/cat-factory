@@ -37,6 +37,12 @@ import { buildExecutionService } from './container/execution-service.js'
 import type {} from '@cat-factory/kernel'
 
 import { ServiceMountService } from './modules/services/ServiceMountService.js'
+import { ProjectService } from './modules/projects/ProjectService.js'
+import type { ProjectDefinitionPublisher } from './modules/projects/ProjectDefinitionPublisher.js'
+import type { ProjectOutcomeReader } from './modules/projects/ProjectOutcomeReader.js'
+import type { ProjectBoardViews } from './modules/projects/ProjectBoardViews.js'
+import type { OutcomeStoragePolicyService } from './modules/projects/OutcomeStoragePolicyService.js'
+import type { TaskProjectLinkService } from './modules/projects/TaskProjectLinkService.js'
 import { createInlineUseCaseService } from './container/use-case-service.js'
 import type { InlineUseCaseService } from './modules/useCases/InlineUseCaseService.js'
 
@@ -139,6 +145,12 @@ import type {
   PromptFragmentSource,
   ResolveRunInitiatorToken,
   TaskTypeRegistry,
+  ProjectKindRegistry,
+  ProjectKindSource,
+  ProjectDefinitionRegistry,
+  ProjectKindModuleRegistry,
+  ProjectDefinitionSource,
+  ProjectRecordRepository,
   VcsWebUrls,
 } from '@cat-factory/kernel'
 
@@ -401,6 +413,16 @@ export interface CoreSpine {
    * (`customTaskTypes`) reads the SAME instance, and the facade passes it to `validateRegistrations`.
    */
   taskTypeRegistry: TaskTypeRegistry
+  /** The project-kind registry the engine resolved; the facade validates and serves it. */
+  projectKindRegistry: ProjectKindRegistry
+  /** Where project kinds are read from: the registry above, or a mothership node's remote source. */
+  projectKinds: ProjectKindSource
+  /** The project-kind module registry the engine resolved: each kind's code half. */
+  projectKindModuleRegistry: ProjectKindModuleRegistry
+  /** The project-definition registry the engine resolved; the mothership serves it to nodes. */
+  projectDefinitionRegistry: ProjectDefinitionRegistry
+  /** The one read of project definitions, registered and stored. */
+  projectDefinitions: ProjectDefinitionSource
   /**
    * The app-owned inline use-case registry the engine resolved (the facade's injected instance,
    * else the empty default). Re-exposed so the facade passes the SAME instance to
@@ -720,6 +742,8 @@ export interface OptionalCoreModules {
   trackerWebhook?: TrackerWebhookModule
   /** Present only when the service + mount repositories are wired (in-org sharing). */
   services?: ServicesModule
+  /** Present only when the project, service and mount repositories are wired. */
+  projects?: ProjectsModule
 }
 
 /**
@@ -731,6 +755,26 @@ export interface Core extends CoreSpine, OptionalCoreModules {}
 
 export interface ServicesModule {
   service: ServiceMountService
+}
+
+export interface ProjectsModule {
+  service: ProjectService
+  /** Every project's own records: its pin, outcome sequence and outcomes. */
+  records: ProjectRecordRepository
+  /** The definitions a project can pin, every kind's. */
+  definitions: ProjectDefinitionSource
+  /** Each kind's code half, for what only the kind understands. */
+  modules: ProjectKindModuleRegistry
+  /** A project's outcomes and its kind's view of them, as the public API serves them. */
+  outcomes: ProjectOutcomeReader
+  /** A project as a board reads it: outcomes with where each body lives, readiness, the view. */
+  views: ProjectBoardViews
+  /** The outcome-storage policy tiers. Absent when the facade wires no policy store. */
+  storagePolicy?: OutcomeStoragePolicyService
+  /** Absent when the facade wires no definition store. */
+  publisher?: ProjectDefinitionPublisher
+  /** Projects linked to tasks as context. Absent when the facade wires no link store. */
+  taskLinks?: TaskProjectLinkService
 }
 
 /** Assemble the in-org service-sharing module when its repositories are wired. */
@@ -762,6 +806,11 @@ export function createCore(injected: CoreDependencies): Core {
     delegatedExecutorRegistry,
     pipelineRegistry,
     taskTypeRegistry,
+    projectKindRegistry,
+    projectKinds,
+    projectKindModuleRegistry,
+    projectDefinitionRegistry,
+    projectDefinitions,
     inlineUseCaseRegistry,
     foundationalServiceRegistry,
     binaryGeneratorRegistry,
@@ -823,6 +872,10 @@ export function createCore(injected: CoreDependencies): Core {
       taskTypeRegistry,
       pipelineRegistry,
       promptFragments,
+      projectKinds,
+      projectDefinitions,
+      registeredProjectDefinitions: runtime.registeredProjectDefinitions,
+      projectKindModules: projectKindModuleRegistry,
       getSpendService: () => spendServiceRef,
       getEnvironmentHandlerSeeder: () => environmentHandlerSeederRef,
       getSharedStackSeeder: () => sharedStackSeederRef,
@@ -924,6 +977,7 @@ export function createCore(injected: CoreDependencies): Core {
     blueprintReconciler,
     platform,
     collaborators,
+    taskProjectLinks: modules.get('projects')?.taskLinks,
   })
 
   // The modules that depend on the assembled engine (they drive `executionService`, or feed the
@@ -973,6 +1027,11 @@ export function createCore(injected: CoreDependencies): Core {
     delegatedExecutorRegistry,
     pipelineRegistry,
     taskTypeRegistry,
+    projectKindRegistry,
+    projectKinds,
+    projectKindModuleRegistry,
+    projectDefinitionRegistry,
+    projectDefinitions,
     inlineUseCaseRegistry,
     inlineUseCases,
     foundationalServiceRegistry,

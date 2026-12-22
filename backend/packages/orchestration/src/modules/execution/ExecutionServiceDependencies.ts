@@ -1,3 +1,5 @@
+import type { LinkedProjectsResolver } from './linked-context.js'
+import type { RefinedRequirementsWriteback } from './review-kinds.js'
 import type {
   AccountRepository,
   AgentExecutor,
@@ -43,6 +45,7 @@ import type {
   PullRequestMerger,
   RequirementReviewRepository,
   ResolveBinaryArtifactStore,
+  BinaryArtifactBlockIndex,
   ResolveRunRepoContext,
   RiskPolicyCacheValue,
   WorkspaceRiskPolicyReader,
@@ -90,6 +93,7 @@ import type { FoundationalServiceResolver } from './run-foundational-services.js
 import type { ForkChatService } from './ForkChatService.js'
 import type { KaizenScheduler } from './RunStateMachine.js'
 import type { TesterQualityReviewer } from './TesterQualityReviewService.js'
+import type { ProjectStepController } from '../projects/ProjectStepController.js'
 
 // The injected collaborator contract of the {@link ExecutionService} — the engine's single
 // `dependencies` object, split out of `ExecutionService.ts` so a ~350-line declaration block
@@ -250,6 +254,11 @@ export interface ExecutionServiceDependencies {
    * no refresh and no freshness note.
    */
   documentRefresher?: LinkedDocumentRefresher
+  /**
+   * Optional: the projects linked to a block as context, rendered by their kinds. Forwarded to
+   * {@link AgentContextBuilder}; absent → no project is read.
+   */
+  linkedProjects?: LinkedProjectsResolver
   /**
    * Optional: when the task-source integration is configured, tracker issues
    * linked to a block are resolved here and fed to the agent as extra context.
@@ -446,6 +455,8 @@ export interface ExecutionServiceDependencies {
    * is nowhere to read screenshots from.
    */
   resolveBinaryArtifactStore?: ResolveBinaryArtifactStore
+  /** Optional: the artifact metadata alone, see `CoreDependencies.binaryArtifactIndex`. */
+  binaryArtifactIndex?: BinaryArtifactBlockIndex
   /**
    * Optional: tears down ephemeral environments. Wired alongside
    * {@link environmentProvisioning}; the `human-test` gate uses it to destroy an env on
@@ -591,6 +602,12 @@ export interface ExecutionServiceDependencies {
    */
   issueWriteback?: IssueWritebackProvider
   /**
+   * Optional: the opt-in refined-requirements writeback, fired as a requirements review settles
+   * (the requirements module's `RefinedRequirementsPublisher`). Absent: the gate settles exactly
+   * as before.
+   */
+  refinedRequirementsWriteback?: RefinedRequirementsWriteback
+  /**
    * Optional: the recurring `bug-intake` step's read-and-claim helper. When wired, a `bug-intake`
    * step pulls one matching open issue from the schedule's configured tracker board, claims it, and
    * seeds the reused block from it; absent (no task sources wired) → the step is a no-op that
@@ -657,6 +674,11 @@ export interface ExecutionServiceDependencies {
    * which is the same degradation the initiative loop's spawn takes.
    */
   serviceRepository?: ServiceRepository
+  /**
+   * Optional: the engine half of a project task's run (its brief, checkpoint and outcome).
+   * Absent when project persistence is not wired, and then no project step resolves.
+   */
+  projectStep?: ProjectStepController
   /**
    * Optional: the settled-gate projection behind the operator dashboard's gate/CI-fixer
    * attempt statistics. Written best-effort when a polling gate reaches a terminal verdict.

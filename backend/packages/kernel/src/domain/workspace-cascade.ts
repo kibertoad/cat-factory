@@ -29,9 +29,9 @@
  *
  * Deliberately EXCLUDED (handled specially, NOT by this list):
  * - `workspaces` — the root row, deleted LAST after everything it owns.
- * - `workspace_services` — the board↔service mount join, reclaimed by the bespoke
- *   two-variant handling (every board's mount of a service this board homes, plus
- *   this board's own mounts of services homed elsewhere).
+ * - `workspace_mounts`: the board-to-subject mount join, reclaimed by the bespoke
+ *   two-variant handling (every board's mount of a subject this board homes, plus
+ *   this board's own mounts of subjects homed elsewhere).
  * - `services` — account-scoped (no `workspace_id`; keyed by frame block), re-homed
  *   or reclaimed by the bespoke shared-service handling that must precede `blocks`.
  * - `spend_days`: the durable cost-attribution rollup, deliberately NOT reclaimed at all
@@ -98,7 +98,6 @@ export const WORKSPACE_SCOPED_TABLES = [
   'release_health_configs',
   'requirement_reviews',
   'risk_policy_suppressions',
-  'review_question_posts',
   'runner_pool_connections',
   'service_catalog_connections',
   'shared_stacks',
@@ -116,6 +115,7 @@ export const WORKSPACE_SCOPED_TABLES = [
   'workspace_fragment_defaults',
   'workspace_members',
   'workspace_settings',
+  'writeback_posts',
 ] as const
 
 export type WorkspaceScopedTable = (typeof WORKSPACE_SCOPED_TABLES)[number]
@@ -152,14 +152,19 @@ export type WorkspaceScopedTable = (typeof WORKSPACE_SCOPED_TABLES)[number]
  * fold (`SpendRollupRepository.rollupWorkspaceSpendDays`) BEFORE this cascade runs, so what the
  * table keeps of a deleted board ends where the board did.
  *
+ * `task_project_links` is reclaimed by bespoke handling, like the mounts: a link is keyed by the
+ * board of the task that holds it, but a link to a project this board homes can sit on ANY board,
+ * so the delete drops this board's own links AND every link to the projects it homes.
+ *
  * `directory_changes` is KEPT too, and for a stricter reason: the board's deletion is itself a
  * change the feed must publish. The delete appends the board's own change and one per member and
  * repo row it is about to remove, so an external mirror learns they are gone; reclaiming those rows
  * in the same batch would erase the only record of it. The feed's retention prunes them.
  */
 export const WORKSPACE_CASCADE_SPECIAL_TABLES = [
-  'workspace_services',
+  'workspace_mounts',
   'binary_artifacts',
   'spend_days',
   'directory_changes',
+  'task_project_links',
 ] as const

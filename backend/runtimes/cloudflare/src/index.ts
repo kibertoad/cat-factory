@@ -109,9 +109,13 @@ import {
   defaultPipelineRegistry,
   defaultInlineUseCaseRegistry,
   defaultTaskTypeRegistry,
+  defaultProjectKindRegistry,
+  ProjectDefinitionRegistry,
+  defaultProjectKindModuleRegistry,
   describeError,
 } from '@cat-factory/kernel'
 import { D1WorkspaceRepository } from './infrastructure/repositories/D1WorkspaceRepository'
+import { D1BlockRepository } from './infrastructure/repositories/D1BlockRepository'
 import { D1WorkspaceSettingsRepository } from './infrastructure/repositories/D1WorkspaceSettingsRepository'
 import { D1KeyFingerprintStore } from './infrastructure/repositories/D1KeyFingerprintStore'
 import {
@@ -201,6 +205,14 @@ export { PipelineRegistry, defaultPipelineRegistry } from '@cat-factory/kernel'
 // reference, and injects it via the `taskTypeRegistry` override — the SPA renders each as a
 // first-class create-task choice + card badge (snapshot `customTaskTypes`).
 export { TaskTypeRegistry, defaultTaskTypeRegistry } from '@cat-factory/kernel'
+export {
+  ProjectKindRegistry,
+  ProjectKindModuleRegistry,
+  ProjectDefinitionRegistry,
+  defaultProjectDefinitionRegistry,
+  defaultProjectKindModuleRegistry,
+  defaultProjectKindRegistry,
+} from '@cat-factory/kernel'
 // Installation-level extension point for INLINE USE CASES (the same DI seam again): a deployment
 // news a `defaultInlineUseCaseRegistry()`, registers its non-container model operations on it by
 // reference, and injects it via the `inlineUseCaseRegistry` override, so `/api/v1/use-cases`
@@ -397,6 +409,7 @@ export {
   INITIATIVE_PIPELINE_ID,
   INITIATIVE_DOCS_PIPELINE_ID,
   BUILD_PIPELINE_ID,
+  RESEARCH_PIPELINE_ID,
   SIMPLE_PIPELINE_ID,
   ADAPTIVE_BUILD_PIPELINE_ID,
   COMPLEX_BUILD_PIPELINE_ID,
@@ -462,6 +475,8 @@ export { DEFAULT_MODEL_PRESET_ID, MODEL_PRESET_SEED_IDS } from '@cat-factory/ker
  * in, exactly as it would through `start({ … })` / `startLocal({ … })` on the other two facades.
  */
 export function resolveEntryRegistries(overrides: Partial<CoreDependencies>) {
+  // Resolved once: the definition registry below validates exactly the kinds these modules hold.
+  const modules = overrides.projectKindModuleRegistry ?? defaultProjectKindModuleRegistry()
   return {
     // Custom agent kinds (the built-ins plus anything a deployment registered by reference). Our
     // OWN default carries the opt-in Nuxt UI capability, and this is the instance both boot
@@ -484,6 +499,14 @@ export function resolveEntryRegistries(overrides: Partial<CoreDependencies>) {
     pipelineRegistry: overrides.pipelineRegistry ?? defaultPipelineRegistry(),
     // Custom task types (empty by default); registered ones surface in the snapshot.
     taskTypeRegistry: overrides.taskTypeRegistry ?? defaultTaskTypeRegistry(),
+    // Project kinds (empty by default); registered ones are offered on the board.
+    projectKindRegistry: overrides.projectKindRegistry ?? defaultProjectKindRegistry(),
+    // Project kind modules (the built-in kinds' by default): each kind's code half.
+    projectKindModuleRegistry: modules,
+    // Project definitions shipped in code (empty by default, validating the kinds above); a
+    // project pins one at creation.
+    projectDefinitionRegistry:
+      overrides.projectDefinitionRegistry ?? new ProjectDefinitionRegistry(modules.all()),
     // Inline use cases (empty by default); registered ones are published and invocable over
     // `/api/v1/use-cases`, and a malformed registration fails boot rather than a first invocation.
     inlineUseCaseRegistry: overrides.inlineUseCaseRegistry ?? defaultInlineUseCaseRegistry(),
@@ -716,6 +739,7 @@ function runDailyRetentionSweeps(env: Env, tick: SweepTick, clock: SystemClock):
             .then(
               (s) => s?.artifactRetentionDays ?? DEFAULT_WORKSPACE_SETTINGS.artifactRetentionDays,
             ),
+        findBlocks: (blockIds) => new D1BlockRepository({ db: env.DB }).findByIds(blockIds),
         now: clock.now(),
       }).then((removed) =>
         logger.info('artifact retention sweep complete', {

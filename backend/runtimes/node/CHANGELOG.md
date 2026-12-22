@@ -1,5 +1,462 @@
 # @cat-factory/node-server
 
+## 0.249.0
+
+### Minor Changes
+
+- c153f58: A project pins a definition of its own kind when it is created. A project kind declares whether
+  its projects pin one (`definition: 'required' | 'optional'`), and creating such a project takes a
+  `definition` field naming the key, an optional version (the highest by default) and the values for
+  the definition's `inputs`. The project records the definition's version and content hash. The
+  refusals are `project_definition_required`, `project_definition_not_accepted`,
+  `project_definition_not_found` and `project_definition_inputs_invalid`.
+  
+  Definitions are read through one port, `ProjectDefinitionSource`, keyed by kind: the ones a
+  deployment registers in code on a `ProjectDefinitionRegistry` (a new option on `start()`,
+  `startLocal()` and the Worker, constructed with each kind's spec validator) composed with an
+  account's stored ones. A mothership-mode node reads the registered ones from the mothership over
+  `GET /internal/project-definitions` and refuses with `project_definitions_unreachable` when it
+  cannot.
+  
+  A project task's outcome sequence number is claimed per task (`reserveTaskSeq`), so a replayed or
+  retried start keeps its place; a taskless outcome still takes `reserveSeq` from the same order.
+  Adds the `project_task_seqs` table on D1 (`0116_project_task_seqs.sql`) and Postgres.
+- 2665cce: A project task now runs, through one engine path for every project kind, and research is the
+  first kind that uses it.
+  
+  - A project kind ships a `ProjectKindModule`, its code half: how its definitions validate, how a
+    task is planned and its agent briefed, how a parked dispatch's checkpoint folds into the reply,
+    and which artifacts an outcome references. `ProjectKindModuleRegistry` is a new option on
+    `start()`, `startLocal()` and the Worker, defaulting to the built-in kinds' modules, and the
+    default definition registry validates exactly those kinds.
+  - The engine's `ProjectStepController` does the rest for every kind: it refuses a changed or
+    missing pinned definition, claims the task's outcome sequence when it first starts, fixes the
+    kind's plan on the step (`PipelineStep.project`), hands the agent the kind's brief
+    (`AgentRunContext.project`), parks on a credential the agent asks for with its partial output
+    kept on the step, and records one outcome per task, inline.
+  - The platform ships a built-in `research` kind (`defaultProjectKindRegistry()`, which now pins a
+    definition with `definition: 'required'`), the `research` task type (refused under a service with
+    `task_type_requires_project`), the `project-research` pipeline purpose and the `pl_research`
+    pipeline. Its `project-researcher` agent runs on the `ui` image as the new `container-project`
+    surface, dispatching the harness's `project` job.
+  - New refusals: `project_not_pinned`, `project_definition_changed`,
+    `project_task_already_recorded` and `outcome_too_large_for_inline`, plus the research kind's own
+    `research_nothing_to_ask`.
+  - The input gate does not judge a research task's description: its brief is the definition.
+  - The board's create-project form hides a kind that requires a definition until it can collect one.
+  
+  Public API 1.96.0: the task-type vocabulary gains `research`. SDKs regenerated.
+- 391c2ca: A task can link projects as read-only context. Every dispatch of the task reads each linked
+  project's current result, rendered by its kind's module (the new optional
+  `ProjectKindModule.renderContext`) or, for a kind that renders none, as the newest outcome of each
+  stream. It is summarised in the prompt's linked-context index and given in full as a
+  `project-<name>.md` file in `.cat-context/`. A research project contributes its folded findings
+  with coverage. The step records which outcome it read (`contextProjects`).
+  
+  A link is admitted only for a project of the task's organization (`project_link_invalid`) that has
+  a result to read, meaning at least one outcome (`project_has_no_result`). Links are made on the board's task inspector, over
+  `/workspaces/:workspaceId/blocks/:blockId/projects`, over the public
+  `/api/v1/tasks/{taskId}/projects` routes, with the create-time `projects` field, and through an
+  initiative item's `spawn.projects`. Public API 1.98.0; SDKs regenerated.
+  
+  Links live in a new `task_project_links` table on D1 (`0117_task_project_links.sql`) and Postgres,
+  and are dropped when either the task or the project is deleted. `ProjectRecordRepository` gains the
+  batched `listOutcomesOfProjects` and `projectsWithOutcomes` on both runtimes. The research-projects
+  initiative tracker is now ADR 0069.
+
+### Patch Changes
+
+- acb43c4: A mothership now serves its per-workspace capability credentials over the persistence RPC. The method was allow-listed but the repository was never reflected into the registry, so a mothership-mode node's capability-credential settings and dispatch-time resolve answered `... is not wired`.
+- a8fb16a: Make projects work on a mothership-mode node.
+  
+  - The board snapshot read schedules for every mounted subject, projects included, so a node's
+    persistence RPC refused the whole read and the board answered 404 once it mounted a project.
+    It now reads schedules for mounted services only.
+  - Linking services to a project, and projects to a task, checks the ids against the account's own
+    services and projects. A by-id read naming a missing id was refused over the RPC, so a node
+    answered 404 where every other runtime answers the 422 that names the bad link.
+  - An outcome that stays inline no longer resolves the account's blob store.
+  - The capability-credential store is reachable over the persistence RPC on both facades. It was
+    allow-listed but never wired, so a node's capability credential reads (a project run's vendor
+    login, the credentials checklist) failed with "not wired".
+- 1d12bc8: Projects reach the public API (OpenAPI 1.97.0), for every project kind: list the project kinds and
+  read each one's JSON Schemas, publish and read a kind's definitions, create projects and link
+  services, create and run tasks under a project (`PublicProjectTask` under
+  `/api/v1/projects/{projectId}/tasks`), read a project's outcomes and the view its kind computes, and
+  resume a run parked on a missing capability credential
+  (`POST /api/v1/runs/{runId}/credential/resume`). A definition's spec, an outcome's body and a
+  project's view are opaque in the spec. The `/api/v1/tasks/{taskId}` operations that answer a
+  `PublicTask` refuse a project task with `task_owned_by_project`; the run projection and the event
+  stream serve both.
+  
+  A `ProjectKindModule` may now declare `view` (its reading of a project's outcomes) and `schemas`
+  (the valibot schemas of its spec, outcome body and view); the research kind declares both.
+  Publishing goes through `ProjectDefinitionPublisher`, which validates the spec with the kind's
+  module through the new `validateProjectDefinition`. `ProjectRecordRepository` gains a batched
+  `listPins` on both runtimes. The SDKs are regenerated.
+- Updated dependencies [f1549d0]
+- Updated dependencies [c153f58]
+- Updated dependencies [146fad0]
+- Updated dependencies
+- Updated dependencies [a8fb16a]
+- Updated dependencies [1d12bc8]
+- Updated dependencies [2665cce]
+- Updated dependencies [391c2ca]
+  - @cat-factory/contracts@0.385.0
+  - @cat-factory/kernel@0.369.0
+  - @cat-factory/orchestration@0.332.0
+  - @cat-factory/server@0.351.0
+  - @cat-factory/agents@0.177.0
+  - @cat-factory/binary-generators@0.3.88
+  - @cat-factory/consensus@0.20.8
+  - @cat-factory/eks@0.1.428
+  - @cat-factory/gates@0.12.24
+  - @cat-factory/gitlab@0.25.7
+  - @cat-factory/integrations@0.180.1
+  - @cat-factory/observability-otel@0.24.7
+  - @cat-factory/prompt-fragments@1.1.84
+  - @cat-factory/spend@0.23.33
+  - @cat-factory/caching@0.20.122
+  - @cat-factory/observability-langfuse@0.11.88
+  - @cat-factory/provider-bedrock@0.7.581
+  - @cat-factory/provider-cloudflare@0.7.582
+  - @cat-factory/provider-s3@0.2.495
+
+## 0.248.0
+
+### Minor Changes
+
+- 28e7633: `startLocal()` now takes `seedAccountRunnerPool`, the same `(account) => { config, secrets } |
+  undefined` callback the Node `start()` takes, on the Postgres path. It stores a runner pool once per
+  account at boot and on a board's creation, and every board of the account inherits it. Agents still
+  run in host containers unless a board turns on `delegateAgentsToRunnerPool`. The local start-time
+  check for that setting now reads the inherited account pool too, where it used to read only the
+  board's own pool and refused a run that dispatch would have served.
+  
+  In mothership mode the option is ignored with a boot warning, and the node wires no account tier:
+  it opens pool secrets with its own key, and account rows are sealed with the mothership's. A board
+  on such a node needs a pool registered on it from the node.
+  
+  A refused delegating run now says why in `details.runnerPool`: `none`, `inheritance_off` (the board
+  opted out of its account's pool), `unknown_kind` (the stored backend kind is not registered, with
+  `details.kind`) or `integration_off`.
+  
+  `@cat-factory/node-server` exports `buildNodeRunnerPoolService` and `runnerPoolResolveTransport`,
+  the two halves of `buildNodeResolveTransport`, so a facade can share one connection service between
+  dispatch and its own checks.
+
+### Patch Changes
+
+- Updated dependencies [28e7633]
+  - @cat-factory/integrations@0.180.0
+  - @cat-factory/eks@0.1.427
+  - @cat-factory/orchestration@0.331.1
+  - @cat-factory/server@0.350.1
+  - @cat-factory/binary-generators@0.3.87
+
+## 0.247.0
+
+### Minor Changes
+
+- 20f9af0: Add project outcome persistence on both runtimes, for projects of any kind: account-published
+  project definitions (immutable per kind, key and version), the definition each project pins, an
+  atomic per-project outcome sequence, outcome revisions (first write wins, inline or offloaded body,
+  opaque to the platform) and the outcome-storage policy tiers. Migrations add five tables on D1
+  (`0115_project_outcomes.sql`) and Postgres. Deleting a project, or the board that homes it,
+  reclaims its records. Nothing writes these yet; the first project kind's run does in a later slice.
+- 6b25215: Add projects: account-owned peers of services, mounted onto boards and holding tasks under a
+  `project` root block. A deployment registers project kinds on the new `ProjectKindRegistry`
+  (`projectKindRegistry` on `start()`, `startLocal()` and the Worker overrides); a kind decides
+  which task types a project takes. New workspace routes create a project, link it to services,
+  and mount or unmount it; the board snapshot carries `projectCatalog` and `projectKinds`.
+  
+  Internal breaks: `WorkspaceMount` gains a required `subjectKind`, `blockTypeSchema` and
+  `blockLevelSchema` gain `project`, and the public, blueprint and fragment surfaces now take
+  `serviceFrameTypeSchema` (the same values they accepted before). Migrations add the `projects`
+  and `project_service_links` tables and `workspace_mounts.subject_kind` on D1 (`0114_projects.sql`)
+  and Postgres.
+  
+  The workspace-delete re-home plan now keeps only subjects in the board's own account and mounted
+  on it, so deleting a seeded board can no longer re-home another board's service that shares a
+  frame id.
+
+### Patch Changes
+
+- fec22dc: Generalize the board mount and the block and run owner stamp from services to mounted subjects,
+  ahead of projects. Internal break, with no behaviour change:
+  
+  - `WorkspaceMount.serviceId` is now `subjectId`, on the internal board snapshot and the mount
+    routes. The SPA ships with the same release.
+  - The `workspace_services` table is now `workspace_mounts` (`service_id` to `subject_id`), and
+    `blocks.service_id` and `agent_runs.service_id` are now `owner_id`. Migrations rename them in
+    place on D1 (`0113_mount_subjects.sql`) and Postgres.
+  - Kernel ports: `BlockRepository.listByOwners`/`setOwner`/`insert(…, ownerId)` and
+    `findById(s)`'s `ownerId`, `ExecutionRepository.listByOwners`,
+    `BootstrapJobRepository.listByOwners`, `WorkspaceMountRepository.listBySubjectIds`/
+    `countBySubjectIds`/`removeBySubjects`, and `MountRehome` (was `ServiceRehome`).
+  - Mothership mode: these port methods are the `/internal/persistence` method names, and the mount
+    record's `subjectId` is what the `serviceMount` scope rule reads, so a node and its mothership
+    must run the same build. A node one build behind gets `unknown_method` on every board that
+    mounts a service, and its mount writes are refused. Update the nodes together with the
+    mothership.
+- Updated dependencies [fec22dc]
+- Updated dependencies [20f9af0]
+- Updated dependencies [6b25215]
+- Updated dependencies [aa80dd3]
+- Updated dependencies [fc07533]
+  - @cat-factory/contracts@0.384.0
+  - @cat-factory/kernel@0.368.0
+  - @cat-factory/orchestration@0.331.0
+  - @cat-factory/server@0.350.0
+  - @cat-factory/agents@0.176.3
+  - @cat-factory/integrations@0.179.6
+  - @cat-factory/binary-generators@0.3.87
+  - @cat-factory/consensus@0.20.7
+  - @cat-factory/eks@0.1.426
+  - @cat-factory/gates@0.12.23
+  - @cat-factory/gitlab@0.25.6
+  - @cat-factory/observability-otel@0.24.6
+  - @cat-factory/prompt-fragments@1.1.83
+  - @cat-factory/spend@0.23.32
+  - @cat-factory/caching@0.20.121
+  - @cat-factory/observability-langfuse@0.11.87
+  - @cat-factory/provider-bedrock@0.7.580
+  - @cat-factory/provider-cloudflare@0.7.581
+  - @cat-factory/provider-s3@0.2.494
+
+## 0.246.3
+
+### Patch Changes
+
+- Updated dependencies [86e1b94]
+  - @cat-factory/contracts@0.383.0
+  - @cat-factory/orchestration@0.330.0
+  - @cat-factory/server@0.349.0
+  - @cat-factory/agents@0.176.2
+  - @cat-factory/binary-generators@0.3.86
+  - @cat-factory/consensus@0.20.6
+  - @cat-factory/eks@0.1.425
+  - @cat-factory/gates@0.12.22
+  - @cat-factory/gitlab@0.25.5
+  - @cat-factory/integrations@0.179.5
+  - @cat-factory/kernel@0.367.3
+  - @cat-factory/observability-otel@0.24.5
+  - @cat-factory/prompt-fragments@1.1.82
+  - @cat-factory/spend@0.23.31
+  - @cat-factory/provider-bedrock@0.7.579
+  - @cat-factory/provider-cloudflare@0.7.580
+  - @cat-factory/caching@0.20.120
+  - @cat-factory/observability-langfuse@0.11.86
+  - @cat-factory/provider-s3@0.2.493
+
+## 0.246.2
+
+### Patch Changes
+
+- Updated dependencies [71dd42a]
+  - @cat-factory/contracts@0.382.0
+  - @cat-factory/orchestration@0.329.0
+  - @cat-factory/server@0.348.0
+  - @cat-factory/agents@0.176.1
+  - @cat-factory/binary-generators@0.3.85
+  - @cat-factory/consensus@0.20.5
+  - @cat-factory/eks@0.1.424
+  - @cat-factory/gates@0.12.21
+  - @cat-factory/gitlab@0.25.4
+  - @cat-factory/integrations@0.179.4
+  - @cat-factory/kernel@0.367.2
+  - @cat-factory/observability-otel@0.24.4
+  - @cat-factory/prompt-fragments@1.1.81
+  - @cat-factory/spend@0.23.30
+  - @cat-factory/provider-bedrock@0.7.578
+  - @cat-factory/provider-cloudflare@0.7.579
+  - @cat-factory/caching@0.20.119
+  - @cat-factory/observability-langfuse@0.11.85
+  - @cat-factory/provider-s3@0.2.492
+
+## 0.246.1
+
+### Patch Changes
+
+- Updated dependencies [0883cfa]
+  - @cat-factory/contracts@0.381.0
+  - @cat-factory/agents@0.176.0
+  - @cat-factory/orchestration@0.328.0
+  - @cat-factory/server@0.347.0
+  - @cat-factory/binary-generators@0.3.84
+  - @cat-factory/consensus@0.20.4
+  - @cat-factory/eks@0.1.423
+  - @cat-factory/gates@0.12.20
+  - @cat-factory/gitlab@0.25.3
+  - @cat-factory/integrations@0.179.3
+  - @cat-factory/kernel@0.367.1
+  - @cat-factory/observability-otel@0.24.3
+  - @cat-factory/prompt-fragments@1.1.80
+  - @cat-factory/spend@0.23.29
+  - @cat-factory/provider-bedrock@0.7.577
+  - @cat-factory/provider-cloudflare@0.7.578
+  - @cat-factory/caching@0.20.118
+  - @cat-factory/observability-langfuse@0.11.84
+  - @cat-factory/provider-s3@0.2.491
+
+## 0.246.0
+
+### Minor Changes
+
+- 534264e: Review effort levels and a challenge queue for the PR deep review.
+  
+  - A review task takes an effort level (`low`, `medium`, `high`, `xhigh`, `max`; `high` by default) on `taskTypeFields.reviewEffort`. A risk policy carries `postImplementationReviewEffort` (default `high`) for the post-implementation reviewer. The level sets the findings cap, whether unconfirmed findings are reported, whether each finding gets a verification pass, and the pr-reviewer's slice fan-out. The default `high` now runs a verification pass, so a default review spends more than before.
+  - Challenged findings queue: at most three investigators run at once, the rest read `queued`, and selection stays editable while they run. Resolve and dismiss wait for the queue to drain. Public API: `queued` joins the PR review finding challenge status (OpenAPI 1.92.0, SDKs regenerated).
+  - Internal break: the step field `pendingChallenge` is replaced by `challengeJobs`. A challenge in flight on an existing run when this deploys is dropped: the review returns to awaiting selection with that finding still marked `investigating`, so it cannot be challenged again, while the rest of the review resolves normally.
+
+### Patch Changes
+
+- Updated dependencies [534264e]
+  - @cat-factory/contracts@0.380.0
+  - @cat-factory/kernel@0.367.0
+  - @cat-factory/agents@0.175.0
+  - @cat-factory/orchestration@0.327.0
+  - @cat-factory/server@0.346.0
+  - @cat-factory/binary-generators@0.3.83
+  - @cat-factory/consensus@0.20.3
+  - @cat-factory/eks@0.1.422
+  - @cat-factory/gates@0.12.19
+  - @cat-factory/gitlab@0.25.2
+  - @cat-factory/integrations@0.179.2
+  - @cat-factory/observability-otel@0.24.2
+  - @cat-factory/prompt-fragments@1.1.79
+  - @cat-factory/spend@0.23.28
+  - @cat-factory/caching@0.20.117
+  - @cat-factory/observability-langfuse@0.11.83
+  - @cat-factory/provider-bedrock@0.7.576
+  - @cat-factory/provider-cloudflare@0.7.577
+  - @cat-factory/provider-s3@0.2.490
+
+## 0.245.0
+
+### Minor Changes
+
+- 69f364e: A risk policy now sets how verbose a requirements review is. `requirementFindingFloor` is the lowest severity the reviewer raises (`high`, `medium` or `low`). It defaults to `medium`, so `low` findings are no longer raised on existing policies either. `requirementFloorProgression` (null by default) moves that floor with the task estimate. Below `mediumFrom` only `high` is raised, from `mediumFrom` `high` and `medium`, and from `lowFrom` everything, read against the highest of the estimate's complexity, risk and impact. With no estimate on the task, the fixed floor applies. The reviewer prompt names the floor (`requirement-review` prompt v7), the engine drops anything returned below it, and each pass records the floor, where it came from and how many findings it dropped on `RequirementReview.findingFloor`. The review window shows that record, and the risk-policy editor gains the controls.
+  
+  `reviewItemSeveritySchema` moves to the new `requirement-finding-floor` module of `@cat-factory/contracts` and is still exported from the package root. Migration: D1 `0112_requirement_finding_floor`, plus a Drizzle migration on Node, adds `requirement_finding_floor` and `requirement_floor_progression` to `merge_threshold_presets` and `account_risk_policies`, and `finding_floor` to `requirement_reviews`.
+  
+  A requirements decision read through `/api/v1` carries the same record as `findingFloor` (`PublicRequirementsFindingFloor`, null on a review recorded without one), so a headless caller can tell a filtered review from one that found little: the OpenAPI surface is 1.91.0, and the SDKs are regenerated.
+
+### Patch Changes
+
+- Updated dependencies [69f364e]
+  - @cat-factory/contracts@0.379.0
+  - @cat-factory/kernel@0.366.0
+  - @cat-factory/agents@0.174.0
+  - @cat-factory/orchestration@0.326.0
+  - @cat-factory/server@0.345.0
+  - @cat-factory/binary-generators@0.3.82
+  - @cat-factory/consensus@0.20.2
+  - @cat-factory/eks@0.1.421
+  - @cat-factory/gates@0.12.18
+  - @cat-factory/gitlab@0.25.1
+  - @cat-factory/integrations@0.179.1
+  - @cat-factory/observability-otel@0.24.1
+  - @cat-factory/prompt-fragments@1.1.78
+  - @cat-factory/spend@0.23.27
+  - @cat-factory/caching@0.20.116
+  - @cat-factory/observability-langfuse@0.11.82
+  - @cat-factory/provider-bedrock@0.7.575
+  - @cat-factory/provider-cloudflare@0.7.576
+  - @cat-factory/provider-s3@0.2.489
+
+## 0.244.0
+
+### Minor Changes
+
+- 7c1214e: A task's refined requirements can be written into the description of the tracker issue(s) it came from, replacing it; every tracker keeps the previous description in its history. The requirements review window has an "Update linked issues" button, and a new workspace writeback setting, `writebackRequirementsToDescription` (off by default), does the same automatically when a requirements review settles and the run moves on. The write is idempotent by content: an issue already holding the document is left alone and reported `already_current`. The last outcome per issue is recorded on the review (`issueWriteback`) and listed in the window, and counted on `writeback.requirements_description`. Jira receives ADF, now with nested lists, code blocks, quotes, emphasis and links, sized against Jira's 32,767-character field limit; that converter also improves the Jira tickets the platform files and every Jira comment it writes.
+  
+  New internal route `POST /workspaces/:workspaceId/blocks/:blockId/requirement-review/update-linked-issues`, two conflict reasons (`refined_requirements_unavailable`, `no_linked_issues`), a new `IssueWritebackProvider.writeRefinedRequirements` port method, an optional `TaskSourceWritebackAdapter.replaceDescription` (implemented for Jira, Linear, GitHub Issues and GitLab Issues) and an optional `replaceIssueBody` on the GitHub and VCS client ports. `RequirementReviewRepository` gains `recordIssueWriteback`.
+  
+  The tracker writeback's exactly-once marker for comments is now one generic table, `writeback_posts`, replacing `review_question_posts`: the migration (D1 `0111`, a Drizzle migration on Node) copies the parked-review question markers over and drops the old table, and `reviewQuestionPostRepository` becomes `writebackPostRepository` on `IssueWritebackService` and the persistence RPC. Its claim answers `claimed`, `posted` or `held` in one statement. The same migration adds `tracker_settings.writeback_requirements_to_description` and `requirement_reviews.issue_writeback`.
+
+### Patch Changes
+
+- Updated dependencies [7c1214e]
+  - @cat-factory/contracts@0.378.0
+  - @cat-factory/kernel@0.365.0
+  - @cat-factory/integrations@0.179.0
+  - @cat-factory/orchestration@0.325.0
+  - @cat-factory/server@0.344.0
+  - @cat-factory/gitlab@0.25.0
+  - @cat-factory/observability-otel@0.24.0
+  - @cat-factory/agents@0.173.1
+  - @cat-factory/binary-generators@0.3.81
+  - @cat-factory/consensus@0.20.1
+  - @cat-factory/eks@0.1.420
+  - @cat-factory/gates@0.12.17
+  - @cat-factory/prompt-fragments@1.1.77
+  - @cat-factory/spend@0.23.26
+  - @cat-factory/caching@0.20.115
+  - @cat-factory/observability-langfuse@0.11.81
+  - @cat-factory/provider-bedrock@0.7.574
+  - @cat-factory/provider-cloudflare@0.7.575
+  - @cat-factory/provider-s3@0.2.488
+
+## 0.243.0
+
+### Minor Changes
+
+- dbbcfd9: Images can be attached to a task as context, when creating it or later from the inspector (up to six per task). They are stored as `context` artifacts in the account's binary-artifact storage, at the workspace that homes the task (so a task under a shared service keeps one set whichever board attached them), kept for as long as the task exists, moved with it when it is dragged into a service homed elsewhere, and removed with it. The retention sweep reclaims any whose task no longer exists. Only a task takes images: an upload naming another block is refused with `task_image_block_not_task`.
+  
+  The agents that work on the task are shown them as real image input wherever their model path accepts images: an inline step attaches them to its model request, the requirements, clarity and brainstorm reviewers do the same, and a container step on an image-capable CLI gets them as files under `.cat-context/task-images/`. Where a step cannot carry an image (a text-only model, an undeclared model, a Pi or Codex container, the ambient text-only inline path, a consensus panel or a delegated executor) its prompt names the images and states why they were withheld.
+  
+  `GET /api/v1/runs/{runId}/artifacts` can now list a `context` artifact (task-scoped) beside screenshots, references and assets: the OpenAPI surface is 1.90.0. The executor image is 1.164.0, which parses the new `taskImages` job field and reports it on the capability handshake.
+
+### Patch Changes
+
+- Updated dependencies [dbbcfd9]
+  - @cat-factory/contracts@0.377.0
+  - @cat-factory/kernel@0.364.0
+  - @cat-factory/agents@0.173.0
+  - @cat-factory/orchestration@0.324.0
+  - @cat-factory/consensus@0.20.0
+  - @cat-factory/server@0.343.0
+  - @cat-factory/binary-generators@0.3.80
+  - @cat-factory/eks@0.1.419
+  - @cat-factory/gates@0.12.16
+  - @cat-factory/gitlab@0.24.16
+  - @cat-factory/integrations@0.178.3
+  - @cat-factory/observability-otel@0.23.73
+  - @cat-factory/prompt-fragments@1.1.76
+  - @cat-factory/spend@0.23.25
+  - @cat-factory/caching@0.20.114
+  - @cat-factory/observability-langfuse@0.11.80
+  - @cat-factory/provider-bedrock@0.7.573
+  - @cat-factory/provider-cloudflare@0.7.574
+  - @cat-factory/provider-s3@0.2.487
+
+## 0.242.2
+
+### Patch Changes
+
+- Updated dependencies [09ccd89]
+- Updated dependencies [31f32a1]
+  - @cat-factory/contracts@0.376.0
+  - @cat-factory/orchestration@0.323.2
+  - @cat-factory/kernel@0.363.2
+  - @cat-factory/agents@0.172.10
+  - @cat-factory/binary-generators@0.3.79
+  - @cat-factory/consensus@0.19.27
+  - @cat-factory/eks@0.1.418
+  - @cat-factory/gates@0.12.15
+  - @cat-factory/gitlab@0.24.15
+  - @cat-factory/integrations@0.178.2
+  - @cat-factory/observability-otel@0.23.72
+  - @cat-factory/prompt-fragments@1.1.75
+  - @cat-factory/server@0.342.1
+  - @cat-factory/spend@0.23.24
+  - @cat-factory/caching@0.20.113
+  - @cat-factory/observability-langfuse@0.11.79
+  - @cat-factory/provider-bedrock@0.7.572
+  - @cat-factory/provider-cloudflare@0.7.573
+  - @cat-factory/provider-s3@0.2.486
+
 ## 0.242.1
 
 ### Patch Changes

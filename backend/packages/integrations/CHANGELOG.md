@@ -1,5 +1,142 @@
 # @cat-factory/integrations
 
+## 0.180.1
+
+### Patch Changes
+
+- Updated dependencies [f1549d0]
+- Updated dependencies [c153f58]
+- Updated dependencies [146fad0]
+- Updated dependencies
+- Updated dependencies [1d12bc8]
+- Updated dependencies [2665cce]
+- Updated dependencies [391c2ca]
+  - @cat-factory/contracts@0.385.0
+  - @cat-factory/kernel@0.369.0
+
+## 0.180.0
+
+### Minor Changes
+
+- 28e7633: `startLocal()` now takes `seedAccountRunnerPool`, the same `(account) => { config, secrets } |
+  undefined` callback the Node `start()` takes, on the Postgres path. It stores a runner pool once per
+  account at boot and on a board's creation, and every board of the account inherits it. Agents still
+  run in host containers unless a board turns on `delegateAgentsToRunnerPool`. The local start-time
+  check for that setting now reads the inherited account pool too, where it used to read only the
+  board's own pool and refused a run that dispatch would have served.
+  
+  In mothership mode the option is ignored with a boot warning, and the node wires no account tier:
+  it opens pool secrets with its own key, and account rows are sealed with the mothership's. A board
+  on such a node needs a pool registered on it from the node.
+  
+  A refused delegating run now says why in `details.runnerPool`: `none`, `inheritance_off` (the board
+  opted out of its account's pool), `unknown_kind` (the stored backend kind is not registered, with
+  `details.kind`) or `integration_off`.
+  
+  `@cat-factory/node-server` exports `buildNodeRunnerPoolService` and `runnerPoolResolveTransport`,
+  the two halves of `buildNodeResolveTransport`, so a facade can share one connection service between
+  dispatch and its own checks.
+
+## 0.179.6
+
+### Patch Changes
+
+- 6b25215: Add projects: account-owned peers of services, mounted onto boards and holding tasks under a
+  `project` root block. A deployment registers project kinds on the new `ProjectKindRegistry`
+  (`projectKindRegistry` on `start()`, `startLocal()` and the Worker overrides); a kind decides
+  which task types a project takes. New workspace routes create a project, link it to services,
+  and mount or unmount it; the board snapshot carries `projectCatalog` and `projectKinds`.
+  
+  Internal breaks: `WorkspaceMount` gains a required `subjectKind`, `blockTypeSchema` and
+  `blockLevelSchema` gain `project`, and the public, blueprint and fragment surfaces now take
+  `serviceFrameTypeSchema` (the same values they accepted before). Migrations add the `projects`
+  and `project_service_links` tables and `workspace_mounts.subject_kind` on D1 (`0114_projects.sql`)
+  and Postgres.
+  
+  The workspace-delete re-home plan now keeps only subjects in the board's own account and mounted
+  on it, so deleting a seeded board can no longer re-home another board's service that shares a
+  frame id.
+- Updated dependencies [fec22dc]
+- Updated dependencies [20f9af0]
+- Updated dependencies [6b25215]
+- Updated dependencies [aa80dd3]
+- Updated dependencies [fc07533]
+  - @cat-factory/contracts@0.384.0
+  - @cat-factory/kernel@0.368.0
+
+## 0.179.5
+
+### Patch Changes
+
+- Updated dependencies [86e1b94]
+  - @cat-factory/contracts@0.383.0
+  - @cat-factory/kernel@0.367.3
+
+## 0.179.4
+
+### Patch Changes
+
+- Updated dependencies [71dd42a]
+  - @cat-factory/contracts@0.382.0
+  - @cat-factory/kernel@0.367.2
+
+## 0.179.3
+
+### Patch Changes
+
+- Updated dependencies [0883cfa]
+  - @cat-factory/contracts@0.381.0
+  - @cat-factory/kernel@0.367.1
+
+## 0.179.2
+
+### Patch Changes
+
+- Updated dependencies [534264e]
+  - @cat-factory/contracts@0.380.0
+  - @cat-factory/kernel@0.367.0
+
+## 0.179.1
+
+### Patch Changes
+
+- Updated dependencies [69f364e]
+  - @cat-factory/contracts@0.379.0
+  - @cat-factory/kernel@0.366.0
+
+## 0.179.0
+
+### Minor Changes
+
+- 7c1214e: A task's refined requirements can be written into the description of the tracker issue(s) it came from, replacing it; every tracker keeps the previous description in its history. The requirements review window has an "Update linked issues" button, and a new workspace writeback setting, `writebackRequirementsToDescription` (off by default), does the same automatically when a requirements review settles and the run moves on. The write is idempotent by content: an issue already holding the document is left alone and reported `already_current`. The last outcome per issue is recorded on the review (`issueWriteback`) and listed in the window, and counted on `writeback.requirements_description`. Jira receives ADF, now with nested lists, code blocks, quotes, emphasis and links, sized against Jira's 32,767-character field limit; that converter also improves the Jira tickets the platform files and every Jira comment it writes.
+  
+  New internal route `POST /workspaces/:workspaceId/blocks/:blockId/requirement-review/update-linked-issues`, two conflict reasons (`refined_requirements_unavailable`, `no_linked_issues`), a new `IssueWritebackProvider.writeRefinedRequirements` port method, an optional `TaskSourceWritebackAdapter.replaceDescription` (implemented for Jira, Linear, GitHub Issues and GitLab Issues) and an optional `replaceIssueBody` on the GitHub and VCS client ports. `RequirementReviewRepository` gains `recordIssueWriteback`.
+  
+  The tracker writeback's exactly-once marker for comments is now one generic table, `writeback_posts`, replacing `review_question_posts`: the migration (D1 `0111`, a Drizzle migration on Node) copies the parked-review question markers over and drops the old table, and `reviewQuestionPostRepository` becomes `writebackPostRepository` on `IssueWritebackService` and the persistence RPC. Its claim answers `claimed`, `posted` or `held` in one statement. The same migration adds `tracker_settings.writeback_requirements_to_description` and `requirement_reviews.issue_writeback`.
+
+### Patch Changes
+
+- Updated dependencies [7c1214e]
+  - @cat-factory/contracts@0.378.0
+  - @cat-factory/kernel@0.365.0
+
+## 0.178.3
+
+### Patch Changes
+
+- Updated dependencies [dbbcfd9]
+  - @cat-factory/contracts@0.377.0
+  - @cat-factory/kernel@0.364.0
+
+## 0.178.2
+
+### Patch Changes
+
+- Updated dependencies [09ccd89]
+- Updated dependencies [31f32a1]
+  - @cat-factory/contracts@0.376.0
+  - @cat-factory/kernel@0.363.2
+
 ## 0.178.1
 
 ### Patch Changes

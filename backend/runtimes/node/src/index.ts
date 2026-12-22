@@ -69,6 +69,8 @@ export {
 export {
   buildNodeContainer,
   buildNodeResolveTransport,
+  buildNodeRunnerPoolService,
+  runnerPoolResolveTransport,
   withProvisioningLog,
   type NodeContainerOptions,
 } from './container.js'
@@ -111,6 +113,14 @@ export { PipelineRegistry, defaultPipelineRegistry } from '@cat-factory/kernel'
 // passes it to `start()` via `buildContainer`'s `taskTypeRegistry` option — the SPA renders each
 // as a first-class create-task choice + card badge (snapshot `customTaskTypes`).
 export { TaskTypeRegistry, defaultTaskTypeRegistry } from '@cat-factory/kernel'
+export {
+  ProjectKindRegistry,
+  ProjectKindModuleRegistry,
+  ProjectDefinitionRegistry,
+  defaultProjectDefinitionRegistry,
+  defaultProjectKindModuleRegistry,
+  defaultProjectKindRegistry,
+} from '@cat-factory/kernel'
 // Installation-level extension point for INLINE USE CASES (the same DI seam again): a deployment
 // news a `defaultInlineUseCaseRegistry()`, registers its non-container model operations on it, and
 // passes it to `start()` via the `inlineUseCaseRegistry` option. `/api/v1/use-cases` then publishes
@@ -306,6 +316,7 @@ export {
   INITIATIVE_PIPELINE_ID,
   INITIATIVE_DOCS_PIPELINE_ID,
   BUILD_PIPELINE_ID,
+  RESEARCH_PIPELINE_ID,
   SIMPLE_PIPELINE_ID,
   ADAPTIVE_BUILD_PIPELINE_ID,
   COMPLEX_BUILD_PIPELINE_ID,

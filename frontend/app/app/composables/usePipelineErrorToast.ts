@@ -35,7 +35,10 @@ import { useCopyToClipboard } from '~/composables/useCopyToClipboard'
 import type {
   ApiErrorCode,
   BootstrapReferenceReason,
+  CredentialWaitReason,
   GateConfigRefusalReason,
+  PipelineApprovalsRefusalReason,
+  ProjectReason,
   ToolServerOAuthReason,
   UnavailableReason,
 } from '@cat-factory/contracts'
@@ -123,12 +126,52 @@ const GENERIC_DESCRIPTION_KEYS: Record<Exclude<ApiErrorCode, 'conflict'>, string
  *
  * `GateConfigRefusalReason` joins it because the 422 it names points at one place to fix (a gate
  * step's parameters in the pipeline), which the generic validation wording does not say.
+ *
+ * `PipelineApprovalsRefusalReason` joins it because its 422 is not a malformed request: it says the
+ * dialog was composed against a chain that has since changed, or tried to drop a checkpoint only a
+ * clone can drop, and each has its own remedy.
+ *
+ * `CredentialWaitReason` joins it because its 403 is not a missing permission: it names the one
+ * person (the run's initiator) whose password can resume the run.
+ *
+ * `ProjectReason` joins it because each of its 422s names a rule of projects (what a kind offers,
+ * that a project has no repository to write to) rather than a malformed request, and one of them
+ * surfaces from a run's dispatch, far from the form that could explain it.
  */
 const REASON_DESCRIPTION_KEYS: Record<
-  UnavailableReason | BootstrapReferenceReason | ToolServerOAuthReason | GateConfigRefusalReason,
+  | UnavailableReason
+  | BootstrapReferenceReason
+  | ToolServerOAuthReason
+  | GateConfigRefusalReason
+  | PipelineApprovalsRefusalReason
+  | CredentialWaitReason
+  | ProjectReason,
   string
 > = {
+  project_kind_unregistered: 'errors.reason.description.project_kind_unregistered',
+  task_type_not_offered_by_project: 'errors.reason.description.task_type_not_offered_by_project',
+  project_has_no_writable_repo: 'errors.reason.description.project_has_no_writable_repo',
+  project_service_link_invalid: 'errors.reason.description.project_service_link_invalid',
+  project_link_invalid: 'errors.reason.description.project_link_invalid',
+  project_has_no_result: 'errors.reason.description.project_has_no_result',
+  project_has_unfinished_tasks: 'errors.reason.description.project_has_unfinished_tasks',
+  project_definition_required: 'errors.reason.description.project_definition_required',
+  project_definition_not_accepted: 'errors.reason.description.project_definition_not_accepted',
+  project_definition_not_found: 'errors.reason.description.project_definition_not_found',
+  project_definition_inputs_invalid: 'errors.reason.description.project_definition_inputs_invalid',
+  task_type_requires_project: 'errors.reason.description.task_type_requires_project',
+  project_not_pinned: 'errors.reason.description.project_not_pinned',
+  project_definition_changed: 'errors.reason.description.project_definition_changed',
+  project_task_already_recorded: 'errors.reason.description.project_task_already_recorded',
+  research_nothing_to_ask: 'errors.reason.description.research_nothing_to_ask',
+  outcome_too_large_for_inline: 'errors.reason.description.outcome_too_large_for_inline',
+  task_owned_by_project: 'errors.reason.description.task_owned_by_project',
+  project_definition_invalid: 'errors.reason.description.project_definition_invalid',
+  credential_wait_not_initiator: 'errors.reason.description.credential_wait_not_initiator',
   gate_config_fields_invalid: 'errors.reason.description.gate_config_fields_invalid',
+  approvals_chain_stale: 'errors.reason.description.approvals_chain_stale',
+  approvals_builtin_checkpoint_locked:
+    'errors.reason.description.approvals_builtin_checkpoint_locked',
   reference_repo_not_found: 'errors.reason.description.reference_repo_not_found',
   reference_repo_unreadable: 'errors.reason.description.reference_repo_unreadable',
   oauth_state_invalid: 'errors.reason.description.oauth_state_invalid',
@@ -137,6 +180,8 @@ const REASON_DESCRIPTION_KEYS: Record<
   oauth_client_secret_unavailable: 'errors.reason.description.oauth_client_secret_unavailable',
   tool_server_without_oauth: 'errors.reason.description.tool_server_without_oauth',
   binary_generators_unreachable: 'errors.unavailable.description.binary_generators_unreachable',
+  project_kinds_unreachable: 'errors.unavailable.description.project_kinds_unreachable',
+  project_definitions_unreachable: 'errors.unavailable.description.project_definitions_unreachable',
   foundational_builtins_unreachable:
     'errors.unavailable.description.foundational_builtins_unreachable',
   connection_credentials_unreadable:
@@ -154,6 +199,7 @@ const REASON_DESCRIPTION_KEYS: Record<
     'errors.unavailable.description.delegated_work_branch_unprepared',
   attached_pr_provider_unreachable:
     'errors.unavailable.description.attached_pr_provider_unreachable',
+  outcome_body_unavailable: 'errors.unavailable.description.outcome_body_unavailable',
 }
 
 /**

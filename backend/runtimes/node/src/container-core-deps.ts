@@ -320,6 +320,11 @@ function selectNodeRegistryDeps(bundle: NodeCoreDepsBundle) {
     // createCore threads it into the board service (default-pipeline resolution) and re-exposes it
     // on Core for the snapshot projection (`customTaskTypes`) + boot-time validation.
     taskTypeRegistry: options.taskTypeRegistry,
+    projectKindRegistry: options.projectKindRegistry,
+    projectKindSource: options.projectKindSource,
+    projectKindModuleRegistry: options.projectKindModuleRegistry,
+    projectDefinitionRegistry: options.projectDefinitionRegistry,
+    registeredProjectDefinitionSource: options.registeredProjectDefinitionSource,
     // The app-owned inline use-case registry (the deployment's non-container model operations);
     // createCore threads it into the public use-case service and re-exposes it on Core for the
     // controller + boot-time validation.
@@ -403,6 +408,8 @@ function buildNodeStoreDeps(bundle: NodeCoreDepsBundle) {
     // Resolves the per-account binary-artifact store (screenshots) for the visual-confirmation
     // gate; resolving to null (no storage configured) ⇒ the gate passes through.
     resolveBinaryArtifactStore,
+    // The same store's metadata half, so a reviewer dispatch lists a task's images unresolved.
+    binaryArtifactIndex: repos.binaryArtifactMetadataStore,
     workspaceRepository: repos.workspaceRepository,
     workspaceMemberRepository: repos.workspaceMemberRepository,
     accountRepository: repos.accountRepository,
@@ -433,6 +440,11 @@ function buildNodeStoreDeps(bundle: NodeCoreDepsBundle) {
     // NoopEventPublisher and nothing is pushed.
     serviceRepository: repos.serviceRepository,
     workspaceMountRepository: repos.workspaceMountRepository,
+    projectRepository: repos.projectRepository,
+    projectDefinitionRepository: repos.projectDefinitionRepository,
+    projectRecordRepository: repos.projectRecordRepository,
+    outcomeStoragePolicyRepository: repos.outcomeStoragePolicyRepository,
+    taskProjectLinkRepository: repos.taskProjectLinkRepository,
     tokenUsageRepository: repos.tokenUsageRepository,
     ...selectNodeObservabilityDeps({
       config,

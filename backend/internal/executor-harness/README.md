@@ -243,6 +243,9 @@ naming them is composed by the BACKEND, since only it knows whether this harness
 shown an image at all and which views the run was not sent, so the harness speaks up only to
 CORRECT that list when a picture did not land.
 
+The images a person attached to the task ride the same shape under `taskImages`, downloaded into
+`.cat-context/task-images/`, with the same correction-only rule ([`task-images.md`](https://github.com/kibertoad/cat-factory/blob/main/backend/docs/task-images.md)).
+
 `omitted` carries the views the backend's cap dropped. They are stated to the agent beside the
 transfers that failed, since from where it stands both are a view to capture with nothing to compare
 against. This parser keeps a higher backstop of its own against a body claiming more files than any
@@ -352,6 +355,34 @@ apply and dropped what this harness cannot serve (see
 The claude-code, Codex and Pi config files carry this job's resolved credentials, so they are
 written to a per-job directory (mode `0600`) and never into the checkout or a HOME-global path: see
 the next section.
+
+### Project runs
+
+A `project` job (its own job kind, `project/`) runs an agent for a project task with no checkout of
+its own: the workspace holds only read-only clones of the linked services' repos. What the agent
+does comes from the job's prompt, which the project kind writes; the harness knows only the targets
+it may reach and the credentials it holds for them. On the browser image the harness starts one headless Chromium with a per-job profile and remote debugging, and
+wires two stdio tool servers beside the job's own: Playwright MCP (`--cdp-endpoint`) for browsing,
+and the harness's access tool server (`project/access-tools-server.ts`).
+
+The access tool server holds the run's credential VALUES so the model never does. `fill_secret`
+types a stored login into a field, `http_request` sends a request with a credential attached, and
+`request_credential` records a credential the run needs and has not been given. A credential only
+ever reaches one of the project definition's target origins: `fill_secret` fills only a page on a UI
+target, and `http_request` refuses any other origin and hands redirects back instead of following
+them. Every response is scrubbed (the run's known values, the platform's redaction, then a
+token-shape pass, with `set-cookie` values masked) before the model sees it, and each HTTP exchange
+is recorded as evidence the result carries back.
+
+The server runs inside the harness process and keeps the values in memory. The agent has a shell,
+so anything on disk or in a process the agent CLI spawns is readable by the model: the CLI spawns
+only `project/access-tools-proxy.ts`, a stdio bridge holding the server's loopback URL and a
+per-job token, which grant the tools and no value. The browser profile lives in a private
+directory outside the workspace, removed with the job.
+
+A value typed into a page is in that page from then on. The agent shares the browser, so it can
+read a filled field back (Playwright MCP's `browser_evaluate`, or CDP from its shell): what
+`fill_secret` withholds from the model is the stored value, not a page the model can script.
 
 ## Per-job state: never a process- or HOME-global
 
@@ -538,6 +569,7 @@ verdict is stated.
 | `src/reproduction-proof.ts` | Bugfix reproduction proof: runs the job's declared reproduction command against two symmetric fresh worktrees (the pre-fix tree and the final tree) and computes red-then-green from the exit codes, with a repair loop that never fails the run. Generic: keyed off the job body, never the agent kind. |
 | `src/agent-capabilities.ts` | The agent CAPABILITIES a job body carries: the run's `skills` (a `SKILL.md` payload + resources) and its `mcpServers` (tool servers): with their defensive parsing and the per-CLI config writers (`--mcp-config` JSON for claude-code, `[mcp_servers.*]` TOML for Codex). Backend-authored data the harness only MATERIALISES: adding a skill or a tool server is a backend registration, never a harness change. |
 | `src/context-images.ts` | The TRANSFER half of both image manifests: downloads a manifest's images into a subdirectory of `.cat-context/` on the run's own container session token, bounded per image and per pass, and reports what did not land. Best-effort, time-bounded and IDEMPOTENT over the checkout, so a repair round re-costs a stat rather than a transfer. Shared, because the transfer is identical for both; what differs is what the files MEAN, which is each caller's own module below. |
+| `src/task-images.ts` | The images ATTACHED to the task: downloads the `taskImages` manifest into `.cat-context/task-images/` and, like the design pictures, speaks only to correct the backend prompt when one did not land. |
 | `src/design-images.ts` | The task's DESIGN PICTURES: downloads the manifest a building job body carries into `.cat-context/design-renders/`, for an agent CLI that can read an image into its turn. Says NOTHING on success (the backend's prompt already names every file and its view) and speaks only to correct that list when a picture is not here, because an agent told to open a file that is absent goes looking for the design rather than for the transfer. |
 | `src/reference-screenshots.ts` | The task's REFERENCE DESIGN images: downloads the manifest a capturing job body carries into `.cat-context/reference-screenshots/` (on the run's own container session token) and composes the prompt block naming each file's view. Best-effort, time-bounded and IDEMPOTENT over the checkout, so a repair round re-costs a stat rather than a transfer. A reference that is not on disk is NAMED to the agent, whether a transfer failed or the backend's cap dropped the view, because on disk an absent file and a screen the design does not have are the same thing. Backend-authored throughout, including the file names. |
 | `src/bootstrap-mode.ts` | The repo-bootstrap MODE: clone-a-reference-or-scaffold → run the agent → refuse to push an empty tree → reinit + force-push to the pre-created target repo. |

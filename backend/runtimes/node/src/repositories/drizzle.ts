@@ -68,8 +68,14 @@ import type {
   WorkspaceAgentSettingsRepository,
   WorkspaceMemberRepository,
   WorkspaceMountRepository,
+  ProjectRepository,
+  OutcomeStoragePolicyRepository,
+  ProjectDefinitionRepository,
+  ProjectRecordRepository,
+  TaskProjectLinkRepository,
   WorkspaceRepository,
   WorkspaceSettingsRepository,
+  WritebackPostRepository,
 } from '@cat-factory/kernel'
 import type { DirectoryRepository } from '@cat-factory/kernel'
 import { DrizzleDirectoryRepository } from './directoryRepository.js'
@@ -84,6 +90,13 @@ import {
   DrizzleWorkspaceMountRepository,
   DrizzleWorkspaceRepository,
 } from './drizzle/board.js'
+import { DrizzleProjectRepository } from './drizzle/projects.js'
+import { DrizzleTaskProjectLinkRepository } from './drizzle/taskProjectLinks.js'
+import {
+  DrizzleOutcomeStoragePolicyRepository,
+  DrizzleProjectDefinitionRepository,
+  DrizzleProjectRecordRepository,
+} from './drizzle/project-outcomes.js'
 
 import {
   DrizzleAgentRunRepository,
@@ -113,10 +126,10 @@ import {
   DrizzleAgentContextSnapshotRepository,
   DrizzleAgentSearchQueryRepository,
   DrizzleAgentToolCallRepository,
-  DrizzleBinaryArtifactMetadataStore,
   DrizzleLlmCallMetricRepository,
   DrizzleProvisioningLogRepository,
 } from './drizzle/telemetry.js'
+import { DrizzleBinaryArtifactMetadataStore } from './drizzle/binaryArtifacts.js'
 import { DrizzleTokenUsageRepository } from './drizzle/tokenUsage.js'
 
 import {
@@ -172,6 +185,7 @@ import {
 } from './drizzle/connections.js'
 
 import { DrizzleServiceCatalogConnectionRepository } from './drizzle/serviceCatalog.js'
+import { DrizzleWritebackPostRepository } from './drizzle/writebackPosts.js'
 
 export interface CoreRepositories {
   workspaceRepository: WorkspaceRepository
@@ -209,6 +223,11 @@ export interface CoreRepositories {
   trackerSettingsRepository: TrackerSettingsRepository
   serviceRepository: ServiceRepository
   workspaceMountRepository: WorkspaceMountRepository
+  projectRepository: ProjectRepository
+  projectDefinitionRepository: ProjectDefinitionRepository
+  projectRecordRepository: ProjectRecordRepository
+  outcomeStoragePolicyRepository: OutcomeStoragePolicyRepository
+  taskProjectLinkRepository: TaskProjectLinkRepository
   requirementReviewRepository: RequirementReviewRepository
   docInterviewRepository: DocInterviewRepository
   guidedReviewRepository: GuidedReviewRepository
@@ -239,6 +258,7 @@ export interface CoreRepositories {
   mcpOAuthGrantRepository: McpOAuthGrantRepository
   validationConfigRepository: ValidationConfigRepository
   provisioningLogRepository: ProvisioningLogRepository
+  writebackPostRepository: WritebackPostRepository
 }
 
 /** Build the Drizzle/Postgres-backed core repositories. */
@@ -279,6 +299,11 @@ export function createDrizzleRepositories(db: DrizzleDb, clock: Clock): CoreRepo
     trackerSettingsRepository: new DrizzleTrackerSettingsRepository(db),
     serviceRepository: new DrizzleServiceRepository(db),
     workspaceMountRepository: new DrizzleWorkspaceMountRepository(db),
+    projectRepository: new DrizzleProjectRepository(db),
+    projectDefinitionRepository: new DrizzleProjectDefinitionRepository(db),
+    projectRecordRepository: new DrizzleProjectRecordRepository(db),
+    outcomeStoragePolicyRepository: new DrizzleOutcomeStoragePolicyRepository(db),
+    taskProjectLinkRepository: new DrizzleTaskProjectLinkRepository(db),
     requirementReviewRepository: new DrizzleRequirementReviewRepository(db),
     docInterviewRepository: new DrizzleDocInterviewRepository(db),
     guidedReviewRepository: new DrizzleGuidedReviewRepository(db),
@@ -309,6 +334,7 @@ export function createDrizzleRepositories(db: DrizzleDb, clock: Clock): CoreRepo
     capabilityCredentialRepository: new DrizzleCapabilityCredentialRepository(db),
     mcpOAuthGrantRepository: new DrizzleMcpOAuthGrantRepository(db),
     provisioningLogRepository: new DrizzleProvisioningLogRepository(db),
+    writebackPostRepository: new DrizzleWritebackPostRepository(db),
   }
 }
 

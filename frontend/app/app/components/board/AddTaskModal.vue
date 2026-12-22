@@ -26,19 +26,25 @@ import {
   BUG_FISHING_DEFAULT_PASS_BUDGET,
   BUG_FISHING_MAX_PASS_BUDGET,
   BUG_FISHING_PHASES,
+  DEFAULT_REVIEW_EFFORT_LEVEL,
+  type ReviewEffortLevel,
 } from '@cat-factory/contracts'
 import { resolveComponentRegistry } from '@modular-vue/core'
 import { useReactiveSlots } from '@modular-vue/runtime'
 import type { AppSlots, ResultViewContribution } from '~/modular/slots'
 import ContextAttachmentFields from '~/components/context/ContextAttachmentFields.vue'
+import TaskImageStaging from '~/components/tasks/TaskImageStaging.vue'
+import TaskProjectStaging from '~/components/projects/TaskProjectStaging.vue'
 import AgentConfigField from '~/components/common/AgentConfigField.vue'
 import DescriptorFields from '~/components/common/DescriptorFields.vue'
 import FragmentSelector from '~/components/fragments/FragmentSelector.vue'
 import ReviewSkillQueue from '~/components/skills/ReviewSkillQueue.vue'
+import ReviewEffortSelect from '~/components/skills/ReviewEffortSelect.vue'
 import RiskPolicyPicker from '~/components/riskPolicy/RiskPolicyPicker.vue'
 import { parseConflict } from '~/composables/usePipelineErrorToast'
+import { useTaskTypeOffer, type TaskTypeChoice } from '~/composables/useTaskTypeOffer'
 import { isReviewDebtConflict, reviewFrictionContext } from '~/utils/reviewFriction'
-import { apiErrorEnvelope } from '~/composables/api/errors'
+import { apiErrorEnvelope, isModuleOffRefusal } from '~/composables/api/errors'
 import type { ReviewTargetReason } from '@cat-factory/contracts'
 import {
   defaultBuildPipelineId,
@@ -78,22 +84,16 @@ const { present } = usePipelineErrorToast()
 const { t } = useI18n()
 
 const { resolvePending, linkPending, presentLinkFailures } = useContextLinking()
+const { uploadStaged } = useTaskImageUpload()
+/** Images to attach once the task exists; an upload needs its block id. */
+const stagedImages = ref<File[]>([])
+const { staged: stagedProjects, linkStaged: linkStagedProjects } = useStagedProjectLinks()
 
 const open = computed(() => ui.addTaskContainerId !== null)
 
 const container = computed(() =>
   ui.addTaskContainerId ? board.getBlock(ui.addTaskContainerId) : undefined,
 )
-
-// The enclosing service frame: the container itself when it's a frame, else its parent
-// frame (a module's parent). Drives which task types are offered — a document repository
-// only authors documents/spikes, so the other kinds are hidden (and rejected server-side).
-const frame = computed(() => {
-  const c = container.value
-  if (!c) return undefined
-  return c.level === 'frame' ? c : c.parentId ? board.getBlock(c.parentId) : undefined
-})
-const isDocRepo = computed(() => frame.value?.type === 'document')
 
 const title = ref('')
 const description = ref('')
@@ -102,44 +102,17 @@ const saving = ref(false)
 // non-functional change). Left off ⇒ the engine infers it from the spec phase.
 const technical = ref(false)
 
-// The kind of task being created. `recurring` is special: it is created through the
-// recurring-pipeline schedule flow (a schedule on the service frame), so picking it
-// delegates to <RecurringPipelineModal> instead of creating a one-off task here.
-type TaskTypeChoice = CreateTaskType | 'recurring'
+// The task types this container takes (built in and registered) and its enclosing frame: see
+// `useTaskTypeOffer`. `recurring` is created through the schedule flow, not as a one-off task.
 const taskType = ref<TaskTypeChoice>('feature')
-const TASK_TYPES = computed<{ value: TaskTypeChoice; label: string; icon: string }[]>(() => {
-  const all: { value: TaskTypeChoice; label: string; icon: string }[] = [
-    { value: 'feature', label: t('board.addTask.types.feature'), icon: 'i-lucide-sparkles' },
-    { value: 'bug', label: t('board.addTask.types.bug'), icon: 'i-lucide-bug' },
-    {
-      value: 'bug-fishing',
-      label: t('board.addTask.types.bugFishing'),
-      icon: 'i-lucide-fish',
-    },
-    { value: 'document', label: t('board.addTask.types.document'), icon: 'i-lucide-file-text' },
-    { value: 'spike', label: t('board.addTask.types.spike'), icon: 'i-lucide-flask-conical' },
-    {
-      value: 'review',
-      label: t('board.addTask.types.review'),
-      icon: 'i-lucide-clipboard-check',
-    },
-    { value: 'ralph', label: t('board.addTask.types.ralph'), icon: 'i-lucide-infinity' },
-    { value: 'media', label: t('board.addTask.types.media'), icon: 'i-lucide-image-plus' },
-    { value: 'recurring', label: t('board.addTask.types.recurring'), icon: 'i-lucide-repeat' },
-  ]
-  // A document repository only accepts document/spike tasks (see BoardService.addTask).
-  return isDocRepo.value ? all.filter((k) => k.value === 'document' || k.value === 'spike') : all
-})
-// Keep the selection valid when the target is a document repo (default to document).
-watch(
-  isDocRepo,
-  (doc) => {
-    if (doc && taskType.value !== 'document' && taskType.value !== 'spike') {
-      taskType.value = 'document'
-    }
-  },
-  { immediate: true },
-)
+const {
+  frame,
+  isProject,
+  taskTypeChoices: TASK_TYPES,
+  customTaskTypes,
+  defaultTaskType,
+  projectEntry,
+} = useTaskTypeOffer(container, taskType)
 const isRecurring = computed(() => taskType.value === 'recurring')
 
 // Per-type fields (only the ones relevant to the chosen type are shown / sent).
@@ -178,6 +151,7 @@ const reviewFocus = ref('')
 // Specialist review playbooks queued onto the review, in the order the reviewer applies them.
 // Offered from the account catalog's `review` group only (see ReviewSkillQueue).
 const reviewSkillIds = ref<string[]>([])
+const reviewEffort = ref<ReviewEffortLevel>(DEFAULT_REVIEW_EFFORT_LEVEL)
 
 // Best-practice prompt fragments the user pins on the task up front (folded into its agents
 // on top of the service-level standards, exactly like the inspector's picker). Chosen from the
@@ -185,13 +159,6 @@ const reviewSkillIds = ref<string[]>([])
 const fragmentIds = ref<string[]>([])
 const isReview = computed(() => taskType.value === 'review')
 
-// Custom (deployment-registered) task types — the frontend-extension-mechanism slice B twin of
-// custom agent kinds. The task-types store merges CODE-shipped (`taskTypes` slot) + BACKEND
-// (snapshot `customTaskTypes`) into one catalog; the picker offers them alongside the built-ins.
-// A document repo only accepts document/spike (server-rejected otherwise), so custom types are
-// hidden there — mirroring the built-in `isDocRepo` filter.
-const taskTypesStore = useTaskTypesStore()
-const customTaskTypes = computed(() => (isDocRepo.value ? [] : taskTypesStore.customTaskTypes))
 const selectedCustomType = computed(() =>
   customTaskTypes.value.find((tt) => tt.taskType === taskType.value),
 )
@@ -294,6 +261,13 @@ const DOC_FIELD_PLACEHOLDER_KEYS: Record<DocKindFieldKey, string> = {
   apiSurface: 'board.addTask.docFields.apiSurface.placeholder',
 }
 const SEVERITIES = ['low', 'medium', 'high', 'critical'] as const
+const SEVERITY_LABEL = computed<Record<(typeof SEVERITIES)[number], string>>(() => ({
+  low: t('board.addTask.severities.low'),
+  medium: t('board.addTask.severities.medium'),
+  high: t('board.addTask.severities.high'),
+  critical: t('board.addTask.severities.critical'),
+}))
+const docKindLabel = useDocKindLabel()
 
 // A CUSTOM (deployment-registered) task type: fold the collected values into the sparse
 // `taskTypeFields.custom` bag. A bespoke form panel owns the whole bag (taken verbatim, minus blank
@@ -400,7 +374,8 @@ function buildTypeFields(): TaskTypeFields | undefined {
     const f: TaskTypeFields = { ...parseReviewPrRef(reviewPrRef.value) }
     if (reviewFocus.value.trim()) f.reviewFocus = reviewFocus.value.trim()
     if (reviewSkillIds.value.length) f.reviewSkillIds = [...reviewSkillIds.value]
-    return Object.keys(f).length ? f : undefined
+    f.reviewEffort = reviewEffort.value
+    return f
   }
   return buildCustomTypeFields()
 }
@@ -496,11 +471,13 @@ const DEFAULT_PIPELINE_FOR_TYPE: Partial<Record<TaskTypeChoice, string>> = {
   review: 'pl_review',
   media: 'pl_media',
   'bug-fishing': 'pl_bug_fishing',
+  research: 'pl_research',
 }
 /**
- * The pipeline a task type opens with: a custom type's registered `defaultPipelineId`, else the
- * built-in map — and for an ordinary IMPLEMENTATION task (feature / bug / chore, which the map
- * deliberately does not name), the build rung this interface mode defaults to. Basic mode gets the
+ * The pipeline a task type opens with: under a project root its kind's entry for the type, else a
+ * custom type's registered `defaultPipelineId`, else the built-in map. Outside a project, an
+ * ordinary IMPLEMENTATION task (feature / bug / chore, which the map deliberately does not name)
+ * then falls to the build rung this interface mode defaults to. Basic mode gets the
  * fixed Standard build, advanced the Adaptive one; `defaultBuildPipelineId` owns that rule so the
  * create form and the task card's plain "Start" cannot disagree about it. Empty when the resolved
  * preset is not in this workspace's library (an older seed, or a retired rung) or when the picker
@@ -521,13 +498,18 @@ const DEFAULT_PIPELINE_FOR_TYPE: Partial<Record<TaskTypeChoice, string>> = {
  */
 function defaultPipelineIdFor(type: TaskTypeChoice): string {
   const custom = customTaskTypes.value.find((tt) => tt.taskType === type)
+  // Under a project root its kind's pipeline for the type leads, the one the server applies when
+  // the form sends none. A project gets no build fallback, having no repository to build in.
   const preset =
+    projectEntry(type)?.defaultPipelineId ??
     custom?.defaultPipelineId ??
     DEFAULT_PIPELINE_FOR_TYPE[type] ??
-    // The workspace's own declared in-app default, ahead of the interface-mode rung, so this form
-    // and the task card's plain Start still cannot disagree (see `declaredDefaultId`).
-    pipelines.declaredDefaultId('interactive') ??
-    defaultBuildPipelineId(uiMode.isAdvanced)
+    (isProject.value
+      ? undefined
+      : // The workspace's own declared in-app default, ahead of the interface-mode rung, so this
+        // form and the task card's plain Start still cannot disagree (see `declaredDefaultId`).
+        (pipelines.declaredDefaultId('interactive') ?? defaultBuildPipelineId(uiMode.isAdvanced)))
+  if (!preset) return ''
   const resolved = pipelines.pipelines.find((p) => p.id === preset)
   const offered =
     !!resolved && pipelineAllowedForManualStart(resolved, frame.value, board.blocks, type, 'task')
@@ -637,10 +619,10 @@ onModalOpen(open, () => {
   title.value = ''
   description.value = ''
   saving.value = false
-  // This reset runs after the `isDocRepo` watcher in the same open tick, so it must pick the
-  // doc-repo-aware default itself — a document frame only offers document/spike, so `feature`
-  // would leave the selector on a hidden, server-rejected value.
-  taskType.value = isDocRepo.value ? 'document' : 'feature'
+  // This reset runs after the offer's watcher in the same open tick, so it must pick the
+  // container-aware default itself: a document frame or a project root does not offer every type,
+  // so `feature` would leave the selector on a hidden, server-rejected value.
+  taskType.value = defaultTaskType.value
   technical.value = false
   severity.value = ''
   stepsToReproduce.value = ''
@@ -659,6 +641,7 @@ onModalOpen(open, () => {
   reviewPrRef.value = ''
   reviewFocus.value = ''
   reviewSkillIds.value = []
+  reviewEffort.value = DEFAULT_REVIEW_EFFORT_LEVEL
   // Empty rather than default-seeded: `taskType` was just reset to a BUILT-IN above, which
   // declares no descriptor fields. Picking a custom type from here runs the `taskType` watcher,
   // and that is the one place the new type's declared defaults are seeded.
@@ -680,6 +663,8 @@ onModalOpen(open, () => {
   pipelineId.value = defaultPipelineIdFor(taskType.value)
   agentConfigValues.value = {}
   pendingContext.value = []
+  stagedImages.value = []
+  stagedProjects.value = []
   // Seed from a prefill when opened from another surface (e.g. "create task from
   // issue" sets the title + stages the issue as linked context). Pipeline / preset stay at their
   // defaults unless the opener carries a choice the person already made (the one-sentence
@@ -699,10 +684,19 @@ onModalOpen(open, () => {
     if (prefill.riskPolicyId) riskPolicyId.value = prefill.riskPolicyId
     if (prefill.modelPresetId) modelPresetId.value = prefill.modelPresetId
   }
-  documents.loadDocuments().catch(() => {})
-  tasks.loadTasks().catch(() => {})
+  // The context pickers load on open. A module-off 503 is a source the deployment did not wire,
+  // whose picker stays empty by design; any other failure would read as "nothing to attach", so it
+  // is reported.
+  documents.loadDocuments().catch((e) => {
+    if (!isModuleOffRefusal(e)) present(e, 'board.addTask.documentsLoadFailed')
+  })
+  tasks.loadTasks().catch((e) => {
+    if (!isModuleOffRefusal(e)) present(e, 'board.addTask.tasksLoadFailed')
+  })
   // Load the best-practice fragment catalog so the picker is populated (no-op while current).
-  fragments.ensureLoaded().catch(() => {})
+  fragments.ensureLoaded().catch((e) => {
+    if (!isModuleOffRefusal(e)) present(e, 'board.addTask.fragmentsLoadFailed')
+  })
   // Fetch any staged search-hit issue's body so its description shows read-only below.
   resolvePendingIssueBodies().catch(() => {})
 })
@@ -737,6 +731,7 @@ const { requestClose } = useUnsavedGuard({
     agentConfig: { ...agentConfigValues.value },
     fragmentIds: [...fragmentIds.value],
     context: pendingContext.value.map(contextKey),
+    images: stagedImages.value.length,
   }),
 })
 
@@ -852,6 +847,8 @@ async function submitCreate(acknowledgeReviewDebt: boolean) {
       // (a doc another task already holds). Surfaced with its specific cause plus a one-click
       // "Copy details" for a bug report, and after the create because the task is already sound.
       presentLinkFailures(await linkPending(block.id, pendingContext.value), block.id)
+      await uploadStaged(block.id, stagedImages.value)
+      await linkStagedProjects(block.id)
     }
     ui.closeReviewFriction()
     ui.closeAddTask()
@@ -1078,14 +1075,13 @@ function createRefusalMessage(error: unknown): string | null {
                   :color="severity === s ? 'primary' : 'neutral'"
                   :variant="severity === s ? 'soft' : 'ghost'"
                   size="xs"
-                  class="capitalize"
                   @click="
                     () => {
                       severity = severity === s ? '' : s
                     }
                   "
                 >
-                  {{ s }}
+                  {{ SEVERITY_LABEL[s] }}
                 </UButton>
               </div>
             </UFormField>
@@ -1229,14 +1225,13 @@ function createRefusalMessage(error: unknown): string | null {
                   :color="docKind === k ? 'primary' : 'neutral'"
                   :variant="docKind === k ? 'soft' : 'ghost'"
                   size="xs"
-                  class="uppercase"
                   @click="
                     () => {
                       docKind = docKind === k ? '' : k
                     }
                   "
                 >
-                  {{ k }}
+                  {{ docKindLabel(k) }}
                 </UButton>
               </div>
             </UFormField>
@@ -1320,6 +1315,7 @@ function createRefusalMessage(error: unknown): string | null {
                  role. Always shown (not advanced-only): queueing a security or performance pass is
                  a per-review judgement a reviewer makes, not a platform setting. -->
             <ReviewSkillQueue v-model="reviewSkillIds" />
+            <ReviewEffortSelect v-model="reviewEffort" />
           </div>
 
           <!-- A CUSTOM (deployment-registered) task type: a bespoke create-form section when its
@@ -1430,6 +1426,11 @@ function createRefusalMessage(error: unknown): string | null {
             :docs-hint="t('board.addTask.noDocsHint')"
             :issues-hint="t('board.addTask.noIssuesHint')"
           />
+
+          <!-- Images that explain the task, staged until it exists. A recurring task hands off to
+               the schedule modal and creates no task here, so it is not offered. -->
+          <TaskImageStaging v-if="!isRecurring" v-model="stagedImages" />
+          <TaskProjectStaging v-if="!isRecurring" v-model="stagedProjects" />
 
           <p class="text-2xs text-dimmed">
             {{ t('board.addTask.plannedHint') }}

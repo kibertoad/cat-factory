@@ -33,6 +33,7 @@ import { taskWebhookController } from './modules/tasks/TaskWebhookController.js'
 import { llmProxyController } from './modules/llmProxy/LlmProxyController.js'
 import { mergeTrackRecordController } from './modules/merge/MergeTrackRecordController.js'
 import { riskPolicyController } from './modules/merge/RiskPolicyController.js'
+import { outcomeStoragePolicyController } from './modules/projects/OutcomeStoragePolicyController.js'
 import { sharedStackController } from './modules/sharedStack/SharedStackController.js'
 import { preflightController } from './modules/preflight/PreflightController.js'
 import { sandboxController } from './modules/sandbox/SandboxController.js'
@@ -99,6 +100,8 @@ import {
   workspaceApiKeyController,
 } from './modules/providers/ApiKeyController.js'
 import { serviceMountController } from './modules/services/ServiceMountController.js'
+import { projectController } from './modules/projects/ProjectController.js'
+import { taskProjectLinkController } from './modules/projects/TaskProjectLinkController.js'
 import { serviceSpecController } from './modules/serviceSpec/ServiceSpecController.js'
 import {
   linearOAuthController,
@@ -115,8 +118,11 @@ import { secretDelegationController } from './modules/persistence/SecretDelegati
 import { foundationalBuiltinsController } from './modules/foundationalServices/FoundationalBuiltinsController.js'
 import { binaryGeneratorsController } from './modules/binaryGenerators/BinaryGeneratorsController.js'
 import { promptFragmentsInternalController } from './modules/promptFragments/PromptFragmentsInternalController.js'
+import { projectKindsInternalController } from './modules/projects/ProjectKindsInternalController.js'
+import { projectDefinitionsInternalController } from './modules/projects/ProjectDefinitionsInternalController.js'
 import { agentKindsController } from './modules/agentKinds/AgentKindsController.js'
 import { publicApiController } from './modules/publicApi/PublicApiController.js'
+import { publicTaskProjectController } from './modules/publicApi/PublicTaskProjectController.js'
 import { publicBoardController } from './modules/publicApi/PublicBoardController.js'
 import { publicProvisioningController } from './modules/publicApi/PublicProvisioningController.js'
 import { publicTrackerController } from './modules/publicApi/PublicTrackerController.js'
@@ -127,6 +133,8 @@ import { publicEvidenceController } from './modules/publicApi/PublicEvidenceCont
 import { publicSpecController } from './modules/publicApi/PublicSpecController.js'
 import { publicMergeEvidenceController } from './modules/publicApi/PublicMergeEvidenceController.js'
 import { publicKaizenController } from './modules/publicApi/PublicKaizenController.js'
+import { publicProjectController } from './modules/publicApi/PublicProjectController.js'
+import { publicCredentialWaitController } from './modules/publicApi/PublicCredentialWaitController.js'
 import { publicGuidedReviewController } from './modules/publicApi/PublicGuidedReviewController.js'
 import { publicPrAssessmentController } from './modules/publicApi/PublicPrAssessmentController.js'
 import { publicDiscoveryController } from './modules/publicApi/PublicDiscoveryController.js'
@@ -171,6 +179,7 @@ function registerPublicApiControllers<E extends AppEnv>(app: Hono<E>): void {
   // in-controller key auth; service creation is `admin` (board structure), the task-level writes
   // `write`. See backend/docs/public-api.md.
   app.route('/', publicBoardController())
+  app.route('/', publicTaskProjectController())
   // DEPLOYMENT PROVISIONING (`/api/v1/repos/bootstrap`, `/api/v1/environments/connections`,
   // `PATCH /api/v1/services/:serviceId`, and the reads naming what this deployment has WIRED).
   // What a caller does BEFORE there is a board to shape, which is why it is not part of the board
@@ -206,6 +215,8 @@ function registerPublicApiControllers<E extends AppEnv>(app: Hono<E>): void {
   // takes one off the backlog. Reads are `read`; acknowledging is `write`, since recording that a
   // recommendation was triaged starts nothing. See backend/docs/public-api.md.
   app.route('/', publicKaizenController())
+  app.route('/', publicProjectController())
+  app.route('/', publicCredentialWaitController())
   app.route('/', publicGuidedReviewController())
   // The public PR ASSESSMENT (`POST /api/v1/pr-assessments`): a pull request's merger-style scores
   // and whether a risk policy would land it, from one synchronous model call. `write` scope.
@@ -325,6 +336,12 @@ function registerRootControllers<E extends AppEnv>(app: Hono<E>): void {
   // gated; never 503s (a deployment registering none is legitimately empty). Mounted on both
   // facades so either can be a mothership.
   app.route('/', promptFragmentsInternalController())
+  // Mothership-mode PROJECT KINDS (`GET /internal/project-kinds`), read by a node's
+  // `HttpProjectKindSource` when it creates a project or admits a task under one.
+  app.route('/', projectKindsInternalController())
+  // Mothership-mode PROJECT DEFINITIONS registered in code (`GET /internal/project-definitions`),
+  // read by a node when it pins a project or dispatches a project run.
+  app.route('/', projectDefinitionsInternalController())
   // Mothership-mode AGENT-KIND CAPABILITIES (`GET /internal/agent-kinds`): the fourth of the same
   // family, and the one that serves a SLICE of its registry rather than all of it. A kind's
   // executable half (prompts as functions, `preOps`/`postOps`, its output parser) cannot cross a
@@ -544,6 +561,14 @@ export const WORKSPACE_CONTROLLERS: readonly ControllerEntry[] = [
   { name: 'recurringPipeline', mount: WORKSPACE_MOUNT, build: () => recurringPipelineController() },
   { name: 'trackerSettings', mount: WORKSPACE_MOUNT, build: () => trackerSettingsController() },
   { name: 'serviceMount', mount: WORKSPACE_MOUNT, build: () => serviceMountController() },
+  { name: 'project', mount: WORKSPACE_MOUNT, build: () => projectController() },
+  { name: 'task-project-link', mount: WORKSPACE_MOUNT, build: () => taskProjectLinkController() },
+  // The board's outcome-storage tiers (its own and its projects'): `settings.manage`.
+  {
+    name: 'outcomeStoragePolicy',
+    mount: WORKSPACE_MOUNT,
+    build: () => outcomeStoragePolicyController('workspace'),
+  },
   { name: 'serviceSpec', mount: WORKSPACE_MOUNT, build: () => serviceSpecController() },
   {
     name: 'fragmentLibrary',
@@ -573,6 +598,11 @@ export const ACCOUNT_CONTROLLERS: readonly ControllerEntry[] = [
     build: () => fragmentLibraryController('account'),
   },
   { name: 'riskPolicy', mount: ACCOUNT_MOUNT, build: () => riskPolicyController('account') },
+  {
+    name: 'outcomeStoragePolicy',
+    mount: ACCOUNT_MOUNT,
+    build: () => outcomeStoragePolicyController('account'),
+  },
   { name: 'skillLibrary', mount: ACCOUNT_MOUNT, build: () => skillLibraryController() },
   {
     name: 'foundationalService',

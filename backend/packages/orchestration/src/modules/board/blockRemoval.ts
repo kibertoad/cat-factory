@@ -5,7 +5,12 @@ import type {
   DocumentRepository,
   ExecutionRepository,
   InitiativeRepository,
+  Logger,
   PreloadedBlocks,
+  ResolveBinaryArtifactStore,
+  ProjectRepository,
+  ProjectRecordRepository,
+  TaskProjectLinkRepository,
   ServiceRepository,
   TaskRepository,
   WorkspaceMountRepository,
@@ -14,6 +19,7 @@ import { ValidationError } from '@cat-factory/kernel'
 import { descendantIds, unfinishedTasksUnder } from './board.logic.js'
 import type { BoardChangeReason } from './board.logic.js'
 import { pruneDanglingEdges, reclaimDoomedEntities } from './removal-cascade.js'
+import { reclaimBlockArtifacts } from './blockArtifacts.js'
 
 /**
  * The block DELETE path, extracted from `BoardService` following the established
@@ -30,10 +36,19 @@ export interface BlockRemovalDeps {
   blockRepository: BlockRepository
   executionRepository: ExecutionRepository
   serviceRepository?: ServiceRepository
+  projectRepository?: ProjectRepository
+  projectRecordRepository?: ProjectRecordRepository
+  taskProjectLinkRepository?: TaskProjectLinkRepository
   workspaceMountRepository?: WorkspaceMountRepository
   initiativeRepository?: InitiativeRepository
   documentRepository?: DocumentRepository
   taskRepository?: TaskRepository
+  /**
+   * The account's artifact store, so a delete reclaims what the doomed blocks carried (a task's
+   * attached images are retained until then). Absent or unconfigured ⇒ nothing to reclaim.
+   */
+  resolveBinaryArtifactStore?: ResolveBinaryArtifactStore
+  logger?: Logger
   /** 404s an unknown board before anything is read. */
   requireWorkspace: (workspaceId: string) => Promise<unknown>
   /**
@@ -127,6 +142,13 @@ export function createBlockRemoval(deps: BlockRemovalDeps) {
     await reclaimDoomedEntities(
       {
         ...(deps.serviceRepository ? { serviceRepository: deps.serviceRepository } : {}),
+        ...(deps.projectRepository ? { projectRepository: deps.projectRepository } : {}),
+        ...(deps.projectRecordRepository
+          ? { projectRecordRepository: deps.projectRecordRepository }
+          : {}),
+        ...(deps.taskProjectLinkRepository
+          ? { taskProjectLinkRepository: deps.taskProjectLinkRepository }
+          : {}),
         ...(deps.workspaceMountRepository
           ? { workspaceMountRepository: deps.workspaceMountRepository }
           : {}),
@@ -137,6 +159,7 @@ export function createBlockRemoval(deps: BlockRemovalDeps) {
       { homeWorkspaceId, deletedId: id, blocks, doomed },
     )
     await deps.blockRepository.deleteMany(homeWorkspaceId, [...doomed])
+    await reclaimBlockArtifacts(deps, homeWorkspaceId, [...doomed])
 
     await pruneDanglingEdges(deps.blockRepository, homeWorkspaceId, blocks, doomed)
 
@@ -164,9 +187,17 @@ export function createBlockRemoval(deps: BlockRemovalDeps) {
  */
 function assertNoUnfinishedWork(blocks: Block[], id: string): void {
   const target = blocks.find((b) => b.id === id)
-  if (target?.level !== 'frame' || target.parentId !== null) return
+  if (!target || target.parentId !== null) return
+  if (target.level !== 'frame' && target.level !== 'project') return
   const unfinished = unfinishedTasksUnder(blocks, id)
   if (unfinished.length === 0) return
+  // A project has no archive, so its refusal names the only way forward.
+  if (target.level === 'project') {
+    throw new ValidationError(
+      `This project has ${unfinished.length} unfinished task(s); finish or delete them first.`,
+      { reason: 'project_has_unfinished_tasks', unfinishedTasks: unfinished.length },
+    )
+  }
   // The `reason` is what makes this refusal actionable through a door with no prose to read:
   // `DELETE /api/v1/services/{serviceId}` answers it as a 422, and the caller's next move is to
   // delete those tasks (or archive instead), which it can only choose from the code.

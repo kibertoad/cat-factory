@@ -242,6 +242,27 @@ export const CONFLICT_REASONS = [
   // The remedy is "nothing to do here": the SPA refreshes the run rather than re-offering a
   // decision that has already been taken.
   'input_gate_not_parked',
+  // A caller tried to resume a run's credential wait that is not (or is no longer) parked: the
+  // resume already went through (a double click, a second tab), or the run moved on. Like the
+  // input gate's twin above, the remedy is to refresh the run rather than to retry.
+  'credential_wait_not_parked',
+  // A capability credential the step waits on still does not resolve for the run's workspace,
+  // so the resume is refused before it re-dispatches into the same park. `details.key` names it.
+  'capability_credential_still_missing',
+  // A wait persisted before waits recorded what they wait on. It cannot be resumed against a
+  // guess; the run is restarted.
+  'credential_wait_unrecorded',
+  // A project definition version is immutable: this kind, key and version are already published.
+  'project_definition_version_exists',
+  // A stored definition may not take a namespace the deployment's registered definitions use, so
+  // the two key spaces never meet. `details.namespace` names it.
+  'project_definition_key_registered',
+  // A project's tasks are created and run on the board that homes it; this key's board only
+  // mounts it.
+  'project_homed_elsewhere',
+  // A key resumed a wait on a lapsed PERSONAL credential, which only the run's initiator renews,
+  // with their password, in the app.
+  'credential_wait_personal_in_app',
   // The OPPOSITE fact, and deliberately its own reason rather than a second use of the one above.
   // The run IS parked on the input gate and the caller tried to answer it through the GENERIC
   // approval rail. The gate parks whatever step 0 happens to be, so a generic approve would mark
@@ -325,6 +346,13 @@ export const CONFLICT_REASONS = [
   // pruned, so replaying cannot bring the consumer's copy up to date. Reconciling from a snapshot
   // is the remedy, which is what the directory-sync client does on its own.
   'cursor_expired',
+  // Posting refined requirements to a block's tracker issues needs a document to post: the review
+  // has not produced one yet, or a fold is rewriting it right now. Waiting for the incorporation is
+  // the remedy.
+  'refined_requirements_unavailable',
+  // Posting refined requirements needs a tracker issue linked to the block. Linking the issue the
+  // task came from is the remedy.
+  'no_linked_issues',
 ] as const
 
 export type ConflictReason = (typeof CONFLICT_REASONS)[number]
@@ -414,6 +442,12 @@ export type ConflictReason = (typeof CONFLICT_REASONS)[number]
  */
 export const UNAVAILABLE_REASONS = [
   'binary_generators_unreachable',
+  // A mothership-mode node could not read the project kinds from the mothership, so a project
+  // write or a task under a project was refused rather than judged against no kinds at all.
+  'project_kinds_unreachable',
+  // The same for the project definitions a deployment registers in code: a project was not
+  // pinned, or a project run not dispatched, rather than judged against none.
+  'project_definitions_unreachable',
   'foundational_builtins_unreachable',
   'connection_credentials_unreadable',
   'vcs_capability_unsupported',
@@ -440,6 +474,10 @@ export const UNAVAILABLE_REASONS = [
   // repository provider failed to answer (an outage, a rate limit, a revoked token). Its own
   // reason because nothing is unconfigured: the same request succeeds once the provider answers.
   'attached_pr_provider_unreachable',
+  // A project's outcome body is offloaded to the account's blob store, and the store cannot serve
+  // it now (storage switched off, or the blob gone). `details.outcomeId` names it. Nothing about
+  // the request is wrong; the outcome cannot be read until storage answers.
+  'outcome_body_unavailable',
 ] as const
 
 export type UnavailableReason = (typeof UNAVAILABLE_REASONS)[number]
@@ -547,3 +585,90 @@ export const TOOL_SERVER_OAUTH_REASONS = [
 ] as const
 
 export type ToolServerOAuthReason = (typeof TOOL_SERVER_OAUTH_REASONS)[number]
+
+/**
+ * Machine-readable reasons resuming a run's credential wait is refused, beyond the
+ * `credential_wait_not_parked` conflict.
+ *
+ *  - `credential_wait_not_initiator` (403): the caller did not start the run. The step leases the
+ *    initiator's credential, so a password from anyone else cannot unblock it.
+ *
+ * The SPA keys an exhaustive `Record<CredentialWaitReason, …>` of message keys off this.
+ */
+export const CREDENTIAL_WAIT_REASONS = ['credential_wait_not_initiator'] as const
+
+export type CredentialWaitReason = (typeof CREDENTIAL_WAIT_REASONS)[number]
+
+/**
+ * Machine-readable reasons a project write, or a task under a project, is refused (the 422's
+ * `error.details.reason`).
+ *
+ *  - `project_kind_unregistered`        the project names a kind the deployment does not
+ *                                       register (an unknown kind at create, or a retired one on a
+ *                                       project created before it was removed).
+ *  - `task_type_not_offered_by_project` the project's kind does not offer that task type.
+ *  - `project_has_no_writable_repo`     a step of the task's run needs a repository to write to,
+ *                                       and a project has none: its linked services' repos are
+ *                                       read-only context. Refused when the run dispatches.
+ *  - `project_service_link_invalid`     a linked service does not exist, or belongs to another
+ *                                       account.
+ *  - `project_has_unfinished_tasks`     deleting the project would discard tasks that have not
+ *                                       finished; finish or delete them first.
+ *  - `project_definition_required`      the kind requires a definition and the create named none.
+ *  - `project_definition_not_accepted`  the create named a definition for a kind that pins none.
+ *  - `project_definition_not_found`     the key and version name no definition of the kind the
+ *                                       account can pin. `details` names the kind, key and version.
+ *  - `project_definition_inputs_invalid` the values for the definition's `inputs` do not
+ *                                       satisfy them. `details.problems` lists why.
+ *  - `task_type_requires_project`       a task of a type that belongs under a project was created
+ *                                       under a service.
+ *  - `project_not_pinned`               the task's kind needs its project to pin a definition, and
+ *                                       it pins none.
+ *  - `project_definition_changed`       a registered definition no longer hashes to what the
+ *                                       project pinned, so the run refuses rather than work from a
+ *                                       definition the project never agreed to.
+ *  - `project_task_already_recorded`    the task already wrote its outcome; a follow-up is a new
+ *                                       task.
+ *  - `research_nothing_to_ask`          the research kind's own: the task's mode selects no
+ *                                       question (an `extend` with no new question, or a `clarify`
+ *                                       with nothing partial or blocked).
+ *  - `outcome_too_large_for_inline`     the outcome body is over the runtime's own row ceiling
+ *                                       and cannot be offloaded: offload is disabled by the
+ *                                       storage policy, or the account stores no content.
+ *  - `task_owned_by_project`            a public `/api/v1/tasks/{taskId}` operation answering a
+ *                                       `PublicTask` named a project task, which has no service;
+ *                                       it lives under `/api/v1/projects/{projectId}/tasks`.
+ *  - `project_definition_invalid`       a published definition is refused by its envelope or by
+ *                                       its kind's module (a duplicate question id, say).
+ *                                       `details.problems` lists them.
+ *  - `project_link_invalid`             a project linked to a task as context does not exist or
+ *                                       belongs to another account. `details.projectIds` names them.
+ *  - `project_has_no_result`            a project linked to a task as context has no result to
+ *                                       read yet (no task under it has recorded an outcome).
+ *                                       `details.projectIds` names them.
+ *
+ * The SPA keys an exhaustive `Record<ProjectReason, …>` of message keys off this.
+ */
+export const PROJECT_REASONS = [
+  'project_kind_unregistered',
+  'task_type_not_offered_by_project',
+  'project_has_no_writable_repo',
+  'project_service_link_invalid',
+  'project_has_unfinished_tasks',
+  'project_definition_required',
+  'project_definition_not_accepted',
+  'project_definition_not_found',
+  'project_definition_inputs_invalid',
+  'task_type_requires_project',
+  'project_not_pinned',
+  'project_definition_changed',
+  'project_task_already_recorded',
+  'research_nothing_to_ask',
+  'outcome_too_large_for_inline',
+  'task_owned_by_project',
+  'project_definition_invalid',
+  'project_link_invalid',
+  'project_has_no_result',
+] as const
+
+export type ProjectReason = (typeof PROJECT_REASONS)[number]

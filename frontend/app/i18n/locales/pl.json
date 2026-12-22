@@ -184,6 +184,19 @@
       "library": "Biblioteka",
       "document": "Repozytorium dokumentacji"
     },
+    "blockTypes": {
+      "project": "Projekt",
+      "frontend": "Frontend",
+      "service": "Usługa",
+      "library": "Biblioteka",
+      "document": "Repozytorium dokumentacji",
+      "api": "API",
+      "database": "Baza danych",
+      "queue": "Kolejka",
+      "integration": "Integracja",
+      "external": "Zewnętrzny",
+      "environment": "Środowisko"
+    },
     "toolbar": {
       "addService": "Dodaj usługę",
       "decisionWord": "decyzja | decyzje | decyzji",
@@ -223,7 +236,8 @@
         "review": "Przegląd",
         "ralph": "Pętla Ralph",
         "bugFishing": "Polowanie na błędy",
-        "resolveConflicts": "Rozwiąż konflikty"
+        "resolveConflicts": "Rozwiąż konflikty",
+        "research": "Badanie"
       },
       "recurringWithFrame": "Zadanie cykliczne uruchamia pipeline w określonym rytmie. Kontynuuj, aby ustawić harmonogram i prompt.",
       "recurringNoFrame": "Zadanie cykliczne musi należeć do usługi. Dodaj je z ramki usługi (lub modułu w jej obrębie).",
@@ -233,11 +247,17 @@
       "loadingIssue": "Wczytywanie opisu powiązanego zgłoszenia…",
       "additionalNotes": "Dodatkowe uwagi",
       "description": "Opis",
-      "notesPlaceholder": "Dodaj wszystko, co agent powinien wiedzieć; zostanie dołączone do opisu zgłoszenia powyżej…",
-      "descriptionPlaceholder": "Opisz pracę: kontekst, kryteria akceptacji i wszystko, co agent powinien wiedzieć…",
+      "notesPlaceholder": "Dodaj wszystko, co agent powinien wiedzieć. Zostanie to dołączone do opisu zgłoszenia powyżej…",
+      "descriptionPlaceholder": "Opisz pracę: kontekst, kryteria akceptacji, wszystko, co agent powinien wiedzieć…",
       "technical": "Zadanie techniczne",
       "technicalHint": "Refaktor / zmiana niefunkcjonalna / wewnętrzna. Implementujący traktuje definicję zadania jako nadrzędną, a specyfikację jako odniesienie regresyjne; pozostaw wyłączone, aby zdecydowała faza specyfikacji.",
       "severity": "Ważność",
+      "severities": {
+        "low": "Niska",
+        "medium": "Średnia",
+        "high": "Wysoka",
+        "critical": "Krytyczna"
+      },
       "stepsToReproduce": "Kroki do odtworzenia",
       "stepsToReproducePlaceholder": "Zaobserwowane vs oczekiwane oraz jak odtworzyć…",
       "timebox": "Limit czasu (godziny)",
@@ -322,7 +342,7 @@
       "agentConfiguration": "Konfiguracja agenta",
       "noDocsHint": "Dołącz wymaganie, RFC lub PRD, aby agenci widzieli je podczas realizacji tego zadania.",
       "noIssuesHint": "Dołącz zgłoszenie z systemu, aby agenci widzieli jego opis i komentarze podczas realizacji tego zadania.",
-      "plannedHint": "Zadanie zostaje dodane w stanie zaplanowanym. Nie uruchomi się, dopóki nie uruchomisz na nim pipeline’u; do tego czasu możesz je edytować.",
+      "plannedHint": "Zadanie zostaje dodane w stanie zaplanowanym. Nie uruchomi się, dopóki nie uruchomisz na nim pipeline’u, więc do tego czasu możesz je edytować.",
       "continue": "Dalej",
       "submit": "Dodaj zadanie",
       "addFailedTitle": "Nie udało się dodać zadania",
@@ -354,7 +374,10 @@
           "hint": "Najwyższa liczba przejść tylko do odczytu w tej wyprawie. Zostaw puste, aby użyć {count}. W dużej bazie kodu każdy kąt przeszukiwany jest osobno dla każdego terytorium, a to, co utnie budżet, zapisujemy jako nieprzeszukane.",
           "problem": "Podaj liczbę całkowitą od 1 do {max} albo pozostaw pole puste, aby użyć wartości domyślnej."
         }
-      }
+      },
+      "documentsLoadFailed": "Nie udało się wczytać dokumentów do dołączenia",
+      "tasksLoadFailed": "Nie udało się wczytać zgłoszeń do dołączenia",
+      "fragmentsLoadFailed": "Nie udało się wczytać fragmentów dobrych praktyk"
     },
     "recurring": {
       "title": "Dodaj cykliczny pipeline",
@@ -661,6 +684,7 @@
     "unavailable": {
       "description": {
         "binary_generators_unreachable": "Nie udało się teraz odczytać integracji generatywnych tego wdrożenia, więc uruchomienie nie wystartowało. Nic nie jest źle skonfigurowane i nie trzeba nic zmieniać: spróbuj ponownie, gdy połączenie wróci.",
+        "project_kinds_unreachable": "Nie udało się teraz odczytać rodzajów projektów tego wdrożenia, więc żądanie nie zostało wykonane. Nic nie jest źle skonfigurowane i nie trzeba nic zmieniać: spróbuj ponownie, gdy połączenie wróci.",
         "foundational_builtins_unreachable": "Nie udało się teraz odczytać wbudowanych usług podstawowych tego wdrożenia. Nic nie jest źle skonfigurowane i nie trzeba nic zmieniać: spróbuj ponownie, gdy połączenie wróci.",
         "connection_credentials_unreadable": "Nie udało się odczytać zapisanych poświadczeń tego połączenia. Jeśli to wdrożenie ma dostęp do usługi przechowującej jego klucz, połącz źródło ponownie, aby je zastąpić; w przeciwnym razie spróbuj ponownie, gdy to połączenie wróci.",
         "vcs_capability_unsupported": "Dostawca kontroli źródeł połączony z tą przestrzenią roboczą nie obsługuje tej operacji. Nic nie jest źle skonfigurowane i zmiana ustawień nie pomoże: dla tego dostawcy ta operacja jest niedostępna.",
@@ -672,7 +696,9 @@
         "assistant_reply_unreadable": "Model asystenta odpowiedział czymś, czego ta platforma nie może wykonać jako decyzji. Przeformułowanie rzadko pomaga: wybierz inny model dla asystenta w ustawieniach modeli.",
         "delegated_executor_failed": "Zewnętrzny executor nie zdołał uruchomić tego kroku. Problem leży w systemie wykonującym pracę, a nie w tej instalacji: sprawdź jego własne logi i spróbuj ponownie.",
         "delegated_work_branch_unprepared": "Platforma nie mogła przygotować gałęzi roboczej, na którą wysyłany jest executor tego kroku, więc nic nie zostało uruchomione. Albo połączenie z repozytorium nie ma prawa zapisu, albo zadanie wskazuje gałąź, która jeszcze nie istnieje: szczegóły mówią, co z tego.",
-        "attached_pr_provider_unreachable": "Dostawca repozytorium nie odpowiedział, więc nie udało się sprawdzić pull requesta i nie utworzono zadania. Nie trzeba tu niczego konfigurować: spróbuj ponownie za chwilę."
+        "attached_pr_provider_unreachable": "Dostawca repozytorium nie odpowiedział, więc nie udało się sprawdzić pull requesta i nie utworzono zadania. Nie trzeba tu niczego konfigurować: spróbuj ponownie za chwilę.",
+        "project_definitions_unreachable": "Nie udało się teraz odczytać definicji projektów tego wdrożenia, więc żądanie nie zostało wykonane. Nic nie jest źle skonfigurowane i nie trzeba nic zmieniać: spróbuj ponownie, gdy połączenie wróci.",
+        "outcome_body_unavailable": "Ten wynik projektu jest przechowywany w magazynie treści, który nie może go teraz udostępnić. Z żądaniem wszystko w porządku: spróbuj ponownie, gdy magazyn będzie dostępny."
       }
     },
     "reason": {
@@ -681,10 +707,32 @@
         "reference_repo_unreadable": "Nie udało się teraz odczytać repozytorium stojącego za architekturą referencyjną tego uruchomienia, więc nie zostało ono uruchomione na szablonie, którego może nie umieć sklonować. Nic nie jest źle skonfigurowane i nie trzeba nic zmieniać: spróbuj ponownie, gdy połączenie wróci.",
         "oauth_state_invalid": "Ten link autoryzacyjny wygasł lub został już użyty, więc nie może dokończyć połączenia.",
         "oauth_started_by_other_user": "To połączenie rozpoczął ktoś inny, więc tylko ta osoba może je dokończyć.",
+        "credential_wait_not_initiator": "Tylko osoba, która rozpoczęła to uruchomienie, może odnowić jego poświadczenie osobistej subskrypcji, ponieważ uruchomienie korzysta z jej subskrypcji. Poproś ją o kontynuowanie.",
         "oauth_exchange_refused": "Serwer autoryzacji serwera narzędzi odrzucił zgodę. Poproś operatora wdrożenia o sprawdzenie ustawień klienta OAuth serwera narzędzi.",
         "oauth_client_secret_unavailable": "Sekret klienta OAuth serwera narzędzi nie jest dostępny na tej tablicy. Dodaj go w oknie Infrastruktura.",
         "tool_server_without_oauth": "Ten serwer narzędzi nie używa już OAuth, więc nie ma połączenia do dokończenia.",
-        "gate_config_fields_invalid": "Ustawienia bramki kroku są niekompletne lub zawierają wartość, której bramka nie akceptuje, zwykle wymagane ustawienie bez wartości. Uzupełnij ustawienia bramki kroku w pipeline'ie i spróbuj ponownie."
+        "gate_config_fields_invalid": "Ustawienia bramki kroku są niekompletne lub zawierają wartość, której bramka nie akceptuje, zwykle wymagane ustawienie bez wartości. Uzupełnij ustawienia bramki kroku w pipeline'ie i spróbuj ponownie.",
+        "approvals_chain_stale": "Ten pipeline zmienił się po otwarciu jego punktów zatwierdzania, więc nie pasują już do jego kroków. Wczytaj pipeline ponownie i ustaw je jeszcze raz.",
+        "approvals_builtin_checkpoint_locked": "Wbudowany pipeline zachowuje punkty zatwierdzania, które zawiera jego definicja z katalogu. Sklonuj pipeline, aby usunąć któryś z nich.",
+        "project_kind_unregistered": "To wdrożenie nie oferuje już rodzaju tego projektu, więc nie może on przyjmować nowej pracy. Poproś operatora wdrożenia o ponowne zarejestrowanie rodzaju.",
+        "task_type_not_offered_by_project": "Rodzaj tego projektu nie przyjmuje zadań tego typu. Wybierz jeden z typów, które formularz dla niego oferuje.",
+        "project_has_no_writable_repo": "Krok tego uruchomienia potrzebuje repozytorium do zapisu, a projekt go nie ma: repozytoria powiązanych usług są kontekstem tylko do odczytu. Wybierz pipeline, który tylko czyta i raportuje.",
+        "project_service_link_invalid": "Jedna z powiązanych usług już nie istnieje lub należy do innej organizacji. Odśwież tablicę i wybierz powiązane usługi ponownie.",
+        "project_has_unfinished_tasks": "Ten projekt ma jeszcze niezakończone zadania. Najpierw je zakończ lub usuń.",
+        "project_definition_required": "Ten rodzaj projektu przypina definicję, więc jej wymaga. Wybierz ją i spróbuj ponownie.",
+        "project_definition_not_accepted": "Ten rodzaj projektu nie przypina żadnej definicji. Usuń definicję lub wybierz rodzaj, który jej używa.",
+        "project_definition_not_found": "Żadna definicja tego rodzaju projektu w tej organizacji nie pasuje do tego klucza i wersji. Sprawdź klucz albo zostaw wersję pustą, aby przypiąć najnowszą.",
+        "project_definition_inputs_invalid": "Wartości wejść definicji jej nie spełniają. Wypełnij każde wymagane wejście dozwoloną wartością i spróbuj ponownie.",
+        "task_type_requires_project": "Zadanie tego typu należy do projektu, nie do usługi. Dodaj je do projektu rodzaju, który je oferuje.",
+        "project_not_pinned": "Zadanie tego typu wymaga, by jego projekt przypinał definicję, a ten nie przypina żadnej. Dodaj zadanie do projektu, który ją przypina.",
+        "project_definition_changed": "Definicja przypięta przez ten projekt zmieniła się od tego czasu, więc przebieg zatrzymał się, zamiast pracować na definicji, na którą projekt nigdy się nie zgodził. Poproś operatora wdrożenia o opublikowanie zmiany jako nowej wersji.",
+        "project_task_already_recorded": "To zadanie już zapisało swój wynik w projekcie. Utwórz nowe zadanie, aby kontynuować.",
+        "outcome_too_large_for_inline": "Wynik jest zbyt duży, by go zapisać, więc nie został zapisany. Zawęź zadanie i uruchom je ponownie.",
+        "research_nothing_to_ask": "Tryb tego zadania badawczego nie pozostawia żadnego pytania: nie ma nic nowego do rozszerzenia ani nic częściowego lub zablokowanego do wyjaśnienia. Wybierz inny tryb lub dodaj pytanie.",
+        "task_owned_by_project": "To zadanie należy do projektu, który nie ma usługi. Zamiast tego użyj adresu zadań projektu.",
+        "project_definition_invalid": "Definicję odrzuca jej struktura lub jej rodzaj projektu. Odpowiedź wymienia każdy problem; popraw je i opublikuj ponownie.",
+        "project_link_invalid": "Ten projekt nie istnieje albo należy do innej organizacji. Powiąż projekt tej organizacji.",
+        "project_has_no_result": "Ten projekt nie ma jeszcze wyniku do odczytania. Najpierw uruchom w nim zadanie, a potem go połącz."
       }
     },
     "action": {
@@ -692,6 +740,7 @@
       "startFailed": "Nie udało się uruchomić",
       "mergeFailed": "Nie udało się scalić",
       "restartFailed": "Nie udało się ponownie uruchomić",
+      "resumeCredentialFailed": "Nie udało się wznowić uruchomienia",
       "approveFailed": "Nie udało się zatwierdzić",
       "requestChangesFailed": "Nie udało się poprosić o zmiany",
       "rejectFailed": "Nie udało się odrzucić"
@@ -701,16 +750,16 @@
       "blockedTitle": "Zbyt wiele zadań czeka na przegląd",
       "warnToast": "Niektóre zadania czekają na przegląd przez człowieka. Rozważ ich przejrzenie przed tworzeniem kolejnej pracy.",
       "blockedToast": "Tworzenie zadań jest zablokowane do czasu zmniejszenia kolejki przeglądów.",
-      "warnBody": "{count} zadań czeka na przegląd przez człowieka. Rozważ ich przejrzenie przed tworzeniem kolejnej pracy.",
-      "blockedCountBody": "Tworzenie zablokowane: {count} zadań czeka na przegląd przez człowieka (limit {threshold}). Najpierw zmniejsz kolejkę przeglądów.",
-      "blockedStuckBody": "Tworzenie zablokowane: zadanie czeka na przegląd przez człowieka od ponad {minutes} minut(y). Najpierw zmniejsz kolejkę przeglądów.",
+      "warnBody": "{count} zadanie czeka na przegląd przez człowieka. Rozważ jego przejrzenie przed tworzeniem kolejnej pracy. | {count} zadania czekają na przegląd przez człowieka. Rozważ ich przejrzenie przed tworzeniem kolejnej pracy. | {count} zadań czeka na przegląd przez człowieka. Rozważ ich przejrzenie przed tworzeniem kolejnej pracy.",
+      "blockedCountBody": "Tworzenie zablokowane: {count} zadanie czeka na przegląd przez człowieka (limit {threshold}). Najpierw zmniejsz kolejkę przeglądów. | Tworzenie zablokowane: {count} zadania czekają na przegląd przez człowieka (limit {threshold}). Najpierw zmniejsz kolejkę przeglądów. | Tworzenie zablokowane: {count} zadań czeka na przegląd przez człowieka (limit {threshold}). Najpierw zmniejsz kolejkę przeglądów.",
+      "blockedStuckBody": "Tworzenie zablokowane: zadanie czeka na przegląd przez człowieka od ponad {minutes} minuty. Najpierw zmniejsz kolejkę przeglądów. | Tworzenie zablokowane: zadanie czeka na przegląd przez człowieka od ponad {minutes} minut. Najpierw zmniejsz kolejkę przeglądów. | Tworzenie zablokowane: zadanie czeka na przegląd przez człowieka od ponad {minutes} minut. Najpierw zmniejsz kolejkę przeglądów.",
       "waitingHeading": "Oczekujące na przegląd",
       "waiting": "{minutes} min oczekiwania",
       "untitled": "Zadanie bez tytułu",
       "close": "Zamknij",
       "createAnyway": "Utwórz mimo to",
       "goReview": "Przejdź do przeglądu",
-      "badge": "{count} zadań czeka na przegląd"
+      "badge": "{count} zadanie czeka na przegląd | {count} zadania czekają na przegląd | {count} zadań czeka na przegląd"
     },
     "conflict": {
       "title": {
@@ -746,6 +795,7 @@
         "binary_output_generator_invalid": "Nie można rozpoznać generatora danych binarnych",
         "foundational_service_not_inherited": "Ta tablica zarejestrowała tę usługę",
         "input_gate_not_parked": "Nie ma na co odpowiadać",
+        "credential_wait_not_parked": "Nie ma czego wznawiać",
         "input_gate_parked": "Odpowiedz w kontroli danych wejściowych zadania",
         "ticket_already_linked": "To zgłoszenie ma już zadanie",
         "document_already_linked": "Dokument jest już załączony",
@@ -769,7 +819,15 @@
         "thread_busy": "Ten wątek wciąż odpowiada",
         "draft_conflict": "Ten szkic się zmienił",
         "session_stale": "Pull request poszedł dalej",
-        "cursor_expired": "Kanał zmian wyszedł poza ten kursor"
+        "cursor_expired": "Kanał zmian wyszedł poza ten kursor",
+        "refined_requirements_unavailable": "Brak jeszcze dopracowanych wymagań",
+        "no_linked_issues": "Brak powiązanego zgłoszenia",
+        "capability_credential_still_missing": "Nadal brakuje poświadczenia",
+        "credential_wait_unrecorded": "Nie można wznowić tego oczekiwania",
+        "project_definition_version_exists": "Wersja już opublikowana",
+        "project_definition_key_registered": "Przestrzeń nazw zajęta",
+        "project_homed_elsewhere": "Projekt jest na innej tablicy",
+        "credential_wait_personal_in_app": "Odnów w aplikacji"
       },
       "description": {
         "dependencies_unmet": "To zadanie zależy od innych, które nie zostały jeszcze ukończone. Ukończ je lub odblokuj, a następnie uruchom je ponownie.",
@@ -807,6 +865,7 @@
         "binary_output_generator_invalid": "Krok generujący dane binarne wybiera integrację generatywną, której to wdrożenie nie rejestruje, żadna z wybranych integracji nie tworzy typu treści, który krok ma dostarczyć, albo jedną z nich tworzy CLI agenta, na którym model tego kroku nie działa. Integracje generatywne rejestruje się w kodzie wdrożenia, a nie w tej przestrzeni roboczej: zarejestruj ją, popraw wybór kroku albo przypisz krokowi model działający w wymaganym CLI, a następnie uruchom ponownie.",
         "foundational_service_not_inherited": "Wyłączenie dotyczy usługi dziedziczonej z konta. Ten identyfikator jest zarejestrowany przez tę tablicę, więc nie ma czego wyłączać - usuń zamiast tego własny wpis tablicy.",
         "input_gate_not_parked": "Ten przebieg nie czeka już na kontrolę danych wejściowych. Ktoś mógł już na nią odpowiedzieć albo przebieg poszedł dalej.",
+        "credential_wait_not_parked": "To uruchomienie nie czeka już na poświadczenie. Mogło zostać już wznowione albo uruchomienie poszło dalej.",
         "input_gate_parked": "To uruchomienie czeka na kontrolę danych wejściowych, której nie da się rozstrzygnąć przez zatwierdzenie. Skorzystaj z powiadomienia przy uruchomieniu: popraw zadanie i sprawdź ponownie albo uruchom mimo to.",
         "ticket_already_linked": "Zgłoszenie może stać za tylko jednym zadaniem, więc ponowne powiązanie pozbawiłoby istniejące zadanie kontekstu, z którym powstało. Otwórz to zadanie albo najpierw odłącz zgłoszenie.",
         "document_already_linked": "Ten dokument jest załączony do innego zadania. Najpierw odłącz go tam albo załącz osobną kopię.",
@@ -830,7 +889,15 @@
         "thread_busy": "Poprzednie pytanie w tym wątku nie ma jeszcze odpowiedzi. Poczekaj na nią albo zapytaj w innym wątku.",
         "draft_conflict": "Od wczytania ten szkic komentarza został edytowany, opublikowany lub odrzucony. Wczytaj szkice ponownie i wprowadź zmianę jeszcze raz.",
         "session_stale": "Po przygotowaniu tej recenzji pojawiły się nowe commity, więc szkice mogą wskazywać złe linie. Odśwież recenzję, sprawdź szkice i dopiero wtedy opublikuj.",
-        "cursor_expired": "Zmiany po tym kursorze nie są już przechowywane. Pobierz nowy zrzut katalogu, a potem śledź kanał od pozycji, którą zwróci."
+        "cursor_expired": "Zmiany po tym kursorze nie są już przechowywane. Pobierz nowy zrzut katalogu, a potem śledź kanał od pozycji, którą zwróci.",
+        "refined_requirements_unavailable": "Przegląd nie przygotował jeszcze poprawionego dokumentu albo właśnie go przepisuje. Poczekaj na koniec włączania odpowiedzi, a potem zaktualizuj ponownie.",
+        "no_linked_issues": "To zadanie nie ma powiązanego zgłoszenia w trackerze. Powiąż zgłoszenie, z którego pochodzi, a potem zaktualizuj ponownie.",
+        "capability_credential_still_missing": "Poświadczenie, którego potrzebuje ten krok, nadal nie jest zapisane dla tej przestrzeni roboczej. Zapisz je w ustawieniach poświadczeń możliwości, a potem wznów uruchomienie.",
+        "credential_wait_unrecorded": "To oczekiwanie zostało zapisane, zanim platforma zaczęła zapisywać, na co czeka każde oczekiwanie, więc nie można go wznowić. Zamiast tego uruchom je od nowa.",
+        "project_definition_version_exists": "Ta wersja definicji jest już opublikowana i nie może się zmienić. Zamiast tego opublikuj nową wersję.",
+        "project_definition_key_registered": "Ta przestrzeń nazw należy do definicji dostarczanych z wdrożeniem. Publikuj we własnej przestrzeni nazw swojej organizacji.",
+        "project_homed_elsewhere": "Zadania projektu tworzy się i uruchamia na tablicy, na której projekt się znajduje. Otwórz tę tablicę, aby nad nimi pracować.",
+        "credential_wait_personal_in_app": "Wygasłe osobiste poświadczenie odnawia w aplikacji osoba, która uruchomiła przebieg, podając swoje hasło."
       },
       "action": {
         "connectGitHub": "Połącz GitHub",
@@ -1090,7 +1157,8 @@
       "savedToast": "Monitorowanie zapisane",
       "saveFailed": "Nie udało się zapisać mapowania",
       "clearFailed": "Nie udało się wyczyścić mapowania",
-      "configNoun": "konfigurację kondycji wydania"
+      "configNoun": "konfigurację kondycji wydania",
+      "loadFailed": "Nie udało się wczytać ustawień kondycji wydania"
     },
     "testSecrets": {
       "title": "Poświadczenia testowe (wrażliwe)",
@@ -2040,7 +2108,6 @@
     "title": "Obserwowalność platformy",
     "refresh": "Odśwież",
     "close": "Zamknij",
-    "retry": "Ponów",
     "window": {
       "oneHour": "Ostatnia godzina",
       "oneDay": "Ostatnie 24 godziny",
@@ -2048,6 +2115,7 @@
       "thirtyDays": "Ostatnie 30 dni",
       "ninetyDays": "Ostatnie 90 dni"
     },
+    "noAccount": "Brak aktywnego konta, więc nie ma danych do pokazania.",
     "outcomes": {
       "title": "Wyniki uruchomień",
       "total": "Łącznie uruchomień",
@@ -2771,6 +2839,12 @@
         "github": {
           "description": "Połącz aplikację GitHub App obszaru roboczego, przeglądaj repozytoria, PR-y i zgłoszenia."
         },
+        "gitlab": {
+          "description": "Połącz obszar roboczy z GitLabem za pomocą tokenu dostępu, przeglądaj projekty, merge requesty i zgłoszenia."
+        },
+        "sourceControl": {
+          "description": "Połącz hosta repozytoriów, przeglądaj repozytoria, pull requesty i zgłoszenia."
+        },
         "slack": {
           "description": "Kieruj powiadomienia do przestrzeni Slack Twojego zespołu."
         },
@@ -2882,7 +2956,8 @@
       "roster": {
         "title": "Członkowie",
         "empty": "Brak członków.",
-        "remove": "Usuń członka"
+        "remove": "Usuń członka",
+        "loadFailed": "Nie udało się wczytać członków tej tablicy"
       },
       "add": {
         "title": "Dodaj członka",
@@ -2920,7 +2995,11 @@
         "apiKey": "Klucz API {id}"
       },
       "values": {
-        "none": "brak"
+        "none": "brak",
+        "accessMode": {
+          "account": "wszyscy na koncie",
+          "restricted": "tylko wymienieni członkowie"
+        }
       },
       "actions": {
         "accountMemberAdded": "dodał(a) {target} do konta jako {roles}",
@@ -2999,6 +3078,10 @@
       "back": "Wstecz",
       "closeEsc": "Zamknij (Esc)",
       "quota": "limit",
+      "cost": "{input}/{output} {currency} za mln tokenów",
+      "quotaCost": "zużycie limitu ~{input}/{output} {currency} za mln tokenów",
+      "promptCaching": "Buforowanie promptów",
+      "noPromptCaching": "Bez buforowania promptów",
       "list": {
         "intro": "Każde ustawienie wybiera {baseModel} dla każdego agenta, z opcjonalnymi nadpisaniami dla poszczególnych agentów. Model przypięty do pojedynczego zadania nadal ma pierwszeństwo przed ustawieniem.",
         "introBaseModel": "model bazowy",
@@ -3285,6 +3368,10 @@
         "questionsOnPark": {
           "label": "Publikuj otwarte pytania wstrzymanego uruchomienia headless",
           "help": "Gdy uruchomienie rozpoczęte poza aplikacją wstrzymuje się, aby doprecyzować wymagania (przez API lub wysłane ze zgłoszenia w trackerze), opublikuj jego otwarte pytania w powiązanym zgłoszeniu, każde z identyfikatorem, który ma wskazać odpowiedź. Zadania rozpoczęte w aplikacji pozostają bez zmian."
+        },
+        "requirementsToDescription": {
+          "label": "Zapisuj dopracowane wymagania w opisie powiązanego zgłoszenia",
+          "help": "Gdy przegląd wymagań zadania się zakończy, a przebieg ruszy dalej, opis powiązanego zgłoszenia zostanie zastąpiony dopracowanymi wymaganiami. Tracker zachowuje poprzedni opis w historii. Domyślnie wyłączone i ustawiane tylko dla całej przestrzeni roboczej."
         }
       },
       "probeFailure": {
@@ -3351,6 +3438,8 @@
         "maxRequirementIterations": "Iteracje wymagań",
         "maxRequirementConcernAllowed": "Automatyczne zaliczenie zastrzeżeń do",
         "companionMaxReworks": "Rundy przeróbek towarzysza",
+        "postImplementationReviewEffort": "Nakład przeglądu po implementacji",
+        "postImplementationReviewEffortHelp": "Jak dokładny jest przegląd kodu po implementacji. Wyższe poziomy zgłaszają więcej uwag, także mniej pewnych, i trwają dłużej.",
         "autoMerge": "Auto-scalanie"
       },
       "newPreset": "Nowa zasada",
@@ -3466,6 +3555,20 @@
       "confirmHide": {
         "title": "Ukryć tę zasadę?",
         "body": "„{name}” nie będzie oferowana na tej tablicy, a zadania, które ją wybrały, wrócą do domyślnej zasady tablicy. Możesz ją później przywrócić."
+      },
+      "findingFloor": {
+        "label": "Przegląd wymagań zgłasza",
+        "fallbackLabel": "Zgłasza, gdy zadanie nie ma szacunku",
+        "hint": "Uwagi poniżej tej wagi są pomijane w przeglądzie. Tylko zgłoszona uwaga może zatrzymać przebieg.",
+        "high": "Tylko uwagi o wysokiej wadze",
+        "medium": "Uwagi o wysokiej i średniej wadze",
+        "low": "Wszystko, także drobne",
+        "progressiveLabel": "Według szacunku zadania",
+        "progressiveHint": "Pytaj więcej przy większych zadaniach, według najwyższej z wartości złożoności, ryzyka i wpływu w szacunku. Wymaga kroku Task Estimator przed przeglądem albo szacunku z wcześniejszego przebiegu.",
+        "mediumFrom": "Dodaj uwagi o średniej wadze od szacunku (%)",
+        "lowFrom": "Zgłaszaj wszystko od szacunku (%)",
+        "bandsCrossed": "Próg dla uwag o średniej wadze nie może być wyższy niż próg dla wszystkiego.",
+        "bandsOutOfRange": "Oba progi muszą być liczbami od 0 do 100."
       }
     },
     "observabilityConnection": {
@@ -3490,7 +3593,8 @@
         "pagerDutyToken": "Token API PagerDuty",
         "pagerDutyFromEmail": "E-mail nadawcy PagerDuty",
         "incidentIoKey": "Klucz API incident.io",
-        "clear": "Wyczyść"
+        "clear": "Wyczyść",
+        "loadFailed": "Nie udało się wczytać narzędzi do incydentów"
       },
       "status": {
         "notConnected": "Nie połączono",
@@ -3508,7 +3612,8 @@
         "disconnectFailed": "Nie można rozłączyć"
       },
       "connectionNoun": "połączenie obserwowalności",
-      "incidentNoun": "dostawcę incydentów"
+      "incidentNoun": "dostawcę incydentów",
+      "loadFailed": "Nie udało się wczytać połączenia obserwowalności"
     },
     "packageRegistries": {
       "tab": "Rejestry pakietów",
@@ -4185,7 +4290,8 @@
         "kubeNoun": "obsługę Kubernetes",
         "kubeOverrideNoun": "nadpisanie Kubernetes",
         "customNoun": "tę obsługę",
-        "cloudflareNoun": "obsługę Cloudflare"
+        "cloudflareNoun": "obsługę Cloudflare",
+        "loadFailed": "Nie udało się wczytać obsługi środowisk"
       },
       "cloudflare": {
         "intro": "Uruchamia Worker Cloudflare dla każdego pull requesta, wyzwalając workflow podglądu w docelowym repozytorium. cat-factory nigdy nie komunikuje się bezpośrednio z Cloudflare: tworzy wdrożenie, odczytuje jego status i publikuje status inactive, aby je usunąć.",
@@ -4612,7 +4718,8 @@
         "loadProjection": "Nie udało się wczytać repozytoriów, pull requestów i zgłoszeń",
         "startInstall": "Nie udało się rozpocząć instalacji aplikacji GitHub",
         "connect": "Nie udało się połączyć"
-      }
+      },
+      "listFailed": "Nie udało się wyświetlić instalacji GitHub App"
     },
     "panel": {
       "connectIntro": "Połącz instalację aplikacji GitHub, aby powiązać bloki tablicy z repozytoriami, przeglądać pull requesty i zgłoszenia oraz pozwolić agentom wypychać gałęzie i otwierać PR.",
@@ -4723,7 +4830,8 @@
       "errors": {
         "listDirectory": "Nie udało się wyświetlić katalogu"
       },
-      "selectAllFiles": "Zaznacz {count} plik | Zaznacz wszystkie {count} pliki | Zaznacz wszystkie {count} plików"
+      "selectAllFiles": "Zaznacz {count} plik | Zaznacz wszystkie {count} pliki | Zaznacz wszystkie {count} plików",
+      "listFailed": "Nie udało się wyświetlić zawartości tego folderu"
     }
   },
   "slack": {
@@ -5025,6 +5133,18 @@
       "linkFailed": "Nie udało się zaktualizować powiązania dokumentu",
       "loadFailed": "Nie udało się wczytać szablonów dokumentów"
     },
+    "kinds": {
+      "prd": "PRD",
+      "rfc": "RFC",
+      "adr": "ADR",
+      "design": "Projekt",
+      "technical": "Techniczny",
+      "api": "API",
+      "runbook": "Instrukcja operacyjna",
+      "research": "Badanie",
+      "reference": "Dokumentacja referencyjna",
+      "other": "Inny"
+    },
     "startFromDesign": {
       "title": "Zacznij od projektu",
       "intro": "Wklej link do ramki lub całego pliku. Zostanie dołączony do nowego zadania, a agent odczyta układ, teksty, komponenty i tokeny.",
@@ -5118,6 +5238,20 @@
       "oauthButton": "Połącz z {label}",
       "oauthOr": "lub połącz za pomocą klucza API",
       "disconnectFailed": "Nie można rozłączyć"
+    },
+    "images": {
+      "heading": "Obrazy",
+      "hint": "Zrzuty ekranu, szkice lub diagramy wyjaśniające to zadanie. Agenci pracujący nad nim widzą je wszędzie tam, gdzie ich model przyjmuje obrazy.",
+      "add": "Dodaj obrazy",
+      "count": "{count} z {max}",
+      "truncated": "Zadanie może mieć najwyżej {max} obrazów, więc dodano tylko pierwsze.",
+      "rejected": "Nie dodano, ponieważ akceptowane są tylko obrazy PNG, JPEG, WebP i GIF: {names}",
+      "remove": "Usuń {name}",
+      "unnamed": "Załączony obraz",
+      "attached": "Załączono obrazy",
+      "uploadFailed": "Nie udało się załączyć obrazu",
+      "removeFailed": "Nie udało się usunąć obrazu",
+      "loadFailed": "Nie udało się wczytać załączonych obrazów"
     }
   },
   "bugHunt": {
@@ -5394,7 +5528,8 @@
         "research": "Badania",
         "planning": "Planowanie",
         "media": "Multimedia",
-        "maintenance": "Utrzymanie PR"
+        "maintenance": "Utrzymanie PR",
+        "projectResearch": "Badanie projektu"
       },
       "strategyOption": {
         "specialist-panel": "Panel specjalistów",
@@ -5635,6 +5770,18 @@
     "health": {
       "title": "Stan pipeline'ów",
       "allValid": "Wszystkie pipeline'y są prawidłowe i aktualne.",
+      "noEnabledSteps": "Brak włączonych kroków: potok nie ma nic do uruchomienia.",
+      "problems": {
+        "companion": "Towarzysz „{kind}” musi działać bezpośrednio po włączonym kroku, który może przejrzeć ({targets}).",
+        "gatingNotGatable": "Krok „{kind}” nie może zależeć od szacunku: reszta uruchomienia potrzebuje jego wyniku. Na podstawie szacunku można pominąć tylko krok, którego wynik późniejsze kroki czytają jako kontekst (projekt, przegląd, dodatkowa weryfikacja).",
+        "gatingWithHumanGate": "Krok „{kind}” ma zatwierdzenie przez człowieka, więc nie może też zależeć od szacunku. Szacunek może dodać kontrolę przez człowieka, ale nigdy jej nie usunie.",
+        "gatingNoThreshold": "Krok „{kind}” zależy od szacunku, ale nie ustawia progu (złożoność, ryzyko lub wpływ).",
+        "gatingNoEstimator": "Krok „{kind}” zależy od szacunku, ale przed nim nie działa żaden krok, który go tworzy.",
+        "conditionNotGatable": "Krok „{kind}” nie może mieć warunku uruchomienia: reszta uruchomienia potrzebuje jego wyniku, więc uruchomienie poza zakresem warunku zakończyłoby się bez niego bez ostrzeżenia.",
+        "conditionWithHumanGate": "Krok „{kind}” ma zatwierdzenie przez człowieka, więc nie może też mieć warunku uruchomienia. Warunek może pozostawić kontrolę nieosiągniętą, ale nigdy jej nie usunie.",
+        "unknownKinds": "Odwołuje się do nieznanego rodzaju agenta: {kinds}. | Odwołuje się do nieznanych rodzajów agentów: {kinds}. | Odwołuje się do nieznanych rodzajów agentów: {kinds}.",
+        "outdated": "Dostępna jest nowsza wersja tego wbudowanego potoku (z v{from} do v{to})."
+      },
       "invalidHeading": "Nieprawidłowe pipeline'y",
       "invalidDescription": "Odwołują się do brakującego agenta lub są źle skonfigurowane, więc zawiodłyby (lub wykonałyby się błędnie) przy starcie. Usuń pipeline niestandardowy albo zregeneruj wbudowany, aby przywrócić jego definicję z katalogu.",
       "builtinBadge": "wbudowany",
@@ -5656,7 +5803,9 @@
       "toast": {
         "reseedFailed": "Nie udało się zregenerować pipeline'u",
         "deleteFailed": "Nie udało się usunąć pipeline'u",
-        "removeFailed": "Nie udało się usunąć pipeline’u"
+        "removeFailed": "Nie udało się usunąć pipeline’u",
+        "checkpointsDropped": "Ponowne zasianie {name} usunęło punkty zatwierdzenia, na które nowa definicja nie pozwala",
+        "approverPoliciesDropped": "Ponowne zasianie {name} przywróciło domyślne reguły zatwierdzających, na które nowa definicja nie pozwala"
       }
     },
     "outputBudget": {
@@ -5677,6 +5826,33 @@
       "requiredApprovalsHint": "Każde od innej osoby, zanim przebieg ruszy dalej.",
       "anyoneHint": "Każdy, kto może edytować tę tablicę, może zatwierdzić ten krok.",
       "gateParametersLabel": "Ustawienia bramki"
+    },
+    "checkpoint": {
+      "placement": {
+        "none": "Bez punktu zatwierdzenia",
+        "producer": "Po każdym szkicu {producer}, zanim {companion} go sprawdzi",
+        "companion": "Gdy {companion} zaakceptuje szkic {producer}",
+        "both": "Oba: po każdym szkicu {producer} i ponownie, gdy {companion} go zaakceptuje"
+      },
+      "summary": {
+        "none": "Dodaj punkt zatwierdzenia",
+        "producer": "Punkt zatwierdzenia po każdym szkicu {producer}. Kliknij, aby zmienić.",
+        "companion": "Punkt zatwierdzenia, gdy {companion} zaakceptuje szkic {producer}. Kliknij, aby zmienić.",
+        "both": "Punkty zatwierdzenia po każdym szkicu {producer} i gdy {companion} go zaakceptuje. Kliknij, aby zmienić."
+      },
+      "locked": "Ten punkt zatwierdzenia jest częścią wbudowanego pipeline'u. Sklonuj pipeline, aby go usunąć.",
+      "unreachable": "Szacunek zadania lub warunek uruchomienia może pominąć ten krok, więc punkt zatwierdzenia tutaj nie zawsze zostałby osiągnięty."
+    },
+    "approvals": {
+      "open": "Punkty zatwierdzenia",
+      "title": "Punkty zatwierdzenia: {name}",
+      "description": "Wybierz, gdzie ten wbudowany pipeline zatrzymuje się, aby osoba mogła sprawdzić i zatwierdzić. Jego kroki pozostają takie, jak definiuje je katalog.",
+      "reviewedBy": "sprawdzany przez {companion}",
+      "lockedHint": "Punkty zatwierdzenia dostarczone z wbudowanym pipeline'em pozostają włączone. Sklonuj pipeline, aby usunąć któryś z nich.",
+      "toast": {
+        "saved": "Zapisano punkty zatwierdzenia pipeline'u {name}",
+        "saveFailed": "Nie udało się zapisać punktów zatwierdzenia"
+      }
     }
   },
   "agentPrompt": {
@@ -5729,6 +5905,14 @@
   "palette": {
     "hint": "Kliknij agenta, aby dodać go do pipeline'u.",
     "customAgents": "Agenci niestandardowi",
+    "categories": {
+      "review": "Przegląd i selekcja",
+      "design": "Projektowanie i badania",
+      "build": "Implementacja",
+      "test": "Testy",
+      "docs": "Dokumentacja",
+      "gates": "Bramki i obserwowalność"
+    },
     "purposeHidden": "{count} agent ukryty dla tego celu. | {count} agenci ukryci dla tego celu. | {count} agentów ukrytych dla tego celu."
   },
   "gates": {
@@ -5890,6 +6074,20 @@
       }
     }
   },
+  "credentialWait": {
+    "title": "Dane uwierzytelniające Twojej osobistej subskrypcji wygasły",
+    "body": "Dane uwierzytelniające osobistej subskrypcji tego uruchomienia wygasły, zanim mógł się rozpocząć kolejny krok, dlatego uruchomienie jest wstrzymane. Wpisz swoje osobiste hasło, aby je odnowić i kontynuować od tego kroku.",
+    "resume": "Wpisz hasło i kontynuuj",
+    "othersTitle": "Poświadczenie osobistej subskrypcji tego uruchomienia wygasło",
+    "othersRun": "Tylko osoba, która rozpoczęła to uruchomienie, może je odnowić swoim osobistym hasłem. Poproś ją o kontynuowanie.",
+    "capabilityTitle": "Ten krok potrzebuje poświadczenia {name}",
+    "capabilityBody": "Nie jest zapisane dla tej przestrzeni roboczej. Osoba, która może zarządzać jej sekretami, zapisuje je, a potem każdy na tablicy może wznowić uruchomienie.",
+    "observed": "Co zobaczył agent: {observed}",
+    "store": "Zapisz poświadczenie",
+    "resumeCapability": "Wznów uruchomienie",
+    "unrecordedTitle": "Nie można wznowić tego oczekiwania",
+    "unrecordedBody": "Zostało zapisane, zanim platforma zaczęła zapisywać, na co czeka każde oczekiwanie. Zamiast tego uruchom je od nowa."
+  },
   "requirements": {
     "title": "Przegląd wymagań",
     "iteration": "Iteracja {current} / {max}",
@@ -5967,6 +6165,23 @@
     "reRequest": "Poproś ponownie",
     "finalRequirements": "Ostateczne wymagania",
     "incorporatedDraft": "Włączone wymagania (wersja robocza)",
+    "updateIssues": {
+      "action": "Zaktualizuj powiązane zgłoszenia",
+      "hint": "Zastępuje opis każdego powiązanego zgłoszenia tymi wymaganiami. Tracker zachowuje poprzedni opis w historii.",
+      "error": "Nie udało się zaktualizować powiązanych zgłoszeń",
+      "automatic": "Zapisano automatycznie w powiązanych zgłoszeniach po zakończeniu przeglądu:",
+      "toast": {
+        "updated": "Powiązane zgłoszenia zaktualizowano wymaganiami",
+        "nothingNew": "Powiązane zgłoszenia zawierają już te wymagania",
+        "partial": "Niektórych powiązanych zgłoszeń nie zaktualizowano"
+      },
+      "outcome": {
+        "updated": "zaktualizowano",
+        "already_current": "już aktualne",
+        "failed": "niepowodzenie, zaktualizuj ponownie, aby spróbować jeszcze raz",
+        "unsupported": "tego trackera nie można zaktualizować"
+      }
+    },
     "stats": {
       "findings": "Uwagi",
       "open": "Otwarte",
@@ -5978,7 +6193,8 @@
     },
     "actions": {
       "proceedNothing": "Kontynuuj (nic do włączenia)",
-      "incorporateAnswers": "Włącz odpowiedzi",
+      "incorporateAndReReview": "Włącz i przejrzyj ponownie",
+      "incorporateAndProceed": "Włącz i kontynuuj",
       "requestRecommendations": "Poproś o {count} rekomendację | Poproś o {count} rekomendacje | Poproś o {count} rekomendacji",
       "reReview": "Wygląda dobrze — przejrzyj ponownie",
       "reReviewing": "Ponowne przeglądanie…",
@@ -5987,7 +6203,7 @@
     },
     "help": {
       "canProceed": "Wszystkie uwagi są odrzucone — przejdź do następnej fazy bez przerabiania.",
-      "canIncorporate": "Łączy Twoje odpowiedzi w jeden dokument o standardowym formacie, a następnie automatycznie go ponownie przegląda.",
+      "canIncorporate": "Obie opcje łączą Twoje odpowiedzi w jeden dokument o standardowym formacie. Ponowny przegląd każe recenzentowi sprawdzić ten dokument jeszcze raz; kontynuacja przechodzi od razu do następnej fazy.",
       "answerAll": "Odpowiedz na każdą uwagę lub ją odrzuć, aby kontynuować.",
       "merged": "Ponowny przegląd uruchamia recenzenta na tym dokumencie. Jeśli nie odpowiada Ci sposób połączenia, powtórz je z komentarzem."
     },
@@ -5999,6 +6215,8 @@
       "recommendationsReady": "{count} rekomendacja gotowa | {count} rekomendacje gotowe | {count} rekomendacji gotowych",
       "incorporating": "Włączanie Twoich odpowiedzi w tle",
       "incorporatingDescription": "Wróciłeś do tablicy — powiadomimy Cię tylko, jeśli będą potrzebne dodatkowe informacje.",
+      "incorporatingThenProceeding": "Włączanie Twoich odpowiedzi",
+      "incorporatingThenProceedingDescription": "Przebieg przejdzie do następnej fazy, gdy tylko zostaną włączone.",
       "reviewerSatisfied": "Recenzent jest zadowolony — kontynuowanie potoku",
       "iterationLimitReached": "Osiągnięto limit iteracji — wybierz, jak kontynuować",
       "newFindings": "brak nowych uwag do rozpatrzenia | {count} nowa uwaga do rozpatrzenia | {count} nowych uwag do rozpatrzenia",
@@ -6028,7 +6246,23 @@
       "high": "Wysoka pewność",
       "medium": "Średnia pewność",
       "low": "Niska pewność"
-    }
+    },
+    "loadFailed": "Nie udało się wczytać przeglądu wymagań",
+    "findingFloor": {
+      "raised": {
+        "high": "Ten przebieg zgłosił tylko uwagi o wysokiej wadze.",
+        "medium": "Ten przebieg zgłosił uwagi o wysokiej i średniej wadze.",
+        "low": "Ten przebieg zgłosił uwagi o każdej wadze."
+      },
+      "basis": {
+        "fixed": "Ustawione przez politykę ryzyka.",
+        "estimate": "Ustawione przez szacunek zadania ({score}%).",
+        "no_estimate": "Polityka działa według szacunku zadania, ale to zadanie go nie ma, więc zastosowano wartość zastępczą."
+      },
+      "suppressed": "Uwagi pominięte poniżej tego poziomu: {count}.",
+      "followUpSuppressed": "Pominięte w tym ponownym przeglądzie, bo nie mają wysokiej wagi ani nie nawiązują do Twoich odpowiedzi: {count}."
+    },
+    "followsUpOn": "Nawiązuje do Twojej odpowiedzi na: {title}"
   },
   "clarity": {
     "title": "Klasyfikacja zgłoszenia błędu",
@@ -6118,6 +6352,7 @@
     "confidence": "pewność {pct}",
     "panel": "Panel",
     "topScore": "najwyższy {label} {pct}",
+    "notScored": "brak oceny",
     "expert": "Ekspert {letter}",
     "participant": "Uczestnik",
     "strategy": {
@@ -6138,7 +6373,8 @@
       "done": "Gotowe",
       "failed": "Niepowodzenie"
     },
-    "groupTitle": "Grupa konsensusu, do której eskalowało to uruchomienie"
+    "groupTitle": "Grupa konsensusu, do której eskalowało to uruchomienie",
+    "loadFailed": "Nie udało się wczytać sesji konsensusu"
   },
   "brainstorm": {
     "title": {
@@ -6165,8 +6401,8 @@
       "detail": "Wykonaj jeszcze jedną rundę burzy mózgów, przejdź do następnego etapu z ostatnim kierunkiem mimo to, albo zatrzymaj i zresetuj zadanie, aby móc je edytować i przesłać ponownie."
     },
     "working": {
-      "incorporating": "Scalanie Twoich wyborów w {doc}… Możesz to zamknąć — powiadomimy Cię tylko, jeśli potrzebne będą dodatkowe informacje.",
-      "reReviewing": "Ponowne uruchamianie burzy mózgów na zaktualizowanym kierunku… Możesz to zamknąć — powiadomimy Cię tylko, jeśli potrzebne będą dodatkowe informacje."
+      "incorporating": "Scalanie Twoich wyborów w {doc}… Możesz to zamknąć. Powiadomimy Cię tylko, jeśli potrzebne będą dodatkowe informacje.",
+      "reReviewing": "Ponowne uruchamianie burzy mózgów na zaktualizowanym kierunku… Możesz to zamknąć. Powiadomimy Cię tylko, jeśli potrzebne będą dodatkowe informacje."
     },
     "severity": {
       "low": "niski",
@@ -6205,33 +6441,34 @@
     "proceedNothing": "Kontynuuj (nic do scalenia)",
     "incorporateChoices": "Scal wybory",
     "hint": {
-      "allDismissed": "Wszystkie opcje są odrzucone — przejdź do następnego etapu bez kierunku.",
+      "allDismissed": "Wszystkie opcje są odrzucone. Przejdź do następnego etapu bez kierunku.",
       "incorporate": "Scala Twoje wybory w jeden {doc}, a następnie automatycznie uruchamia burzę mózgów ponownie.",
       "chooseAll": "Wybierz lub odrzuć każdą opcję, aby kontynuować."
     },
     "reRunning": "Ponowne uruchamianie…",
-    "reRun": "Wygląda dobrze — uruchom ponownie",
+    "reRun": "Wygląda dobrze, uruchom ponownie",
     "redoIncorporation": "Ponów scalanie",
     "redoPlaceholder": "Co kierunek powinien zrobić inaczej?",
     "redoWithDirection": "Ponów z tym kierunkiem",
     "mergedHint": "Ponowne uruchomienie uruchamia agenta na tym kierunku. Jeśli nie jesteś zadowolony ze sposobu scalenia, zamiast tego ponów je z komentarzem.",
-    "incorporatedFooter": "Kierunek ustalony — pipeline kontynuuje pracę z dokumentem po lewej.",
+    "incorporatedFooter": "Kierunek ustalony. Pipeline kontynuuje pracę z dokumentem po lewej.",
     "toast": {
       "saveChoiceError": "Nie udało się zapisać wyboru",
       "updateOptionError": "Nie udało się zaktualizować opcji",
       "incorporateError": "Nie udało się scalić wyborów",
       "draftingTitle": "Tworzenie {doc} w tle",
-      "draftingDescription": "Wróciłeś do tablicy — powiadomimy Cię tylko, jeśli potrzebne będą dodatkowe informacje.",
-      "reReviewSettled": "Kierunek ustalony — kontynuowanie pipeline'u",
-      "reReviewExceeded": "Osiągnięto limit iteracji — wybierz, jak kontynuować",
+      "draftingDescription": "Wróciłeś do tablicy. Powiadomimy Cię tylko, jeśli potrzebne będą dodatkowe informacje.",
+      "reReviewSettled": "Kierunek ustalony, kontynuowanie pipeline'u",
+      "reReviewExceeded": "Osiągnięto limit iteracji: wybierz, jak kontynuować",
       "reReviewNewOptions": "jedna nowa opcja do rozpatrzenia | {count} nowe opcje do rozpatrzenia | {count} nowych opcji do rozpatrzenia",
       "reReviewError": "Nie udało się ponownie uruchomić burzy mózgów",
       "proceeding": "Przechodzenie do następnego etapu",
       "proceedError": "Nie udało się kontynuować",
-      "taskReset": "Zadanie zresetowane — edytuj je i prześlij ponownie",
+      "taskReset": "Zadanie zresetowane: edytuj je i prześlij ponownie",
       "extraRoundGranted": "Przyznano jeszcze jedną rundę burzy mózgów",
       "resolveError": "Nie udało się rozwiązać burzy mózgów"
-    }
+    },
+    "loadFailed": "Nie udało się wczytać sesji burzy mózgów"
   },
   "spec": {
     "title": "Wymagania",
@@ -6282,6 +6519,14 @@
       "given": "Given",
       "when": "When",
       "then": "Then"
+    },
+    "anchorReadFailed": {
+      "title": "Nie udało się odczytać specyfikacji",
+      "description": "Odczyt repozytorium nie powiódł się, więc nie wiadomo, czy ta usługa ma specyfikację. Spróbuj ponownie."
+    },
+    "anchorUnparsed": {
+      "title": "Plik specyfikacji jest nieprawidłowy",
+      "description": "spec/service.json jest w gałęzi domyślnej, ale nie udało się go przetworzyć. Popraw plik w repozytorium."
     }
   },
   "followUp": {
@@ -6325,10 +6570,10 @@
   },
   "humanTest": {
     "title": "Testy ręczne",
-    "titleWithBlock": "Testy ręczne — {title}",
+    "titleWithBlock": "Testy ręczne · {title}",
     "subtitle": "Zweryfikuj zmianę w działającym środowisku",
     "notStarted": "Ten krok jeszcze się nie rozpoczął.",
-    "confirm": "Wygląda dobrze — kontynuuj",
+    "confirm": "Wygląda dobrze, kontynuuj",
     "phase": {
       "provisioning": "Tworzenie środowiska…",
       "awaitingHuman": "Oczekiwanie na Twoją weryfikację",
@@ -6359,7 +6604,7 @@
       "heading": "Znalazłeś problem?",
       "cancel": "Anuluj",
       "requestFix": "Poproś o poprawkę",
-      "placeholder": "Opisz, co poszło nie tak — agent naprawiający otrzyma to jako kontekst, a następnie środowisko zostanie odbudowane do ponownych testów.",
+      "placeholder": "Opisz, co poszło nie tak. Agent naprawiający otrzyma to jako kontekst, a następnie środowisko zostanie odbudowane do ponownych testów.",
       "send": "Wyślij do naprawiacza"
     },
     "history": {
@@ -6819,7 +7064,7 @@
     },
     "intro": {
       "workspace": "Zarządzaj wytycznymi najlepszych praktyk, które agenci stosują na tej tablicy. Fragmenty są scalane z katalogu wbudowanego, Twojego konta i tej tablicy (późniejsze poziomy mają pierwszeństwo przed wcześniejszymi), a następnie odpowiednie z nich są wybierane dla każdego uruchomienia agenta.",
-      "account": "Zarządzaj wytycznymi najlepszych praktyk współdzielonymi przez wszystkie tablice na tym koncie. Fragmenty konta są scalane ponad katalogiem wbudowanym, a tablica może je nadpisać lub dodać własne na górze. Odpowiednie z nich są wybierane dla każdego uruchomienia agenta."
+      "account": "Zarządzaj wytycznymi najlepszych praktyk współdzielonymi przez wszystkie tablice na tym koncie. Fragmenty konta mają pierwszeństwo przed katalogiem wbudowanym, a tablica może je nadpisać lub dodać własne na górze. Odpowiednie z nich są wybierane dla każdego uruchomienia agenta."
     },
     "owner": {
       "workspace": "Ta tablica",
@@ -7017,7 +7262,7 @@
       "link": "Powiąż i zsynchronizuj",
       "metaSynced": "zsynchronizowano {date} · ref {ref}",
       "metaNever": "nigdy nie synchronizowano · ref {ref}",
-      "metaFiles": "{service} · {count} plików kontraktów",
+      "metaFiles": "{service} · {count} plik kontraktu | {service} · {count} pliki kontraktów | {service} · {count} plików kontraktów",
       "metaFolder": "{service} · kontrakty z tego folderu",
       "metaFolderRecursive": "{service} · kontrakty z tego folderu i jego podfolderów",
       "metaDirectory": "jedna usługa na podkatalog",
@@ -7082,7 +7327,8 @@
       "checkSourceFailed": "Nie udało się sprawdzić repozytorium",
       "sourceUnlinked": "Repozytorium odłączone",
       "unlinkSourceFailed": "Nie udało się odłączyć repozytorium"
-    }
+    },
+    "loadFailed": "Nie udało się wczytać katalogu usług podstawowych"
   },
   "binaryOutput": {
     "heading": "Wyjścia binarne",
@@ -7180,11 +7426,11 @@
       "maxCells": "(maks. {max})",
       "run": "Uruchom"
     },
-    "experimentStatus": {
-      "draft": "wersja robocza",
-      "running": "w toku",
-      "done": "ukończono",
-      "failed": "niepowodzenie"
+    "statusChip": {
+      "draft": "Wersja robocza",
+      "running": "W toku",
+      "done": "Ukończono",
+      "failed": "Niepowodzenie"
     },
     "results": {
       "col": {
@@ -7315,12 +7561,12 @@
       "open": "Otwórz",
       "openPr": "Pull request"
     },
-    "status": {
-      "pending": "oczekuje",
-      "running": "w toku",
-      "succeeded": "powodzenie",
-      "failed": "niepowodzenie",
-      "awaitingReview": "czeka na przegląd"
+    "statusChip": {
+      "pending": "Oczekuje",
+      "running": "W toku",
+      "succeeded": "Powodzenie",
+      "failed": "Niepowodzenie",
+      "awaitingReview": "Czeka na przegląd"
     },
     "arch": {
       "title": "Architektury referencyjne",
@@ -7708,7 +7954,7 @@
       "awaiting": "Oczekuje na przegląd",
       "cleared": "Sprawdzono",
       "pausedTitle": "Wstrzymano do przeglądu",
-      "pausedBody": "Faza „{phase}\" została ukończona. Przejrzyj powyżej zatwierdzone artefakty i PR-y, a następnie wznów, aby kontynuować, albo anuluj, aby zatrzymać inicjatywę."
+      "pausedBody": "Faza „{phase}\" została ukończona. Przejrzyj poniżej zatwierdzone artefakty i PR-y, a następnie wznów, aby kontynuować, albo anuluj, aby zatrzymać inicjatywę."
     }
   },
   "environmentWizard": {
@@ -7888,7 +8134,9 @@
       "submit": "Zbadaj",
       "placeholder": "Opcjonalnie: co dokładnie jest błędne lub nieprzekonujące w tym ustaleniu?",
       "hint": "Pozostaw puste, aby badacz zgłębił temat, uzasadnił ustalenie i sprawdził, czy jest trafne i istotne.",
-      "investigatingBanner": "Badacz zastrzeżeń ponownie analizuje ustalenie w oparciu o kod źródłowy…",
+      "queuedBadge": "W kolejce",
+      "queueBanner": "Badane: {running} · W kolejce: {queued}. W tym czasie możesz dalej wybierać ustalenia i zgłaszać do nich zastrzeżenia.",
+      "resolveAfterInvestigations": "„Zakończ przegląd”, „Opublikuj jako komentarze” i „Napraw wybrane” będą dostępne, gdy każde zastrzeżenie otrzyma werdykt.",
       "investigatingBadge": "Badanie",
       "strengthenedBadge": "Wzmocnione",
       "upheldBadge": "Podtrzymane",
@@ -8019,7 +8267,8 @@
       "done": "Gotowe",
       "save": "Zapisz",
       "revert": "Przywróć"
-    }
+    },
+    "loadFailed": "Nie udało się wczytać biblioteki Claude Skills"
   },
   "merge": {
     "changeClass": {
@@ -8140,7 +8389,9 @@
       },
       "unprotectedHint": "poświadczenie uruchomienia może wypchnąć zmiany bezpośrednio i scalić własnego pull requesta",
       "detailUnavailable": "chroniona, ale nie udało się odczytać reguły — bezpośrednie wypchnięcia mogą nadal być dozwolone",
-      "requiresPr": "wymagany pull request, {reviews} zatwierdzających recenzji, {checks} wymaganych sprawdzeń",
+      "requiresPr": "wymagany pull request, {reviews}, {checks}",
+      "approvingReviews": "{count} zatwierdzająca recenzja | {count} zatwierdzające recenzje | {count} zatwierdzających recenzji",
+      "requiredChecks": "{count} wymagane sprawdzenie | {count} wymagane sprawdzenia | {count} wymaganych sprawdzeń",
       "noPrRequired": "chroniona, ale nie wymaga pull requesta",
       "unknownReason": {
         "branch_not_found": "nie znaleziono gałęzi domyślnej — projekcja repozytorium może być nieaktualna",
@@ -8205,6 +8456,7 @@
       "progress": "Krok {current} z {total}",
       "ariaLabel": "Krok samouczka",
       "announcement": "Krok {current} z {total}. {title}. {body}",
+      "announcementPunctuated": "Krok {current} z {total}. {title} {body}",
       "abridged": "Pominięto 1 krok: tego elementu nie ma na tej tablicy. | Pominięto {count} kroki: tych elementów nie ma na tej tablicy. | Pominięto {count} kroków: tych elementów nie ma na tej tablicy.",
       "searching": "Szukanie podświetlonego elementu...",
       "clickHint": "Kliknij podświetlony element, aby kontynuować",
@@ -8648,9 +8900,9 @@
     "duplicateAlias": "Dwaj zachowani kandydaci mają to samo id. Dwa artefakty w jednym miejscu to jeden artefakt.",
     "keepAction": "Zachowaj {count}",
     "warning": {
-      "omitted": "{count} kandydatów odrzucono powyżej limitu, więc ta lista to tylko początek. ",
-      "invalid": "{count} zadeklarowanych wpisów było nieczytelnych i ich tu brakuje. ",
-      "previews": "{count} linków podglądu odrzucono, więc ci kandydaci są pokazani bez obrazu."
+      "omitted": "{count} kandydata odrzucono powyżej limitu, więc ta lista to tylko początek. | {count} kandydatów odrzucono powyżej limitu, więc ta lista to tylko początek. | {count} kandydatów odrzucono powyżej limitu, więc ta lista to tylko początek.",
+      "invalid": "{count} zadeklarowany wpis był nieczytelny i go tu brakuje. | {count} zadeklarowane wpisy były nieczytelne i ich tu brakuje. | {count} zadeklarowanych wpisów było nieczytelnych i ich tu brakuje.",
+      "previews": "{count} link podglądu odrzucono, więc ten kandydat jest pokazany bez obrazu. | {count} linki podglądu odrzucono, więc ci kandydaci są pokazani bez obrazu. | {count} linków podglądu odrzucono, więc ci kandydaci są pokazani bez obrazu."
     },
     "noChoice": {
       "undeclared": "Krok nigdy nie zadeklarował kandydatów, więc nie było czego porównywać. Przebieg trwał dalej.",
@@ -8988,5 +9240,201 @@
     "add": "Dodaj do kolejki",
     "addAndStart": "Dodaj i uruchom",
     "addedToast": "Dodano „{title}” do kolejki"
+  },
+  "reviewEffort": {
+    "label": "Nakład przeglądu",
+    "help": "Jak dokładny jest przegląd. Wyższe poziomy zgłaszają więcej uwag, także mniej pewnych, i trwają dłużej.",
+    "levels": {
+      "low": "Niski",
+      "medium": "Średni",
+      "high": "Wysoki",
+      "xhigh": "Bardzo wysoki",
+      "max": "Maksymalny"
+    }
+  },
+  "projects": {
+    "common": {
+      "cancel": "Anuluj"
+    },
+    "toolbar": {
+      "menu": "Projekty",
+      "newProject": "Nowy projekt…",
+      "kindsUnavailable": "Nie udało się wczytać rodzajów projektów"
+    },
+    "create": {
+      "title": "Nowy projekt",
+      "description": "Projekt grupuje pracę, która nie należy do żadnej pojedynczej usługi. Znajduje się na tej tablicy i można go dodać do innych tablic w Twojej organizacji.",
+      "kindLabel": "Rodzaj",
+      "titleLabel": "Tytuł",
+      "titlePlaceholder": "Na przykład: analiza API dostawcy",
+      "descriptionLabel": "Opis",
+      "servicesLabel": "Powiązane usługi",
+      "servicesHelp": "Jego zadania mogą czytać repozytoria tych usług jako kontekst.",
+      "submit": "Utwórz projekt",
+      "created": "Utworzono projekt {title}",
+      "failed": "Nie udało się utworzyć projektu",
+      "definitionLabel": "Definicja badania",
+      "definitionHelp": "Co badanie ma ustalić. Jej wersja zostaje przypięta do tego projektu.",
+      "definitionOption": "{title} (wersja {version})",
+      "noDefinitions": "Ta organizacja nie ma jeszcze żadnej definicji badania. Najpierw musi ją opublikować administrator.",
+      "definitionsFailed": "Nie udało się wczytać definicji badań"
+    },
+    "linkServices": {
+      "title": "Powiązane usługi",
+      "description": "Usługi, których repozytoria zadania tego projektu mogą czytać jako kontekst.",
+      "servicesLabel": "Usługi",
+      "save": "Zapisz",
+      "saved": "Zaktualizowano powiązane usługi",
+      "failed": "Nie udało się zaktualizować powiązanych usług"
+    },
+    "mount": {
+      "added": "Dodano projekt {title} do tej tablicy",
+      "failed": "Nie udało się dodać projektu"
+    },
+    "taskLinks": {
+      "title": "Powiązane projekty",
+      "hint": "Agenci pracujący nad tym zadaniem czytają bieżący wynik każdego powiązanego projektu, na przykład ustalenia projektu badawczego.",
+      "pick": "Wybierz projekt",
+      "link": "Powiąż",
+      "unlink": "Usuń powiązanie projektu",
+      "empty": "Żaden projekt nie jest powiązany.",
+      "linked": "Projekt powiązany",
+      "loadFailed": "Nie udało się wczytać powiązanych projektów",
+      "linkFailed": "Nie udało się powiązać projektu",
+      "unlinkFailed": "Nie udało się usunąć powiązania projektu",
+      "stageHint": "Zostanie połączony po utworzeniu zadania. Projekt bez wyniku zostanie wtedy odrzucony."
+    },
+    "view": {
+      "open": "Otwórz projekt",
+      "title": "Projekt: {title}",
+      "pin": "{title}, wersja {version}",
+      "refresh": "Odśwież",
+      "loading": "Wczytywanie projektu",
+      "unavailable": "Nie udało się wczytać projektu",
+      "loadFailed": "Nie udało się wczytać projektu",
+      "definitionChanged": "Zarejestrowana definicja nie odpowiada już wersji przypiętej przez ten projekt, więc nowe uruchomienia są odrzucane, dopóki nie zostanie opublikowana jako nowa wersja.",
+      "definitionMissing": "Definicja ustalona dla tego projektu nie jest już dostępna dla tej organizacji.",
+      "unreadableOutcomes": "Niektóre wyniki są przechowywane w magazynie treści, który nie może ich teraz udostępnić. Są pomijane, dopóki nie będzie mógł.",
+      "tabs": {
+        "latest": "Najnowsze",
+        "outcomes": "Historia",
+        "credentials": "Poświadczenia",
+        "storage": "Przechowywanie"
+      },
+      "outcomes": {
+        "empty": "Żadne zadanie nie zapisało jeszcze wyniku",
+        "seq": "Rewizja {seq}",
+        "task": "Zapisana przez {task}, wersja definicji {version}",
+        "taskOnly": "Zapisane przez {task}",
+        "show": "Pokaż",
+        "hide": "Ukryj",
+        "openFailed": "Nie udało się otworzyć rewizji",
+        "storage": {
+          "inline": "Zapisana bezpośrednio, {size}",
+          "offloaded": "W magazynie treści, {size}",
+          "unavailable": "Niedostępna, {size}"
+        }
+      },
+      "credentials": {
+        "none": "Ustalona definicja nie deklaruje poświadczeń",
+        "requiredAtStart": "Uruchomienie potrzebuje go przed startem.",
+        "askedWhenNeeded": "Agent prosi o nie, gdy dotrze do miejsca, które go wymaga.",
+        "store": "Zarządzaj poświadczeniami możliwości",
+        "status": {
+          "stored": "Zapisane",
+          "missing": "Brak",
+          "reserved": "Zarezerwowana nazwa, nigdy nie jest wysyłana"
+        }
+      },
+      "storage": {
+        "effective": "Nowe rewizje są zapisywane bezpośrednio do {size}; powyżej przenoszenie jest {offload}.",
+        "accountHint": "Ustawiane przez organizację.",
+        "inherit": "Dziedzicz",
+        "inherits": "Dziedziczy z szerszego poziomu",
+        "inlineUpTo": "bezpośrednio do {size}",
+        "inlineKb": "Limit zapisu bezpośredniego (KB)",
+        "offloadLabel": "Przenoszenie",
+        "save": "Zapisz",
+        "loadFailed": "Nie udało się wczytać ustawień przechowywania wyników",
+        "saveFailed": "Nie udało się zapisać ustawień przechowywania wyników",
+        "tier": {
+          "account": "Organizacja",
+          "workspace": "Ta tablica",
+          "project": "Ten projekt"
+        },
+        "offload": {
+          "enabled": "włączone",
+          "disabled": "wyłączone"
+        }
+      },
+      "fallback": {
+        "empty": "Ten projekt nie ma jeszcze żadnego wyniku",
+        "stream": "Najnowsze w {stream}"
+      }
+    }
+  },
+  "research": {
+    "unavailable": "Nie udało się wczytać wyników",
+    "adhoc": "Pytania dodane przez zadania",
+    "retired": "Odpowiedzi na pytania, których ta wersja już nie zadaje",
+    "learnings": "Wnioski",
+    "topicCoverage": "{answered} z {total} z odpowiedzią",
+    "blockedOn": "Czeka na poświadczenie {key}",
+    "notes": "Późniejsze próby zachowane obok tej odpowiedzi: {count}",
+    "tabs": {
+      "findings": "Wyniki"
+    },
+    "status": {
+      "answered": "Z odpowiedzią",
+      "partial": "Częściowa",
+      "unanswered": "Bez odpowiedzi",
+      "blocked": "Zablokowana"
+    },
+    "coverage": {
+      "answered": "Z odpowiedzią: {count}",
+      "partial": "Częściowe: {count}",
+      "unanswered": "Bez odpowiedzi: {count}",
+      "blocked": "Zablokowane: {count}"
+    },
+    "confidence": {
+      "high": "Wysoka pewność",
+      "medium": "Średnia pewność",
+      "low": "Niska pewność"
+    },
+    "evidence": {
+      "httpExchange": "Zapisane żądanie {ref}",
+      "screenshot": "Zrzut ekranu {id}",
+      "repoPath": "Plik w repozytorium {path}"
+    },
+    "mode": {
+      "initial": "Początkowe",
+      "extend": "Rozszerz",
+      "clarify": "Doprecyzuj",
+      "refresh": "Odśwież"
+    },
+    "modeHelp": {
+      "initial": "Odpowiedzieć na każde pytanie ustalonej definicji.",
+      "extend": "Odpowiedzieć na pytania wcześniej niezadane, w tym te, które dodasz poniżej.",
+      "clarify": "Ponownie sprawdzić odpowiedzi częściowe lub zablokowane.",
+      "refresh": "Sprawdzić każdą istniejącą odpowiedź u dostawcy w obecnym stanie."
+    },
+    "followUp": {
+      "open": "Rozpocznij kontynuację",
+      "title": "Rozpocznij badanie uzupełniające",
+      "modeLabel": "Tryb",
+      "titleLabel": "Tytuł zadania",
+      "questionsLabel": "Pytania do dodania",
+      "questionsHelp": "Jedno pytanie w wierszu. Każde otrzymuje odpowiedź zapisaną z wynikami projektu.",
+      "revisitLabel": "Pytania do ponownego sprawdzenia",
+      "revisitHelp": "Zostaw puste, aby sprawdzić każde pytanie objęte tym trybem.",
+      "submit": "Rozpocznij badanie",
+      "failed": "Nie udało się rozpocząć kontynuacji",
+      "defaultTitle": {
+        "initial": "Zbadaj dostawcę",
+        "extend": "Rozszerz badanie",
+        "clarify": "Doprecyzuj otwarte odpowiedzi",
+        "refresh": "Odśwież wyniki"
+      }
+    }
   }
 }

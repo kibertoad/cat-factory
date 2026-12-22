@@ -295,6 +295,22 @@ export interface StartOptions {
    */
   taskTypeRegistry?: NodeContainerOptions['taskTypeRegistry']
   /**
+   * App-owned DI seam for project kinds: a deployment news a `defaultProjectKindRegistry()`,
+   * registers its kinds on it by reference, and passes it here. Absent means no project kinds.
+   */
+  projectKindRegistry?: NodeContainerOptions['projectKindRegistry']
+  /**
+   * App-owned DI seam for project definitions shipped in code: a deployment news a
+   * `ProjectDefinitionRegistry`, registers its definitions on it, and passes it here.
+   */
+  projectDefinitionRegistry?: NodeContainerOptions['projectDefinitionRegistry']
+  /**
+   * App-owned DI seam for project kind MODULES, each kind's code half: a deployment adding a
+   * project kind registers its module on a `defaultProjectKindModuleRegistry()` and passes it
+   * here, beside the kind's descriptor on `projectKindRegistry`.
+   */
+  projectKindModuleRegistry?: NodeContainerOptions['projectKindModuleRegistry']
+  /**
    * App-owned DI seam for the deployment's INLINE USE CASES (mirroring `taskTypeRegistry`): a
    * deployment news a `defaultInlineUseCaseRegistry()`, registers its non-container model
    * operations on it by reference, and passes it here. `/api/v1/use-cases` then publishes and runs
@@ -653,8 +669,7 @@ function startBackgroundSweepers(deps: {
   const stopArtifactRetention = container.resolveBinaryArtifactStore
     ? startArtifactRetentionSweeper(
         container.resolveBinaryArtifactStore,
-        repos.workspaceRepository,
-        repos.workspaceSettingsRepository,
+        repos,
         clock,
         logger,
         sweepHealth,
@@ -825,8 +840,8 @@ async function backfillWorkspaceSeeds(
  * New workspaces are covered by `WorkspaceService.create`. A seeder that isn't wired is skipped.
  * BEST-EFFORT: a per-workspace failure is logged and skipped, and a total failure (e.g. the
  * enumeration itself) is caught, because a seed failure must never crash boot (the runner-pool
- * seeder reports its own failures, a bad seed at `error`). Shared by the Node boot (after listen).
- * The local mothership boot does not run `bootServer` and does not seed a runner pool.
+ * seeder reports its own failures, a bad seed at `error`). Shared by the Node boot (after listen)
+ * and the local mothership boot, whose container never builds a runner-pool seeder.
  */
 export async function backfillDeclaredSeeds(
   container: Pick<
@@ -905,6 +920,9 @@ async function bootServer(
     agentKindRegistry: options.agentKindRegistry,
     initiativePresetRegistry: options.initiativePresetRegistry,
     taskTypeRegistry: options.taskTypeRegistry,
+    projectKindRegistry: options.projectKindRegistry,
+    projectDefinitionRegistry: options.projectDefinitionRegistry,
+    projectKindModuleRegistry: options.projectKindModuleRegistry,
     inlineUseCaseRegistry: options.inlineUseCaseRegistry,
     foundationalServiceRegistry: options.foundationalServiceRegistry,
     binaryGeneratorRegistry: options.binaryGeneratorRegistry,

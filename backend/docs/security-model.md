@@ -594,6 +594,11 @@ Everything the agent writes that reaches a parsed surface is treated as hostile:
   boundary" has to be written down to stay a decision rather than an oversight; folding these
   through `hostMarkdown` is the obvious next step and belongs on whichever half moves first, since
   the GitHub and GitLab posters must not diverge on it.
+- Refined requirements written into a task's source issue are model-authored (the requirements
+  incorporation editor's document), so they cross `redactSecrets` and `hostMarkdown.prose` before
+  they REPLACE the issue's description. The tracker keeps the previous description in its history,
+  and the write happens only on a person's click or when the workspace opted in. The Jira adapter
+  converts to ADF, where text is inert, and decodes the defusing entities there.
 - Inbound tracker-comment commands are explicit first-token commands only, behind identity,
   data-not-instructions, and iteration-budget guards, and route through the same service methods
   the UI calls: there is no parallel webhook-driven mutation path into the engine.
@@ -648,6 +653,16 @@ Do not lean on any of these; the codebase explicitly refuses to:
   `allowedTools` does not contain this (first bullet). The controls that do exist are which
   servers a deployment wires for which kinds and the scope of the credential each is handed:
   see `mcp-tool-servers.md` → Security posture.
+- **A project definition's `targets` as an egress control.** A project run (the step of a
+  project task, such as a research project's `project-researcher`) reaches whatever hosts the
+  hosting network allows, like every other run container. The targets tell the agent where to
+  browse and bound where a CREDENTIAL may go: the harness's `fill_secret` and `http_request`
+  refuse a page or URL whose origin is not a target, so a prompt injected on a target's page cannot
+  have a stored credential sent to a host of its choosing. They do not bound what the agent can
+  fetch without one, so treat everything a project run reads as untrusted input and everything it
+  writes as an outcome to be reviewed. A definition's credentials resolve from the credential
+  store only (the `project-definition` subject reads no environment) and a reserved key is never
+  sent.
 
 ## Operator hardening checklist
 

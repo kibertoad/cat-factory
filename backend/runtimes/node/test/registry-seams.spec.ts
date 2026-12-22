@@ -89,6 +89,9 @@ const SEAM_ROUTES = {
   binaryGeneratorRegistry: 'option',
   binaryStoreRegistry: 'option',
   promptFragmentRegistry: 'option',
+  projectKindRegistry: 'option',
+  projectDefinitionRegistry: 'option',
+  projectKindModuleRegistry: 'option',
   // The three SOURCES. Each is `option` for the same reason its registry is, and each is set by
   // exactly one caller, the local facade booting in mothership mode, which reads what the
   // deployment registered from the mothership rather than from this node's own (stale-by-
@@ -97,6 +100,8 @@ const SEAM_ROUTES = {
   binaryGeneratorSource: 'option',
   promptFragmentSource: 'option',
   agentKindSource: 'option',
+  projectKindSource: 'option',
+  registeredProjectDefinitionSource: 'option',
   // Registered together on one `createBackendRegistries()` bundle and injected as
   // `backendRegistries`, because an environment backend and its runner backend are two halves of
   // one deployment's infrastructure and splitting them into two options would let a deployment
@@ -165,6 +170,9 @@ const BOOT_ROUTES = {
   binaryGeneratorRegistry: 'entry-point',
   binaryStoreRegistry: 'entry-point',
   promptFragmentRegistry: 'entry-point',
+  projectKindRegistry: 'entry-point',
+  projectDefinitionRegistry: 'entry-point',
+  projectKindModuleRegistry: 'entry-point',
   // The mothership SOURCES. Deliberately NOT entry-point options: each is the answer to "where is
   // this code-registered org state READ from", which is a property of the deployment TOPOLOGY, and
   // the local mothership boot is the one caller that knows it. A deployment that could set them
@@ -173,6 +181,8 @@ const BOOT_ROUTES = {
   binaryGeneratorSource: 'facade-internal',
   promptFragmentSource: 'facade-internal',
   agentKindSource: 'facade-internal',
+  projectKindSource: 'facade-internal',
+  registeredProjectDefinitionSource: 'facade-internal',
   environmentBackendRegistry: 'bundled',
   runnerBackendRegistry: 'bundled',
   providerRegistry: 'internal',
@@ -237,6 +247,9 @@ const SEAM_CONSTRUCTORS = {
   stepResolverRegistry: ['StepResolverRegistry', 'defaultStepResolverRegistry'],
   pipelineRegistry: ['PipelineRegistry', 'defaultPipelineRegistry'],
   taskTypeRegistry: ['TaskTypeRegistry', 'defaultTaskTypeRegistry'],
+  projectKindRegistry: ['ProjectKindRegistry', 'defaultProjectKindRegistry'],
+  projectDefinitionRegistry: ['ProjectDefinitionRegistry', 'defaultProjectDefinitionRegistry'],
+  projectKindModuleRegistry: ['ProjectKindModuleRegistry', 'defaultProjectKindModuleRegistry'],
   inlineUseCaseRegistry: ['InlineUseCaseRegistry', 'defaultInlineUseCaseRegistry'],
   initiativePresetRegistry: ['InitiativePresetRegistry', 'defaultInitiativePresetRegistry'],
   vcsRegistry: ['VcsProviderRegistry', 'defaultVcsRegistry'],
@@ -318,6 +331,22 @@ const _authoringVocabulary:
     }
   | undefined = undefined
 
+// ---------------------------------------------------------------------------
+// The DECLARED SEEDS: rows a deployment states in code (environment handlers, shared stacks, the
+// account runner pool) that the boot backfills and board creation applies. They are not registries,
+// so the guards above cannot see them, and they fail the same silent way: `createCore` treats an
+// absent seed as "none declared", so an unforwarded one boots clean and seeds nothing. The local
+// sibling spec holds `startLocal` to the same set.
+// ---------------------------------------------------------------------------
+
+/** Every declared seed on `CoreDependencies`, derived rather than listed. */
+type DeclaredSeed = Extract<keyof CoreDependencies, `seed${string}`>
+// If either line errors, a seed `createCore` reads is missing from the builder or the entry point.
+type _EverySeedIsANodeOption = DeclaredSeed extends keyof NodeContainerOptions ? true : never
+type _EverySeedIsAStartOption = DeclaredSeed extends keyof StartOptions ? true : never
+const _seedsAreThreaded: _EverySeedIsANodeOption = true
+const _seedsAreReachable: _EverySeedIsAStartOption = true
+
 describe('app-owned registry seams', () => {
   it('routes every registry on CoreDependencies, so a new one cannot land unthreaded', () => {
     // The compile-time assertions carry the guard; this keeps the classification honest at
@@ -393,6 +422,12 @@ describe('app-owned registry seams', () => {
     expect(published.length).toBeGreaterThan(0)
     const exported = new Set(Object.keys(facade))
     expect(published.filter((name) => !exported.has(name))).toEqual([])
+  })
+
+  it('reaches every DECLARED SEED from the builder and the boot entry point', () => {
+    // Carried by the type assertions above; the assertion gives them a failing test to point at.
+    expect(_seedsAreThreaded).toBe(true)
+    expect(_seedsAreReachable).toBe(true)
   })
 
   it('names the authoring vocabulary a registration literal is typed against', () => {

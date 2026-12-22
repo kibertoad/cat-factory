@@ -69,6 +69,7 @@ export {
 } from './suite.js'
 export { deriveWorkerDatabase, adminDatabaseUrl, type WorkerDatabase } from './test-db.js'
 export { defineLlmMetricsSuite } from './llm-metrics-suite.js'
+export { defineProjectsSuite } from './projects-suite.js'
 export { defineSubscriptionQuotaSuite } from './subscription-quota-suite.js'
 export { defineMcpOAuthGrantSuite } from './mcp-oauth-grant-suite.js'
 export { defineBinaryArtifactsSuite, MemoryBinaryBlobBackend } from './binary-artifacts-suite.js'
@@ -90,6 +91,10 @@ export {
   defineFoundationalServicesSuite,
   type FoundationalServiceRepos,
 } from './foundational-services-suite.js'
+export {
+  defineProjectOutcomePersistenceSuite,
+  type ProjectOutcomePersistenceRepos,
+} from './project-outcome-persistence-suite.js'
 export { defineBrainstormSuite } from './brainstorm-suite.js'
 export { defineInitiativeSuite } from './initiative-suite.js'
 export { defineSharedStackSuite } from './shared-stack-suite.js'
@@ -100,7 +105,7 @@ export { defineKaizenSuite } from './kaizen-suite.js'
 export { defineProvisioningLogSuite } from './provisioning-log-suite.js'
 export { defineNotificationSuite } from './notification-suite.js'
 export { defineNotificationWebhookSuite } from './notification-webhook-suite.js'
-export { defineReviewQuestionPostSuite } from './review-question-post-suite.js'
+export { defineWritebackPostSuite } from './writeback-post-suite.js'
 export { defineTrackerCommentIngestSuite } from './tracker-comment-ingest-suite.js'
 export {
   definePlatformMetricsSuite,

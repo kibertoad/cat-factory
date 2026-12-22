@@ -458,6 +458,10 @@ export {
   RequirementReviewService,
   type RequirementReviewServiceDependencies,
 } from './modules/requirements/RequirementReviewService.js'
+export {
+  RefinedRequirementsPublisher,
+  type RefinedRequirementsPublisherDependencies,
+} from './modules/requirements/RefinedRequirementsPublisher.js'
 export * as requirementsLogic from './modules/requirements/requirements.logic.js'
 
 export { KaizenService, type KaizenServiceDependencies } from './modules/kaizen/KaizenService.js'
@@ -519,5 +523,13 @@ export {
   type RecurringModule,
   type TrackerModule,
   type ServicesModule,
+  type ProjectsModule,
   createCore,
 } from './container.js'
+export type { MountedProject } from './modules/projects/ProjectService.js'
+export { TaskProjectLinkService } from './modules/projects/TaskProjectLinkService.js'
+export {
+  type ProjectContextContributor,
+  type ProjectContextEntry,
+  projectContextContributor,
+} from './modules/projects/projectContext.js'

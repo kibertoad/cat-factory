@@ -650,6 +650,8 @@ export {
 // drifting one. Its dedicated `/internal/*` endpoint is the server half.
 export { HttpFoundationalBuiltinSource } from './persistence/foundationalBuiltins.js'
 export { HttpPromptFragmentSource } from './persistence/promptFragments.js'
+export { HttpProjectKindSource } from './persistence/projectKinds.js'
+export { HttpRegisteredProjectDefinitionSource } from './persistence/projectDefinitions.js'
 // The mothership-mode reader for DEPLOYMENT-scoped documents: the credentials stay on the
 // mothership, so a node reads the resolved BODY.
 export { HttpDeploymentDocumentResolver } from './persistence/deploymentDocuments.js'

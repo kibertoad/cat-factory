@@ -1,5 +1,80 @@
 # @cat-factory/caching
 
+## 0.20.122
+
+### Patch Changes
+
+- Updated dependencies [f1549d0]
+- Updated dependencies [c153f58]
+- Updated dependencies [146fad0]
+- Updated dependencies [1d12bc8]
+- Updated dependencies [2665cce]
+- Updated dependencies [391c2ca]
+  - @cat-factory/kernel@0.369.0
+
+## 0.20.121
+
+### Patch Changes
+
+- Updated dependencies [fec22dc]
+- Updated dependencies [20f9af0]
+- Updated dependencies [6b25215]
+- Updated dependencies [fc07533]
+  - @cat-factory/kernel@0.368.0
+
+## 0.20.120
+
+### Patch Changes
+
+- @cat-factory/kernel@0.367.3
+
+## 0.20.119
+
+### Patch Changes
+
+- @cat-factory/kernel@0.367.2
+
+## 0.20.118
+
+### Patch Changes
+
+- @cat-factory/kernel@0.367.1
+
+## 0.20.117
+
+### Patch Changes
+
+- Updated dependencies [534264e]
+  - @cat-factory/kernel@0.367.0
+
+## 0.20.116
+
+### Patch Changes
+
+- Updated dependencies [69f364e]
+  - @cat-factory/kernel@0.366.0
+
+## 0.20.115
+
+### Patch Changes
+
+- Updated dependencies [7c1214e]
+  - @cat-factory/kernel@0.365.0
+
+## 0.20.114
+
+### Patch Changes
+
+- Updated dependencies [dbbcfd9]
+  - @cat-factory/kernel@0.364.0
+
+## 0.20.113
+
+### Patch Changes
+
+- Updated dependencies [31f32a1]
+  - @cat-factory/kernel@0.363.2
+
 ## 0.20.112
 
 ### Patch Changes

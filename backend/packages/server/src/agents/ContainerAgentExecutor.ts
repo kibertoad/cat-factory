@@ -55,6 +55,7 @@ import {
   settledRunResult,
 } from './containerAgentResult.js'
 import { buildKindBody } from './jobBody.js'
+import { buildProjectJobBody } from './projectJobBody.js'
 import { resolveTestCredentials, type ResolvedTestCredentials } from './testCredentials.js'
 import { buildDispatchPromptContext } from './dispatchPromptContext.js'
 import { buildDispatchOptions } from './dispatchOptions.js'
@@ -75,7 +76,8 @@ import { ContainerJobAccounting } from './containerJobAccounting.js'
 import type { ResolveRepoTargets } from './resolveRepoTarget.js'
 import {
   buildCommonBody,
-  dispatchDesignImageDelivery,
+  deliverableImageSets,
+  dispatchImageDeliveries,
   buildRepoSpec,
   githubRepoOrigin,
   resolveAuxiliaryRepos,
@@ -390,17 +392,13 @@ export class ContainerAgentExecutor implements AsyncAgentExecutor {
    */
   async startJob(context: AgentRunContext): Promise<AgentJobHandle> {
     const { workspaceId, executionId } = this.requireIds(context)
-    const {
-      body,
-      model,
-      provider,
-      kind,
-      subscriptionTokenId,
-      subscriptionVendor,
-      search,
-      repoSummary,
-      toolServers,
-    } = await this.buildJobBody(context)
+    // A project kind's job carries no checkout, so its body is the repo-less project one.
+    const built =
+      this.agentKindRegistry.agentStep(context.agentKind)?.surface === 'container-project'
+        ? await this.buildProjectBody(context)
+        : await this.buildJobBody(context)
+    const { body, model, provider, kind, subscriptionTokenId, subscriptionVendor } = built
+    const { search, repoSummary, toolServers } = built
     // The job's id is per-STEP (run id + agent kind), so sibling steps that share this
     // run's container never collide in the harness's per-kind job registries; the run
     // itself is addressed by the execution id, so its container is reclaimed as a unit.
@@ -517,7 +515,9 @@ export class ContainerAgentExecutor implements AsyncAgentExecutor {
     }
     // Completed: a structured `error` (e.g. "no file changes") is still a failure. The harness
     // carries the cause on the view even for these clean-exit failures, so forward it too.
-    if (result.error) {
+    // A project job that stopped to ask for a credential is a park, not a failure, even when its
+    // reply was unreadable: the engine checkpoints what came back and waits for the credential.
+    if (result.error && !result.needsCredential) {
       jobLog.settled('failed', { failureCause: view.failureCause, cleanExit: true })
       return { state: 'failed', error: `Implementation failed: ${result.error}`, ...failureMeta }
     }
@@ -657,6 +657,52 @@ export class ContainerAgentExecutor implements AsyncAgentExecutor {
           create: !isReadOnlyAgentKind(context.agentKind),
         })
       : false
+  }
+
+  /** The repo-less project job body, through the same model, auth and tool-server resolution. */
+  private async buildProjectBody(context: AgentRunContext) {
+    const { workspaceId, executionId, blockId } = this.requireIds(context)
+    const jobId = stepJobId(executionId, context.agentKind, context.dispatchEpoch)
+    const routed = this.modelRouter.resolveDispatchRef(context, workspaceId)
+    const built = await buildProjectJobBody(
+      context,
+      { workspaceId, executionId, jobId },
+      {
+        agentKindRegistry: this.agentKindRegistry,
+        ...(this.deps.resolveToolSecrets
+          ? { resolveToolSecrets: this.deps.resolveToolSecrets }
+          : {}),
+        ...(this.deps.resolveRepoTargets
+          ? { resolveRepoTargets: this.deps.resolveRepoTargets }
+          : {}),
+        mintInstallationToken: this.deps.mintInstallationToken,
+        resolveRepoOrigin: this.deps.resolveRepoOrigin ?? githubRepoOrigin,
+        resolveModel: async () => (await routed).ref,
+        resolveAuth: async () => {
+          const { ref, harness, subscriptionVendor } = await routed
+          return this.resolveAuth(context, {
+            harness,
+            ref,
+            subscriptionVendor,
+            workspaceId,
+            executionId,
+          })
+        },
+        resolveToolServers: async (ambientAuth) =>
+          resolveDispatchToolServers(
+            dispatchToolServerDeps(this.deps, this.agentKindRegistry),
+            context,
+            {
+              harness: (await routed).harness,
+              ambientAuth,
+              workspaceId,
+              blockId,
+            },
+          ),
+      },
+    )
+    const search: WebSearchAvailability = { available: false, provider: null }
+    return { ...built, search, subscriptionVendor: undefined, repoSummary: undefined }
   }
 
   /** Resolve tokens/prompts/target and assemble the harness job body for `context`. */
@@ -804,7 +850,7 @@ export class ContainerAgentExecutor implements AsyncAgentExecutor {
     // Resolve the repo origin once so both the harness `RepoSpec` and the diagnostics repo
     // summary (returned below) agree on the VCS provider.
     const origin = (this.deps.resolveRepoOrigin ?? githubRepoOrigin)(repo)
-    const designImageDelivery = dispatchDesignImageDelivery(context, harness, ref)
+    const imageDeliveries = dispatchImageDeliveries(context, harness, ref)
     const common = buildCommonBody(
       context,
       {
@@ -825,10 +871,7 @@ export class ContainerAgentExecutor implements AsyncAgentExecutor {
           tuning?.guardLimits,
           context.block.estimate?.complexity,
         ),
-        // Only a dispatch that can actually show them sends a manifest: a harness with no image
-        // input would download the frames into a directory nothing ever opens, and its prompt
-        // already says (from the same verdict) that the pictures could not be delivered.
-        ...(designImageDelivery?.attached ? { designImages: context.designImages } : {}),
+        ...deliverableImageSets(context, imageDeliveries),
       },
       this.deps,
       this.agentKindRegistry,
@@ -843,7 +886,7 @@ export class ContainerAgentExecutor implements AsyncAgentExecutor {
     // fact rather than something the engine could have put on the context.
     const promptContext = buildDispatchPromptContext(context, {
       tools,
-      designImageDelivery,
+      ...imageDeliveries,
       testCredentials,
     })
     // The proxy-backed web-tools nudge + switch, shared by the kinds that allow web access

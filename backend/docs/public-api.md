@@ -1886,6 +1886,7 @@ there rather than left as an empty list:
 | `unclassified_gate`      | A gate **this deployment registered itself**                                                                                                                                                                                            | Whether its poll ever ends is declared where the gate was built and is unreadable at request time. Its answer lives wherever the deployment surfaced it.                                       |
 | `unwired_interview_gate` | An interviewer registered as an agent kind with no controller wired                                                                                                                                                                     | An operator's fix, not a caller's: the questions are readable from no surface until the deployment wires it.                                                                                   |
 | `curation_gate`          | A step that CURATES parked so a person can mark what it found is worth acting on, and marking has no route here. Both SHIPPED curating kinds are answerable (`pr-review`, `bug-fishing`), so this is now a kind a DEPLOYMENT registered | The marking lives wherever that deployment surfaced it. The step's approval gate can be resolved from here, but that ENDS the run with everything it found unacted on: an exit, not an answer. |
+| `credential_lapsed`      | The run's personal subscription credential lapsed before a step could dispatch, so that step parked                                                                                                                                     | Only the run's initiator can answer it, by entering their personal password on the run in the app, which renews the credential and resumes the step.                                           |
 
 Each entry carries `stepKind` and `stepIndex` (line them up with `publicRun.steps`) plus a prose
 `detail`. It is deliberately **not** gated on `parked`: an unbounded wait gate keeps the run
@@ -2188,14 +2189,14 @@ model-authored: treat it as data, never as markup.
 
 Then curate, with one call per decision you make:
 
-| You want to                   | Call                                                                                                                                                           |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Drop a finding entirely       | `POST …/pr-review/findings/:findingId/dismiss`; the run stays parked                                                                                           |
-| Push back on one              | `POST …/pr-review/findings/:findingId/challenge` with an optional `question`; poll for the `challenge` verdict (`upheld` / `amended` / `retracted` / `failed`) |
-| Post the keepers inline       | `POST …/pr-review/resolve` with `{"action":"post","findingIds":[…]}`                                                                                           |
-| Hand them to a fixer instead  | `…/resolve` with `{"action":"fix","findingIds":[…]}`; commits onto the PR's own branch, opens no new PR                                                        |
-| Record the selection and stop | `…/resolve` with `{"action":"finish"}`; no side effect on the PR                                                                                               |
-| Nudge a wedged review         | `POST …/pr-review/resume`, valid only while `reviewing`, and bounded (see below)                                                                               |
+| You want to                   | Call                                                                                                                                                                                            |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Drop a finding entirely       | `POST …/pr-review/findings/:findingId/dismiss`; the run stays parked                                                                                                                            |
+| Push back on one              | `POST …/pr-review/findings/:findingId/challenge` with an optional `question`; poll for the `challenge` verdict (`queued` / `investigating`, then `upheld` / `amended` / `retracted` / `failed`) |
+| Post the keepers inline       | `POST …/pr-review/resolve` with `{"action":"post","findingIds":[…]}`                                                                                                                            |
+| Hand them to a fixer instead  | `…/resolve` with `{"action":"fix","findingIds":[…]}`; commits onto the PR's own branch, opens no new PR                                                                                         |
+| Record the selection and stop | `…/resolve` with `{"action":"finish"}`; no side effect on the PR                                                                                                                                |
+| Nudge a wedged review         | `POST …/pr-review/resume`, valid only while `reviewing`, and bounded (see below)                                                                                                                |
 
 Dismissing is not required before posting: `post` acts on the `findingIds` you name and nothing
 else, so dismissing is for pruning what you render, and the selection is for what lands. A
@@ -2781,6 +2782,29 @@ curl -s -X POST -H "$AUTH" -H 'content-type: application/json' \
 # What one agent kind is being told to fix, since the last sweep.
 curl -s -H "$AUTH" "$BASE/api/v1/kaizen/entries?agentKind=coder&since=$LAST_SWEEP_MS"
 ```
+
+### Projects (`/api/v1/projects`, `/api/v1/project-kinds`)
+
+Projects are account-owned peers of services, mounted onto boards. A project's kind decides what
+its definition's `spec`, its outcomes' `body` and its `view` hold; this surface serves them
+opaquely and the kind serves their JSON Schemas, so no kind's types reach the SDKs. The built-in
+kind is `research`. Design: [ADR 0069](./adr/0069-projects-and-research-projects.md).
+
+| Method / path                                                           | Scope           | Behaviour                                                                                                                                      |
+| ----------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/project-kinds`, `GET .../{kind}`                           | `read`          | The kinds the deployment offers; one kind with the JSON Schemas of its spec, outcome body and view.                                            |
+| `GET /api/v1/project-kinds/{kind}/definitions`, `GET .../{key}`         | `read`          | Definitions of the kind the key's account can pin: the deployment's, then its own, with content hashes.                                        |
+| `PUT /api/v1/project-kinds/{kind}/definitions/{key}/versions/{version}` | `admin`         | Publish an immutable version, its spec validated by the kind. `422` `project_definition_invalid`, `409` `_version_exists` / `_key_registered`. |
+| `GET`, `POST /api/v1/projects`, `GET .../{projectId}`                   | `read`, `write` | The projects the key's board mounts; create one homed there, with the definition its kind pins.                                                |
+| `POST .../{projectId}/services`, `.../services/unlink`, `.../mount`     | `write`         | Link and unlink services (by the `serviceId` `/api/v1/services` serves); mount on the key's board.                                             |
+| `GET`, `POST .../{projectId}/tasks`, `GET .../tasks/{taskId}`           | `read`, `write` | Project tasks, as `PublicProjectTask`. Writes need the board that homes the project (`409` `project_homed_elsewhere`).                         |
+| `POST .../tasks/{taskId}/start`, `/stop`, `/retry`                      | `write`         | The same admission as the service-task routes, shared through `taskRunActions.ts`.                                                             |
+| `GET .../{projectId}/outcomes`, `.../outcomes/{outcomeId}`, `.../view`  | `read`          | The outcomes without bodies (`?stream=` narrows), one outcome with its body, and the view its kind computes.                                   |
+| `POST /api/v1/runs/{runId}/credential/resume`                           | `decide`        | Resume a run parked on a missing capability credential once it resolves.                                                                       |
+
+The `/api/v1/tasks/{taskId}` operations answering a `PublicTask` refuse a project task with `422`
+`task_owned_by_project` (it has no `serviceId` to report); the run projection and the event stream
+serve both owners.
 
 ### Guided PR review (`/api/v1/guided-reviews`)
 

@@ -56,6 +56,11 @@ import {
   type PromptFragmentSource,
   type InlineUseCaseRegistry,
   type TaskTypeRegistry,
+  type ProjectKindRegistry,
+  type RegisteredProjectDefinitionSource,
+  type ProjectDefinitionRegistry,
+  type ProjectKindModuleRegistry,
+  type ProjectKindSource,
   type ToolSecretResolver,
   type VcsProviderRegistry,
 } from '@cat-factory/kernel'
@@ -131,8 +136,8 @@ export interface NodeContainerOptions {
    * account that has no pool, and `WorkspaceService.create` seeds the account of a new board.
    * Personal and org accounts both inherit; a legacy board with no account gets nothing; an
    * account that already has a pool keeps it. On stock Node a pool is the only executor, so this
-   * is what lets a new board run an agent with no manual step. Absent ⇒ no seeding. Node only:
-   * the local facade does not take it, and mothership mode does not seed.
+   * is what lets a new board run an agent with no manual step. Absent ⇒ no seeding. The local
+   * facade takes it on its Postgres path; its mothership mode drops it with a warning.
    */
   seedAccountRunnerPool?: RunnerPoolSeedSource
   /**
@@ -433,6 +438,26 @@ export interface NodeContainerOptions {
    * pre-loaded one to assert the seam is symmetric.
    */
   taskTypeRegistry?: TaskTypeRegistry
+  /**
+   * The app-owned project-kind registry. Rides its own option like `taskTypeRegistry`; defaults
+   * (inside `createCore`) to the empty `defaultProjectKindRegistry()`. A deployment registers the
+   * project kinds it offers on it by reference.
+   */
+  projectKindRegistry?: ProjectKindRegistry
+  /** Where project kinds are read from; set only by a mothership-mode local node. */
+  projectKindSource?: ProjectKindSource
+  /**
+   * The app-owned project-kind MODULE registry: each kind's code half. Defaults (inside
+   * `createCore`) to the built-in kinds' modules.
+   */
+  projectKindModuleRegistry?: ProjectKindModuleRegistry
+  /**
+   * The app-owned project-definition registry: the definitions a deployment ships in code.
+   * Defaults (inside `createCore`) to an empty registry validating the modules' kinds.
+   */
+  projectDefinitionRegistry?: ProjectDefinitionRegistry
+  /** Where registered project definitions are read from; set only by a mothership-mode node. */
+  registeredProjectDefinitionSource?: RegisteredProjectDefinitionSource
   /**
    * The app-owned INLINE USE-CASE registry (the deployment's non-container model operations).
    * Rides its own option like `taskTypeRegistry`; defaults (inside `createCore`) to

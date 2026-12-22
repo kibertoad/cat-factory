@@ -72,6 +72,14 @@ export { PipelineRegistry, defaultPipelineRegistry } from '@cat-factory/kernel'
 // passes it to `startLocal()` via the `taskTypeRegistry` option — the SPA renders each as a
 // first-class create-task choice + card badge (snapshot `customTaskTypes`).
 export { TaskTypeRegistry, defaultTaskTypeRegistry } from '@cat-factory/kernel'
+export {
+  ProjectKindRegistry,
+  ProjectKindModuleRegistry,
+  ProjectDefinitionRegistry,
+  defaultProjectDefinitionRegistry,
+  defaultProjectKindModuleRegistry,
+  defaultProjectKindRegistry,
+} from '@cat-factory/kernel'
 // Installation-level extension point for INLINE USE CASES (the same DI seam again): a deployment
 // news a `defaultInlineUseCaseRegistry()`, registers its non-container model operations on it, and
 // passes it to `startLocal()` via the `inlineUseCaseRegistry` option, so `/api/v1/use-cases`
@@ -274,6 +282,7 @@ export {
   INITIATIVE_PIPELINE_ID,
   INITIATIVE_DOCS_PIPELINE_ID,
   BUILD_PIPELINE_ID,
+  RESEARCH_PIPELINE_ID,
   SIMPLE_PIPELINE_ID,
   ADAPTIVE_BUILD_PIPELINE_ID,
   COMPLEX_BUILD_PIPELINE_ID,
@@ -327,3 +336,10 @@ export { DEFAULT_MODEL_PRESET_ID, MODEL_PRESET_SEED_IDS } from '@cat-factory/ker
 // wrapper can type its `seedSharedStacks` (and hand-write an inline compose layer) without a
 // direct `@cat-factory/kernel` / `@cat-factory/contracts` import.
 export type { ComposeFileRef, ComposeSource, CreateSharedStackInput } from '@cat-factory/kernel'
+// The shape of a declared runner pool and of the callback that declares it, for
+// `seedAccountRunnerPool` (parity with the Node facade).
+export type {
+  RunnerBackendConfig,
+  RunnerPoolSeed,
+  RunnerPoolSeedSource,
+} from '@cat-factory/node-server'

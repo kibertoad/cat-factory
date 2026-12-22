@@ -54,6 +54,10 @@
         "body": "\"{name}\" wird entfernt. Aufgaben, die es verwenden, greifen auf den Workspace-Standard zurück."
       },
       "quota": "Kontingent",
+      "cost": "{input}/{output} {currency} pro Mio. Token",
+      "quotaCost": "Kontingentverbrauch ~{input}/{output} {currency} pro Mio. Token",
+      "promptCaching": "Prompt-Caching",
+      "noPromptCaching": "Kein Prompt-Caching",
       "list": {
         "intro": "Jedes Preset legt für jeden Agenten ein {baseModel} fest, mit optionalen Overrides je Agent. Ein an einer einzelnen Aufgabe angeheftetes Modell überschreibt weiterhin das Preset.",
         "introBaseModel": "Basismodell",
@@ -247,7 +251,8 @@
         "kubeNoun": "der Kubernetes-Handler",
         "kubeOverrideNoun": "der Kubernetes-Override",
         "customNoun": "dieser Handler",
-        "cloudflareNoun": "den Cloudflare-Handler"
+        "cloudflareNoun": "den Cloudflare-Handler",
+        "loadFailed": "Die Umgebungs-Handler konnten nicht geladen werden"
       },
       "cloudflare": {
         "intro": "Startet pro Pull Request einen Cloudflare Worker, indem der Preview-Workflow des Ziel-Repositorys angestoßen wird. cat-factory spricht nie direkt mit Cloudflare: Es legt ein Deployment an, liest dessen Status und setzt zum Abbau einen inactive-Status.",
@@ -477,6 +482,10 @@
         "questionsOnPark": {
           "label": "Offene Fragen bei einem pausierten Headless-Lauf posten",
           "help": "Wenn ein außerhalb der App gestarteter Lauf zur Klärung der Anforderungen pausiert (über die API oder aus einem Tracker-Ticket gestartet), poste seine offenen Fragen am verknüpften Issue, jeweils mit der ID, die eine Antwort nennt. In der App gestartete Aufgaben sind nicht betroffen."
+        },
+        "requirementsToDescription": {
+          "label": "Verfeinerte Anforderungen in die Beschreibung des verknüpften Issues schreiben",
+          "help": "Wenn die Anforderungsprüfung einer Aufgabe abgeschlossen ist und der Lauf weitergeht, wird die Beschreibung des verknüpften Issues durch die verfeinerten Anforderungen ersetzt. Der Tracker behält die vorherige Beschreibung in seinem Verlauf. Standardmäßig aus und nur für den ganzen Workspace einstellbar."
         }
       },
       "probeFailure": {
@@ -547,6 +556,8 @@
         "maxRequirementIterations": "Anforderungs-Iterationen",
         "maxRequirementConcernAllowed": "Auto-Pass bei Bedenken auf oder unter",
         "companionMaxReworks": "Begleiter-Überarbeitungsrunden",
+        "postImplementationReviewEffort": "Prüfaufwand nach der Implementierung",
+        "postImplementationReviewEffortHelp": "Wie gründlich das Code-Review nach der Implementierung ist. Höhere Stufen melden mehr Befunde, auch weniger sichere, und dauern länger.",
         "autoMerge": "Auto-Merge"
       },
       "autoMergeOnHint": "Automatisch mergen, wenn innerhalb der Richtliniengrenzen.",
@@ -658,6 +669,20 @@
       "confirmHide": {
         "title": "Diese Richtlinie ausblenden?",
         "body": "„{name}“ wird auf diesem Board nicht mehr angeboten; Aufgaben mit dieser Auswahl fallen auf die Board-Standardrichtlinie zurück. Du kannst sie später wiederherstellen."
+      },
+      "findingFloor": {
+        "label": "Die Anforderungsprüfung meldet",
+        "fallbackLabel": "Meldet, wenn die Aufgabe keine Schätzung hat",
+        "hint": "Befunde unterhalb dieses Schweregrads werden in der Prüfung ausgelassen. Nur ein gemeldeter Befund kann den Lauf anhalten.",
+        "high": "Nur hohe Befunde",
+        "medium": "Hohe und mittlere Befunde",
+        "low": "Alles, auch geringfügige",
+        "progressiveLabel": "Der Aufgabenschätzung folgen",
+        "progressiveHint": "Bei größeren Aufgaben mehr fragen, gemessen am höchsten Wert aus Komplexität, Risiko und Auswirkung der Schätzung. Erfordert einen Task Estimator vor der Prüfung oder eine Schätzung aus einem früheren Lauf.",
+        "mediumFrom": "Mittlere Befunde ab einer Schätzung von (%)",
+        "lowFrom": "Alles ab einer Schätzung von (%)",
+        "bandsCrossed": "Die Schwelle für mittlere Befunde darf nicht über der Schwelle für alles liegen.",
+        "bandsOutOfRange": "Beide Schwellen müssen Zahlen von 0 bis 100 sein."
       }
     },
     "observabilityConnection": {
@@ -682,7 +707,8 @@
         "pagerDutyToken": "PagerDuty-API-Token",
         "pagerDutyFromEmail": "PagerDuty From-E-Mail",
         "incidentIoKey": "incident.io-API-Schlüssel",
-        "clear": "Leeren"
+        "clear": "Leeren",
+        "loadFailed": "Die Incident-Tools konnten nicht geladen werden"
       },
       "status": {
         "notConnected": "Nicht verbunden",
@@ -700,7 +726,8 @@
         "disconnectFailed": "Trennen fehlgeschlagen"
       },
       "connectionNoun": "die Observability-Verbindung",
-      "incidentNoun": "der Incident-Provider"
+      "incidentNoun": "der Incident-Provider",
+      "loadFailed": "Die Observability-Verbindung konnte nicht geladen werden"
     },
     "packageRegistries": {
       "tab": "Package-Registries",
@@ -1595,7 +1622,8 @@
       "savedToast": "Monitoring gespeichert",
       "saveFailed": "Zuordnung konnte nicht gespeichert werden",
       "clearFailed": "Zuordnung konnte nicht geleert werden",
-      "configNoun": "die Release-Health-Konfiguration"
+      "configNoun": "die Release-Health-Konfiguration",
+      "loadFailed": "Die Einstellungen zur Release-Gesundheit konnten nicht geladen werden"
     },
     "testSecrets": {
       "title": "Test-Anmeldedaten (sensibel)",
@@ -2890,6 +2918,12 @@
         "github": {
           "description": "Verbinden Sie die GitHub-App des Workspace, durchsuchen Sie Repos, PRs und Issues."
         },
+        "gitlab": {
+          "description": "Verbinden Sie den Workspace mit einem Zugriffstoken mit GitLab, durchsuchen Sie Projekte, Merge Requests und Issues."
+        },
+        "sourceControl": {
+          "description": "Verbinden Sie einen Repository-Host, durchsuchen Sie Repos, Pull Requests und Issues."
+        },
         "slack": {
           "description": "Leiten Sie Benachrichtigungen an den Slack-Workspace Ihres Teams weiter."
         },
@@ -2994,7 +3028,8 @@
       "roster": {
         "title": "Mitglieder",
         "empty": "Noch keine Mitglieder.",
-        "remove": "Mitglied entfernen"
+        "remove": "Mitglied entfernen",
+        "loadFailed": "Die Mitglieder dieses Boards konnten nicht geladen werden"
       },
       "add": {
         "title": "Mitglied hinzufügen",
@@ -3032,7 +3067,11 @@
         "apiKey": "API-Schlüssel {id}"
       },
       "values": {
-        "none": "keine"
+        "none": "keine",
+        "accessMode": {
+          "account": "alle im Konto",
+          "restricted": "nur aufgeführte Mitglieder"
+        }
       },
       "actions": {
         "accountMemberAdded": "hat {target} als {roles} zum Konto hinzugefügt",
@@ -3089,6 +3128,19 @@
       "library": "Bibliothek",
       "document": "Dokument-Repository"
     },
+    "blockTypes": {
+      "project": "Projekt",
+      "frontend": "Frontend",
+      "service": "Service",
+      "library": "Bibliothek",
+      "document": "Dokument-Repository",
+      "api": "API",
+      "database": "Datenbank",
+      "queue": "Warteschlange",
+      "integration": "Integration",
+      "external": "Extern",
+      "environment": "Umgebung"
+    },
     "toolbar": {
       "addService": "Service hinzufügen",
       "decisionWord": "Entscheidung | Entscheidungen",
@@ -3128,7 +3180,8 @@
         "review": "Review",
         "ralph": "Ralph-Schleife",
         "bugFishing": "Fehlersuche",
-        "resolveConflicts": "Konflikte lösen"
+        "resolveConflicts": "Konflikte lösen",
+        "research": "Recherche"
       },
       "recurringWithFrame": "Eine wiederkehrende Aufgabe führt eine Pipeline in einem Takt aus. Fahren Sie fort, um Zeitplan + Prompt festzulegen.",
       "recurringNoFrame": "Eine wiederkehrende Aufgabe muss auf einem Service liegen. Fügen Sie sie aus einem Service-Frame (oder einem darin enthaltenen Modul) hinzu.",
@@ -3138,11 +3191,17 @@
       "loadingIssue": "Beschreibung des verknüpften Issues wird geladen…",
       "additionalNotes": "Zusätzliche Notizen",
       "description": "Beschreibung",
-      "notesPlaceholder": "Fügen Sie alles hinzu, was der Agent sonst noch wissen sollte — wird an die obige Issue-Beschreibung angehängt…",
-      "descriptionPlaceholder": "Beschreiben Sie die Arbeit — Kontext, Akzeptanzkriterien, alles, was der Agent wissen sollte…",
+      "notesPlaceholder": "Fügen Sie alles hinzu, was der Agent sonst noch wissen sollte. Es wird an die obige Issue-Beschreibung angehängt…",
+      "descriptionPlaceholder": "Beschreiben Sie die Arbeit: Kontext, Akzeptanzkriterien, alles, was der Agent wissen sollte…",
       "technical": "Technische Aufgabe",
       "technicalHint": "Ein Refactor / eine nicht-funktionale / interne Änderung. Der Implementierer behandelt die Aufgabendefinition als primär und die Spezifikation als Regressionsreferenz; lassen Sie es aus, damit die Spec-Phase entscheidet.",
       "severity": "Schweregrad",
+      "severities": {
+        "low": "Niedrig",
+        "medium": "Mittel",
+        "high": "Hoch",
+        "critical": "Kritisch"
+      },
       "stepsToReproduce": "Schritte zur Reproduktion",
       "stepsToReproducePlaceholder": "Beobachtet vs. erwartet und wie zu reproduzieren…",
       "timebox": "Zeitbudget (Stunden)",
@@ -3227,7 +3286,7 @@
       "agentConfiguration": "Agent-Konfiguration",
       "noDocsHint": "Hängen Sie eine Anforderung, ein RFC oder ein PRD an, damit Agenten es beim Implementieren dieser Aufgabe sehen.",
       "noIssuesHint": "Hängen Sie ein Tracker-Issue an, damit Agenten dessen Beschreibung und Kommentare beim Implementieren dieser Aufgabe sehen.",
-      "plannedHint": "Die Aufgabe wird in einem geplanten Zustand hinzugefügt. Sie läuft erst, wenn Sie eine Pipeline darauf starten — Sie können sie bis dahin weiter bearbeiten.",
+      "plannedHint": "Die Aufgabe wird in einem geplanten Zustand hinzugefügt. Sie läuft erst, wenn Sie eine Pipeline darauf starten, und Sie können sie bis dahin weiter bearbeiten.",
       "continue": "Weiter",
       "submit": "Aufgabe hinzufügen",
       "addFailedTitle": "Aufgabe konnte nicht hinzugefügt werden",
@@ -3259,7 +3318,10 @@
           "hint": "Höchstzahl der Nur-Lese-Durchgänge dieser Expedition. Leer lassen für {count}. Bei einer großen Codebasis wird jeder Blickwinkel pro Gebiet durchsucht; was das Budget streicht, wird als nicht durchsucht vermerkt.",
           "problem": "Geben Sie eine ganze Zahl zwischen 1 und {max} ein oder lassen Sie das Feld leer für den Standardwert."
         }
-      }
+      },
+      "documentsLoadFailed": "Die anzuhängenden Dokumente konnten nicht geladen werden",
+      "tasksLoadFailed": "Die anzuhängenden Issues konnten nicht geladen werden",
+      "fragmentsLoadFailed": "Die Best-Practice-Fragmente konnten nicht geladen werden"
     },
     "recurring": {
       "title": "Eine wiederkehrende Pipeline hinzufügen",
@@ -3770,7 +3832,8 @@
         "loadProjection": "Repositories, Pull Requests und Issues konnten nicht geladen werden",
         "startInstall": "Die Installation der GitHub App konnte nicht gestartet werden",
         "connect": "Verbindung nicht möglich"
-      }
+      },
+      "listFailed": "Die Installationen der GitHub App konnten nicht aufgelistet werden"
     },
     "panel": {
       "connectIntro": "Verbinden Sie eine GitHub-App-Installation, um Board-Blöcke mit Repositorys zu hinterlegen, Pull Requests und Issues zu durchsuchen und Agents Branches pushen und PRs öffnen zu lassen.",
@@ -3881,7 +3944,8 @@
       "errors": {
         "listDirectory": "Verzeichnis konnte nicht aufgelistet werden"
       },
-      "selectAllFiles": "{count} Datei auswählen | Alle {count} Dateien auswählen"
+      "selectAllFiles": "{count} Datei auswählen | Alle {count} Dateien auswählen",
+      "listFailed": "Dieser Ordner konnte nicht aufgelistet werden"
     }
   },
   "personalSubscriptions": {
@@ -4099,7 +4163,6 @@
     "title": "Plattform-Observability",
     "refresh": "Aktualisieren",
     "close": "Schließen",
-    "retry": "Erneut versuchen",
     "window": {
       "oneHour": "Letzte Stunde",
       "oneDay": "Letzte 24 Stunden",
@@ -4107,6 +4170,7 @@
       "thirtyDays": "Letzte 30 Tage",
       "ninetyDays": "Letzte 90 Tage"
     },
+    "noAccount": "Es ist kein Konto aktiv, daher gibt es keine Daten anzuzeigen.",
     "outcomes": {
       "title": "Lauf-Ergebnisse",
       "total": "Läufe gesamt",
@@ -4481,6 +4545,18 @@
       "linkFailed": "Die Dokumentverknüpfung konnte nicht aktualisiert werden",
       "loadFailed": "Dokumentvorlagen konnten nicht geladen werden"
     },
+    "kinds": {
+      "prd": "PRD",
+      "rfc": "RFC",
+      "adr": "ADR",
+      "design": "Design",
+      "technical": "Technisch",
+      "api": "API",
+      "runbook": "Betriebshandbuch",
+      "research": "Recherche",
+      "reference": "Referenz",
+      "other": "Sonstiges"
+    },
     "startFromDesign": {
       "title": "Mit einem Design starten",
       "intro": "Füge den Link zu einem Frame oder einer ganzen Datei ein. Er wird an die neue Aufgabe gehängt, und der Agent liest Layout, Texte, Komponenten und Tokens.",
@@ -4574,6 +4650,20 @@
       "oauthButton": "Mit {label} verbinden",
       "oauthOr": "oder mit einem API-Schlüssel verbinden",
       "disconnectFailed": "Trennen nicht möglich"
+    },
+    "images": {
+      "heading": "Bilder",
+      "hint": "Screenshots, Skizzen oder Diagramme, die diese Aufgabe erklären. Agenten, die daran arbeiten, sehen sie überall dort, wo ihr Modell Bilder annimmt.",
+      "add": "Bilder hinzufügen",
+      "count": "{count} von {max}",
+      "truncated": "Eine Aufgabe enthält höchstens {max} Bilder, daher wurden nur die ersten hinzugefügt.",
+      "rejected": "Nicht hinzugefügt, da nur PNG-, JPEG-, WebP- und GIF-Bilder akzeptiert werden: {names}",
+      "remove": "{name} entfernen",
+      "unnamed": "Angehängtes Bild",
+      "attached": "Bilder angehängt",
+      "uploadFailed": "Das Bild konnte nicht angehängt werden",
+      "removeFailed": "Das Bild konnte nicht entfernt werden",
+      "loadFailed": "Die angehängten Bilder konnten nicht geladen werden"
     }
   },
   "bugHunt": {
@@ -4850,7 +4940,8 @@
         "research": "Recherche",
         "planning": "Planung",
         "media": "Medien",
-        "maintenance": "PR-Pflege"
+        "maintenance": "PR-Pflege",
+        "projectResearch": "Projektrecherche"
       },
       "strategyOption": {
         "specialist-panel": "Spezialisten-Panel",
@@ -5091,6 +5182,18 @@
     "health": {
       "title": "Pipeline-Zustand",
       "allValid": "Alle Pipelines sind gültig und aktuell.",
+      "noEnabledSteps": "Keine aktivierten Schritte: Die Pipeline hat nichts auszuführen.",
+      "problems": {
+        "companion": "Begleiter „{kind}“ muss direkt nach einem aktivierten Schritt laufen, den er prüfen kann ({targets}).",
+        "gatingNotGatable": "Schritt „{kind}“ darf nicht an die Schätzung gebunden werden: Seine Ausgabe wird vom restlichen Lauf benötigt. Nur ein Schritt, dessen Ergebnis spätere Schritte als Kontext lesen (ein Design, ein Review, ein zusätzlicher Prüfdurchlauf), darf anhand der Schätzung übersprungen werden.",
+        "gatingWithHumanGate": "Schritt „{kind}“ hat eine menschliche Freigabe und kann daher nicht zusätzlich an die Schätzung gebunden werden. Die Schätzung darf eine menschliche Prüfung hinzufügen, aber nie entfernen.",
+        "gatingNoThreshold": "Schritt „{kind}“ ist an die Schätzung gebunden, legt aber keinen Schwellenwert fest (Komplexität, Risiko oder Auswirkung).",
+        "gatingNoEstimator": "Schritt „{kind}“ ist an die Schätzung gebunden, aber vor ihm läuft kein Schritt, der eine liefert.",
+        "conditionNotGatable": "Schritt „{kind}“ darf keine Laufbedingung haben: Seine Ausgabe wird vom restlichen Lauf benötigt, sodass ein Lauf außerhalb der Bedingung stillschweigend ohne ihn enden würde.",
+        "conditionWithHumanGate": "Schritt „{kind}“ hat eine menschliche Freigabe und kann daher nicht zusätzlich eine Laufbedingung haben. Eine Bedingung darf eine Prüfung unerreicht lassen, aber nie entfernen.",
+        "unknownKinds": "Verweist auf eine unbekannte Agentenart: {kinds}. | Verweist auf unbekannte Agentenarten: {kinds}.",
+        "outdated": "Eine neuere Version dieser integrierten Pipeline ist verfügbar (v{from} auf v{to})."
+      },
       "invalidHeading": "Ungültige Pipelines",
       "invalidDescription": "Diese verweisen auf einen fehlenden Agenten oder sind falsch konfiguriert, sodass sie beim Start fehlschlagen (oder falsch laufen) würden. Löschen Sie eine benutzerdefinierte Pipeline oder setzen Sie eine integrierte neu auf, um ihre Katalogdefinition wiederherzustellen.",
       "builtinBadge": "integriert",
@@ -5112,7 +5215,9 @@
       "toast": {
         "reseedFailed": "Pipeline konnte nicht neu aufgesetzt werden",
         "deleteFailed": "Pipeline konnte nicht gelöscht werden",
-        "removeFailed": "Pipeline konnte nicht entfernt werden"
+        "removeFailed": "Pipeline konnte nicht entfernt werden",
+        "checkpointsDropped": "Beim Neuladen von {name} wurden Freigabe-Checkpoints entfernt, die die neue Definition nicht zulässt",
+        "approverPoliciesDropped": "Beim Neuladen von {name} wurden Freigaberegeln, die die neue Definition nicht zulässt, auf die Standardwerte zurückgesetzt"
       }
     },
     "outputBudget": {
@@ -5133,6 +5238,33 @@
       "requiredApprovalsHint": "Jeweils von einer anderen Person, bevor der Lauf fortgesetzt wird.",
       "anyoneHint": "Alle, die dieses Board bearbeiten dürfen, können diesen Schritt freigeben.",
       "gateParametersLabel": "Gate-Einstellungen"
+    },
+    "checkpoint": {
+      "placement": {
+        "none": "Kein Freigabe-Checkpoint",
+        "producer": "Nach jedem Entwurf von {producer}, bevor {companion} ihn prüft",
+        "companion": "Sobald {companion} den Entwurf von {producer} freigibt",
+        "both": "Beides: nach jedem Entwurf von {producer} und erneut, sobald {companion} ihn freigibt"
+      },
+      "summary": {
+        "none": "Freigabe-Checkpoint hinzufügen",
+        "producer": "Freigabe-Checkpoint nach jedem Entwurf von {producer}. Klicken zum Ändern.",
+        "companion": "Freigabe-Checkpoint, sobald {companion} den Entwurf von {producer} freigibt. Klicken zum Ändern.",
+        "both": "Freigabe-Checkpoints nach jedem Entwurf von {producer} und sobald {companion} ihn freigibt. Klicken zum Ändern."
+      },
+      "locked": "Dieser Checkpoint gehört zur integrierten Pipeline. Klone die Pipeline, um ihn zu entfernen.",
+      "unreachable": "Die Aufgabenschätzung oder eine Ausführungsbedingung kann diesen Schritt überspringen, daher würde ein Checkpoint hier nicht immer erreicht."
+    },
+    "approvals": {
+      "open": "Freigabe-Checkpoints",
+      "title": "Freigabe-Checkpoints: {name}",
+      "description": "Lege fest, wo diese integrierte Pipeline anhält, damit eine Person prüft und freigibt. Ihre Schritte bleiben so, wie der Katalog sie definiert.",
+      "reviewedBy": "geprüft von {companion}",
+      "lockedHint": "Checkpoints, die die integrierte Pipeline mitbringt, bleiben aktiv. Klone die Pipeline, um einen zu entfernen.",
+      "toast": {
+        "saved": "Freigabe-Checkpoints von {name} gespeichert",
+        "saveFailed": "Die Freigabe-Checkpoints konnten nicht gespeichert werden"
+      }
     }
   },
   "agentPrompt": {
@@ -5259,6 +5391,23 @@
     "reRequest": "Erneut anfordern",
     "finalRequirements": "Endgültige Anforderungen",
     "incorporatedDraft": "Eingearbeitete Anforderungen (Entwurf)",
+    "updateIssues": {
+      "action": "Verknüpfte Issues aktualisieren",
+      "hint": "Ersetzt die Beschreibung jedes verknüpften Tracker-Issues durch diese Anforderungen. Der Tracker behält die vorherige Beschreibung in seinem Verlauf.",
+      "error": "Die verknüpften Issues konnten nicht aktualisiert werden",
+      "automatic": "Automatisch in die verknüpften Issues geschrieben, als die Prüfung abgeschlossen war:",
+      "toast": {
+        "updated": "Verknüpfte Issues mit den Anforderungen aktualisiert",
+        "nothingNew": "Die verknüpften Issues enthalten diese Anforderungen bereits",
+        "partial": "Einige verknüpfte Issues wurden nicht aktualisiert"
+      },
+      "outcome": {
+        "updated": "aktualisiert",
+        "already_current": "bereits aktuell",
+        "failed": "fehlgeschlagen, zum Wiederholen erneut aktualisieren",
+        "unsupported": "dieser Tracker kann nicht aktualisiert werden"
+      }
+    },
     "stats": {
       "findings": "Befunde",
       "open": "Offen",
@@ -5270,7 +5419,8 @@
     },
     "actions": {
       "proceedNothing": "Fortfahren (nichts einzuarbeiten)",
-      "incorporateAnswers": "Antworten einarbeiten",
+      "incorporateAndReReview": "Einarbeiten und erneut prüfen",
+      "incorporateAndProceed": "Einarbeiten und fortfahren",
       "requestRecommendations": "{count} Empfehlung anfordern | {count} Empfehlung anfordern | {count} Empfehlungen anfordern",
       "reReview": "Sieht gut aus — erneut prüfen",
       "reReviewing": "Wird erneut geprüft…",
@@ -5279,7 +5429,7 @@
     },
     "help": {
       "canProceed": "Jeder Befund ist verworfen — fahren Sie ohne Überarbeitung zur nächsten Phase fort.",
-      "canIncorporate": "Fügt Ihre Antworten in ein Dokument im Standardformat zusammen und prüft es dann automatisch erneut.",
+      "canIncorporate": "Beide fügen Ihre Antworten in ein Dokument im Standardformat zusammen. Erneut prüfen lässt den Reviewer dieses Dokument noch einmal prüfen; Fortfahren geht direkt zur nächsten Phase über.",
       "answerAll": "Beantworten oder verwerfen Sie jeden Befund, um fortzufahren.",
       "merged": "Die erneute Prüfung führt den Prüfer gegen dieses Dokument aus. Wenn Sie mit der Zusammenführung unzufrieden sind, wiederholen Sie sie stattdessen mit einem Kommentar."
     },
@@ -5291,6 +5441,8 @@
       "recommendationsReady": "{count} Empfehlung bereit | {count} Empfehlung bereit | {count} Empfehlungen bereit",
       "incorporating": "Ihre Antworten werden im Hintergrund eingearbeitet",
       "incorporatingDescription": "Sie sind zurück auf dem Board — wir benachrichtigen Sie nur, wenn weitere Eingaben benötigt werden.",
+      "incorporatingThenProceeding": "Ihre Antworten werden eingearbeitet",
+      "incorporatingThenProceedingDescription": "Der Lauf geht zur nächsten Phase über, sobald sie eingearbeitet sind.",
       "reviewerSatisfied": "Prüfer ist zufrieden — Pipeline wird fortgesetzt",
       "iterationLimitReached": "Iterationslimit erreicht — wählen Sie, wie Sie fortfahren",
       "newFindings": "keine neuen Befunde, auf die zu reagieren ist | {count} neuer Befund, auf den zu reagieren ist | {count} neue Befunde, auf die zu reagieren ist",
@@ -5320,7 +5472,23 @@
       "high": "Hohe Zuversicht",
       "medium": "Mittlere Zuversicht",
       "low": "Geringe Zuversicht"
-    }
+    },
+    "loadFailed": "Die Anforderungsprüfung konnte nicht geladen werden",
+    "findingFloor": {
+      "raised": {
+        "high": "Dieser Durchlauf hat nur hohe Befunde gemeldet.",
+        "medium": "Dieser Durchlauf hat hohe und mittlere Befunde gemeldet.",
+        "low": "Dieser Durchlauf hat Befunde jedes Schweregrads gemeldet."
+      },
+      "basis": {
+        "fixed": "Festgelegt durch die Risikorichtlinie.",
+        "estimate": "Festgelegt durch die Aufgabenschätzung ({score} %).",
+        "no_estimate": "Die Richtlinie folgt der Aufgabenschätzung, aber diese Aufgabe hat keine, daher galt der Ersatzwert."
+      },
+      "suppressed": "Unterhalb dieser Stufe ausgelassene Befunde: {count}.",
+      "followUpSuppressed": "In dieser erneuten Prüfung ausgelassen, weil weder schwerwiegend noch eine Folgefrage zu Ihren Antworten: {count}."
+    },
+    "followsUpOn": "Knüpft an Ihre Antwort an zu: {title}"
   },
   "bootstrap": {
     "title": "Repository bootstrappen",
@@ -5399,12 +5567,12 @@
       "open": "Öffnen",
       "openPr": "Pull Request"
     },
-    "status": {
-      "pending": "ausstehend",
-      "running": "läuft",
-      "succeeded": "erfolgreich",
-      "failed": "fehlgeschlagen",
-      "awaitingReview": "wartet auf Prüfung"
+    "statusChip": {
+      "pending": "Ausstehend",
+      "running": "Läuft",
+      "succeeded": "Erfolgreich",
+      "failed": "Fehlgeschlagen",
+      "awaitingReview": "Wartet auf Prüfung"
     },
     "arch": {
       "title": "Referenzarchitekturen",
@@ -5587,7 +5755,7 @@
     },
     "intro": {
       "workspace": "Kuratieren Sie die Best-Practice-Richtlinien, denen Agenten auf diesem Board folgen. Fragmente werden aus dem integrierten Katalog, Ihrem Konto und diesem Board zusammengeführt (spätere Ebenen überschreiben frühere), dann werden die relevanten für jeden Agentenlauf ausgewählt.",
-      "account": "Kuratieren Sie Best-Practice-Richtlinien, die von jedem Board in diesem Konto geteilt werden. Konto-Fragmente werden unterhalb des integrierten Katalogs und über nichts zusammengeführt, und ein Board kann eigene darüber überschreiben oder hinzufügen. Die relevanten werden für jeden Agentenlauf ausgewählt."
+      "account": "Kuratieren Sie Best-Practice-Richtlinien, die von jedem Board in diesem Konto geteilt werden. Konto-Fragmente überschreiben den integrierten Katalog, und ein Board kann sie überschreiben oder eigene darüber hinzufügen. Die relevanten werden für jeden Agentenlauf ausgewählt."
     },
     "owner": {
       "workspace": "Dieses Board",
@@ -5785,7 +5953,7 @@
       "link": "Verknüpfen & synchronisieren",
       "metaSynced": "synchronisiert {date} · Ref {ref}",
       "metaNever": "nie synchronisiert · Ref {ref}",
-      "metaFiles": "{service} · {count} Vertragsdateien",
+      "metaFiles": "{service} · {count} Vertragsdatei | {service} · {count} Vertragsdateien",
       "metaFolder": "{service} · Verträge aus diesem Ordner",
       "metaFolderRecursive": "{service} · Verträge aus diesem Ordner und seinen Unterordnern",
       "metaDirectory": "ein Dienst je Unterverzeichnis",
@@ -5850,7 +6018,8 @@
       "checkSourceFailed": "Repo konnte nicht geprüft werden",
       "sourceUnlinked": "Repo-Verknüpfung gelöst",
       "unlinkSourceFailed": "Repo-Verknüpfung konnte nicht gelöst werden"
-    }
+    },
+    "loadFailed": "Der Katalog der Basisdienste konnte nicht geladen werden"
   },
   "binaryOutput": {
     "heading": "Binäre Ausgaben",
@@ -5939,8 +6108,8 @@
       "detail": "Führen Sie eine weitere Brainstorm-Runde durch, fahren Sie trotzdem mit der letzten Richtung zur nächsten Phase fort, oder stoppen und setzen Sie die Aufgabe zurück, um sie zu bearbeiten und erneut einzureichen."
     },
     "working": {
-      "incorporating": "Ihre Auswahl wird in einen {doc} eingearbeitet… Sie können dies schließen — wir benachrichtigen Sie nur, wenn weitere Eingaben benötigt werden.",
-      "reReviewing": "Der Brainstorm wird auf der aktualisierten Richtung erneut ausgeführt… Sie können dies schließen — wir benachrichtigen Sie nur, wenn weitere Eingaben benötigt werden."
+      "incorporating": "Ihre Auswahl wird in einen {doc} eingearbeitet… Sie können dies schließen. Wir benachrichtigen Sie nur, wenn weitere Eingaben benötigt werden.",
+      "reReviewing": "Der Brainstorm wird auf der aktualisierten Richtung erneut ausgeführt… Sie können dies schließen. Wir benachrichtigen Sie nur, wenn weitere Eingaben benötigt werden."
     },
     "severity": {
       "low": "niedrig",
@@ -5979,33 +6148,34 @@
     "proceedNothing": "Fortfahren (nichts einzuarbeiten)",
     "incorporateChoices": "Auswahl einarbeiten",
     "hint": {
-      "allDismissed": "Jede Option ist verworfen — fahren Sie ohne Richtung zur nächsten Phase fort.",
+      "allDismissed": "Jede Option ist verworfen. Fahren Sie ohne Richtung zur nächsten Phase fort.",
       "incorporate": "Fügt Ihre Auswahl in einen {doc} zusammen und führt dann den Brainstorm automatisch erneut aus.",
       "chooseAll": "Wählen oder verwerfen Sie jede Option, um fortzufahren."
     },
     "reRunning": "Wird erneut ausgeführt…",
-    "reRun": "Sieht gut aus — erneut ausführen",
+    "reRun": "Sieht gut aus, erneut ausführen",
     "redoIncorporation": "Einarbeitung wiederholen",
     "redoPlaceholder": "Was soll die Richtung anders machen?",
     "redoWithDirection": "Mit dieser Vorgabe wiederholen",
     "mergedHint": "Die erneute Ausführung führt den Agenten gegen diese Richtung aus. Wenn Sie mit der Zusammenführung unzufrieden sind, wiederholen Sie sie stattdessen mit einem Kommentar.",
-    "incorporatedFooter": "Richtung festgelegt — die Pipeline wird mit dem Dokument links fortgesetzt.",
+    "incorporatedFooter": "Richtung festgelegt. Die Pipeline wird mit dem Dokument links fortgesetzt.",
     "toast": {
       "saveChoiceError": "Die Wahl konnte nicht gespeichert werden",
       "updateOptionError": "Die Option konnte nicht aktualisiert werden",
       "incorporateError": "Die Auswahl konnte nicht eingearbeitet werden",
       "draftingTitle": "Der {doc} wird im Hintergrund erstellt",
-      "draftingDescription": "Sie sind zurück auf dem Board — wir benachrichtigen Sie nur, wenn weitere Eingaben benötigt werden.",
-      "reReviewSettled": "Richtung festgelegt — Pipeline wird fortgesetzt",
-      "reReviewExceeded": "Iterationslimit erreicht — wählen Sie, wie Sie fortfahren",
+      "draftingDescription": "Sie sind zurück auf dem Board. Wir benachrichtigen Sie nur, wenn weitere Eingaben benötigt werden.",
+      "reReviewSettled": "Richtung festgelegt, Pipeline wird fortgesetzt",
+      "reReviewExceeded": "Iterationslimit erreicht: Wählen Sie, wie Sie fortfahren",
       "reReviewNewOptions": "keine neuen Optionen, auf die zu reagieren ist | eine neue Option, auf die zu reagieren ist | {count} neue Optionen, auf die zu reagieren ist",
       "reReviewError": "Der Brainstorm konnte nicht erneut ausgeführt werden",
       "proceeding": "Es wird zur nächsten Phase fortgefahren",
       "proceedError": "Es konnte nicht fortgefahren werden",
-      "taskReset": "Aufgabe zurückgesetzt — bearbeiten Sie sie und reichen Sie sie erneut ein",
+      "taskReset": "Aufgabe zurückgesetzt: Bearbeiten Sie sie und reichen Sie sie erneut ein",
       "extraRoundGranted": "Eine weitere Brainstorm-Runde gewährt",
       "resolveError": "Der Brainstorm konnte nicht abgeschlossen werden"
-    }
+    },
+    "loadFailed": "Die Brainstorming-Sitzung konnte nicht geladen werden"
   },
   "clarity": {
     "title": "Bug-Report-Triage",
@@ -6225,7 +6395,7 @@
       "awaiting": "Warten auf Prüfung",
       "cleared": "Geprüft",
       "pausedTitle": "Pausiert zur Prüfung",
-      "pausedBody": "Phase „{phase}\" ist abgeschlossen. Prüfe oben die committeten Artefakte und PRs, setze dann fort, um weiterzumachen, oder brich die Initiative ab."
+      "pausedBody": "Phase „{phase}\" ist abgeschlossen. Prüfe unten die committeten Artefakte und PRs, setze dann fort, um weiterzumachen, oder brich die Initiative ab."
     }
   },
   "app": {
@@ -6404,6 +6574,7 @@
     "unavailable": {
       "description": {
         "binary_generators_unreachable": "Die generativen Integrationen dieser Installation konnten gerade nicht gelesen werden, deshalb wurde der Lauf nicht gestartet. Es ist nichts falsch konfiguriert und keine Änderung nötig: versuchen Sie es erneut, sobald die Verbindung wieder steht.",
+        "project_kinds_unreachable": "Die Projektarten dieser Installation konnten gerade nicht gelesen werden, deshalb wurde die Anfrage nicht ausgeführt. Es ist nichts falsch konfiguriert und keine Änderung nötig: versuchen Sie es erneut, sobald die Verbindung wieder steht.",
         "foundational_builtins_unreachable": "Die integrierten Basisdienste dieser Installation konnten gerade nicht gelesen werden. Es ist nichts falsch konfiguriert und keine Änderung nötig: versuchen Sie es erneut, sobald die Verbindung wieder steht.",
         "connection_credentials_unreadable": "Die gespeicherten Zugangsdaten dieser Verbindung konnten nicht gelesen werden. Wenn diese Installation den Dienst mit dem zugehörigen Schlüssel erreicht, verbinden Sie die Quelle neu, um sie zu ersetzen; andernfalls versuchen Sie es erneut, sobald diese Verbindung wiederhergestellt ist.",
         "vcs_capability_unsupported": "Der mit diesem Workspace verbundene Quellcode-Anbieter bietet diesen Vorgang nicht an. Es ist nichts falsch konfiguriert und eine Einrichtung hilft hier nicht: Für diesen Anbieter ist der Vorgang nicht verfügbar.",
@@ -6415,7 +6586,9 @@
         "assistant_reply_unreadable": "Das Modell des Assistenten hat etwas geantwortet, das diese Plattform nicht als Entscheidung ausführen kann. Eine Umformulierung hilft selten: Wählen Sie in den Modelleinstellungen ein anderes Modell für den Assistenten.",
         "delegated_executor_failed": "Der externe Executor konnte diesen Schritt nicht starten. Das Problem liegt im System, das die Arbeit ausführt, nicht in dieser Installation: prüfe dessen Logs und versuche es erneut.",
         "delegated_work_branch_unprepared": "Die Plattform konnte den Arbeitsbranch nicht bereitstellen, auf den der Executor dieses Schritts geschickt wird, daher wurde nichts gestartet. Entweder darf die Repository-Verbindung nicht darauf schreiben, oder die Aufgabe nennt einen Branch, den es noch nicht gibt: die Details sagen, was davon.",
-        "attached_pr_provider_unreachable": "Der Repository-Anbieter hat nicht geantwortet, daher konnte der Pull Request nicht geprüft werden und es wurde keine Aufgabe angelegt. Hier muss nichts eingerichtet werden: versuche es gleich noch einmal."
+        "attached_pr_provider_unreachable": "Der Repository-Anbieter hat nicht geantwortet, daher konnte der Pull Request nicht geprüft werden und es wurde keine Aufgabe angelegt. Hier muss nichts eingerichtet werden: versuche es gleich noch einmal.",
+        "project_definitions_unreachable": "Die Projektdefinitionen dieser Installation konnten gerade nicht gelesen werden, deshalb wurde die Anfrage nicht ausgeführt. Es ist nichts falsch konfiguriert und keine Änderung nötig: versuchen Sie es erneut, sobald die Verbindung wieder steht.",
+        "outcome_body_unavailable": "Dieses Projektergebnis liegt im Inhaltsspeicher, der es gerade nicht ausliefern kann. Mit der Anfrage ist alles in Ordnung: versuchen Sie es erneut, sobald der Speicher verfügbar ist."
       }
     },
     "reason": {
@@ -6424,10 +6597,32 @@
         "reference_repo_unreadable": "Das Repository hinter der Referenzarchitektur dieses Laufs konnte gerade nicht gelesen werden, deshalb wurde der Lauf nicht gegen eine Vorlage gestartet, die er möglicherweise nicht klonen kann. Es ist nichts falsch konfiguriert und keine Änderung nötig: versuchen Sie es erneut, sobald die Verbindung wieder steht.",
         "oauth_state_invalid": "Dieser Autorisierungslink ist abgelaufen oder wurde bereits verwendet, daher kann er die Verbindung nicht abschließen.",
         "oauth_started_by_other_user": "Jemand anderes hat diese Verbindung gestartet, daher kann nur diese Person sie abschließen.",
+        "credential_wait_not_initiator": "Nur die Person, die diesen Lauf gestartet hat, kann die Anmeldedaten seines persönlichen Abonnements erneuern, denn der Lauf nutzt ihr Abonnement. Bitten Sie sie, den Lauf fortzusetzen.",
         "oauth_exchange_refused": "Der Autorisierungsserver des Werkzeugservers hat die Freigabe abgelehnt. Bitten Sie Ihren Deployment-Betreiber, die OAuth-Client-Einstellungen des Werkzeugservers zu prüfen.",
         "oauth_client_secret_unavailable": "Das OAuth-Client-Secret des Werkzeugservers ist auf diesem Board nicht verfügbar. Fügen Sie es im Infrastruktur-Fenster hinzu.",
         "tool_server_without_oauth": "Dieser Werkzeugserver verwendet kein OAuth mehr, daher gibt es keine Verbindung abzuschließen.",
-        "gate_config_fields_invalid": "Die Gate-Einstellungen eines Schritts sind unvollständig oder enthalten einen Wert, den das Gate nicht akzeptiert, meist eine Pflichteinstellung ohne Wert. Füllen Sie die Gate-Einstellungen des Schritts in der Pipeline aus und versuchen Sie es erneut."
+        "gate_config_fields_invalid": "Die Gate-Einstellungen eines Schritts sind unvollständig oder enthalten einen Wert, den das Gate nicht akzeptiert, meist eine Pflichteinstellung ohne Wert. Füllen Sie die Gate-Einstellungen des Schritts in der Pipeline aus und versuchen Sie es erneut.",
+        "approvals_chain_stale": "Diese Pipeline hat sich geändert, nachdem Sie ihre Freigabe-Checkpoints geöffnet haben, daher passen sie nicht mehr zu ihren Schritten. Laden Sie die Pipeline neu und legen Sie sie erneut fest.",
+        "approvals_builtin_checkpoint_locked": "Eine integrierte Pipeline behält die Freigabe-Checkpoints, die ihre Katalogdefinition mitbringt. Klonen Sie die Pipeline, um einen davon zu entfernen.",
+        "project_kind_unregistered": "Die Art dieses Projekts wird von dieser Installation nicht mehr angeboten, daher kann es keine neue Arbeit aufnehmen. Bitten Sie den Betreiber Ihrer Installation, die Art wieder zu registrieren.",
+        "task_type_not_offered_by_project": "Die Art dieses Projekts nimmt keine Aufgaben dieses Typs an. Wählen Sie einen der Typen, die das Formular dafür anbietet.",
+        "project_has_no_writable_repo": "Ein Schritt dieses Laufs braucht ein Repository zum Schreiben, und ein Projekt hat keines: Die Repositories seiner verknüpften Dienste sind nur lesbarer Kontext. Wählen Sie eine Pipeline, die nur liest und berichtet.",
+        "project_service_link_invalid": "Einer der verknüpften Dienste existiert nicht mehr oder gehört zu einer anderen Organisation. Laden Sie das Board neu und wählen Sie die verknüpften Dienste erneut.",
+        "project_has_unfinished_tasks": "Dieses Projekt hat noch Aufgaben, die nicht abgeschlossen sind. Schließen Sie sie zuerst ab oder löschen Sie sie.",
+        "project_definition_required": "Diese Projektart legt eine Definition fest und braucht daher eine. Wähle eine aus und versuche es erneut.",
+        "project_definition_not_accepted": "Diese Projektart legt keine Definition fest. Entferne die Definition oder wähle eine Projektart, die eine verwendet.",
+        "project_definition_not_found": "Keine Definition dieser Projektart in dieser Organisation passt zu diesem Schlüssel und dieser Version. Prüfe den Schlüssel oder lass die Version leer, um die neueste festzulegen.",
+        "project_definition_inputs_invalid": "Die Werte für die Eingaben der Definition erfüllen sie nicht. Fülle jede Pflichteingabe mit einem zulässigen Wert aus und versuche es erneut.",
+        "task_type_requires_project": "Eine Aufgabe dieses Typs gehört in ein Projekt, nicht zu einem Service. Füge sie einem Projekt einer Art hinzu, die sie anbietet.",
+        "project_not_pinned": "Eine Aufgabe dieses Typs braucht ein Projekt, das eine Definition festlegt, und dieses legt keine fest. Füge die Aufgabe einem Projekt hinzu, das eine festlegt.",
+        "project_definition_changed": "Die Definition, die dieses Projekt festgelegt hat, hat sich seitdem geändert. Der Lauf wurde deshalb angehalten, statt mit einer Definition zu arbeiten, der das Projekt nie zugestimmt hat. Bitte deinen Betreiber, die Änderung als neue Version zu veröffentlichen.",
+        "project_task_already_recorded": "Diese Aufgabe hat ihr Ergebnis bereits im Projekt festgehalten. Lege für eine Nachfolge eine neue Aufgabe an.",
+        "outcome_too_large_for_inline": "Das Ergebnis ist zu groß zum Speichern und wurde daher nicht festgehalten. Grenze die Aufgabe ein und starte sie erneut.",
+        "research_nothing_to_ask": "Der Modus dieser Rechercheaufgabe lässt keine Frage übrig: nichts Neues zum Erweitern oder nichts Unvollständiges oder Blockiertes zum Klären. Wähle einen anderen Modus oder füge eine Frage hinzu.",
+        "task_owned_by_project": "Diese Aufgabe gehört zu einem Projekt, das keinen Service hat. Verwenden Sie stattdessen die Aufgabenadresse des Projekts.",
+        "project_definition_invalid": "Die Definition wird von ihrem Rahmen oder von ihrer Projektart abgelehnt. Die Antwort nennt jedes Problem; beheben Sie sie und veröffentlichen Sie erneut.",
+        "project_link_invalid": "Dieses Projekt existiert nicht oder gehört zu einer anderen Organisation. Verknüpfen Sie ein Projekt dieser Organisation.",
+        "project_has_no_result": "Dieses Projekt hat noch kein Ergebnis zum Lesen. Führen Sie zuerst eine Aufgabe darin aus und verknüpfen Sie es dann."
       }
     },
     "action": {
@@ -6435,6 +6630,7 @@
       "startFailed": "Start fehlgeschlagen",
       "mergeFailed": "Zusammenführen fehlgeschlagen",
       "restartFailed": "Neustart fehlgeschlagen",
+      "resumeCredentialFailed": "Lauf konnte nicht fortgesetzt werden",
       "approveFailed": "Freigeben fehlgeschlagen",
       "requestChangesFailed": "Anfordern von Änderungen fehlgeschlagen",
       "rejectFailed": "Ablehnen fehlgeschlagen"
@@ -6444,16 +6640,16 @@
       "blockedTitle": "Zu viele Aufgaben warten auf Prüfung",
       "warnToast": "Einige Aufgaben warten auf die menschliche Prüfung. Prüfe sie, bevor du mehr Arbeit anlegst.",
       "blockedToast": "Das Anlegen von Aufgaben ist gesperrt, bis der Prüf-Rückstau abgebaut ist.",
-      "warnBody": "{count} Aufgabe(n) warten auf die menschliche Prüfung. Prüfe sie, bevor du mehr Arbeit anlegst.",
-      "blockedCountBody": "Anlegen gesperrt: {count} Aufgabe(n) warten auf die menschliche Prüfung (Limit {threshold}). Baue zuerst den Prüf-Rückstau ab.",
-      "blockedStuckBody": "Anlegen gesperrt: Eine Aufgabe wartet seit über {minutes} Minute(n) auf die menschliche Prüfung. Baue zuerst den Prüf-Rückstau ab.",
+      "warnBody": "{count} Aufgabe wartet auf die menschliche Prüfung. Prüfe sie, bevor du mehr Arbeit anlegst. | {count} Aufgaben warten auf die menschliche Prüfung. Prüfe sie, bevor du mehr Arbeit anlegst.",
+      "blockedCountBody": "Anlegen gesperrt: {count} Aufgabe wartet auf die menschliche Prüfung (Limit {threshold}). Baue zuerst den Prüf-Rückstau ab. | Anlegen gesperrt: {count} Aufgaben warten auf die menschliche Prüfung (Limit {threshold}). Baue zuerst den Prüf-Rückstau ab.",
+      "blockedStuckBody": "Anlegen gesperrt: Eine Aufgabe wartet seit über {minutes} Minute auf die menschliche Prüfung. Baue zuerst den Prüf-Rückstau ab. | Anlegen gesperrt: Eine Aufgabe wartet seit über {minutes} Minuten auf die menschliche Prüfung. Baue zuerst den Prüf-Rückstau ab.",
       "waitingHeading": "Warten auf Prüfung",
       "waiting": "{minutes} Min. Wartezeit",
       "untitled": "Aufgabe ohne Titel",
       "close": "Schließen",
       "createAnyway": "Trotzdem anlegen",
       "goReview": "Zur Prüfung",
-      "badge": "{count} Aufgabe(n) warten auf Prüfung"
+      "badge": "{count} Aufgabe wartet auf Prüfung | {count} Aufgaben warten auf Prüfung"
     },
     "conflict": {
       "title": {
@@ -6489,6 +6685,7 @@
         "binary_output_generator_invalid": "Generator für Binärausgaben nicht auflösbar",
         "foundational_service_not_inherited": "Dieses Board hat den Dienst registriert",
         "input_gate_not_parked": "Nichts zu beantworten",
+        "credential_wait_not_parked": "Nichts fortzusetzen",
         "input_gate_parked": "Über die Eingabeprüfung der Aufgabe beantworten",
         "ticket_already_linked": "Dieses Ticket hat bereits eine Aufgabe",
         "document_already_linked": "Dokument bereits angehängt",
@@ -6512,7 +6709,15 @@
         "thread_busy": "Dieser Thread antwortet noch",
         "draft_conflict": "Dieser Entwurf hat sich geändert",
         "session_stale": "Der Pull Request hat sich weiterentwickelt",
-        "cursor_expired": "Der Änderungsfeed ist über diesen Cursor hinaus"
+        "cursor_expired": "Der Änderungsfeed ist über diesen Cursor hinaus",
+        "refined_requirements_unavailable": "Noch keine überarbeiteten Anforderungen",
+        "no_linked_issues": "Kein verknüpftes Tracker-Issue",
+        "capability_credential_still_missing": "Zugangsdaten fehlen noch",
+        "credential_wait_unrecorded": "Diese Wartestellung lässt sich nicht fortsetzen",
+        "project_definition_version_exists": "Version bereits veröffentlicht",
+        "project_definition_key_registered": "Namensraum belegt",
+        "project_homed_elsewhere": "Projekt liegt auf einem anderen Board",
+        "credential_wait_personal_in_app": "In der App erneuern"
       },
       "description": {
         "dependencies_unmet": "Diese Aufgabe hängt von anderen ab, die noch nicht abgeschlossen sind. Schließe sie ab oder gib sie frei und starte dann erneut.",
@@ -6550,6 +6755,7 @@
         "binary_output_generator_invalid": "Ein Schritt, der Binärausgaben erzeugt, wählt eine generative Integration aus, die diese Installation nicht registriert, keine der gewählten Integrationen erzeugt einen Inhaltstyp, den der Schritt liefern muss, oder eine davon wird von einer Agenten-CLI erzeugt, auf der das Modell dieses Schritts nicht läuft. Generative Integrationen werden im Code der Installation registriert, nicht in diesem Workspace: registrieren Sie sie, korrigieren Sie die Auswahl des Schritts oder legen Sie für den Schritt ein Modell fest, das die erforderliche CLI ausführt, und starten Sie erneut.",
         "foundational_service_not_inherited": "Abwählen gilt für einen vom Konto geerbten Dienst. Diese ID ist von diesem Board registriert, es gibt also nichts abzuwählen - lösche stattdessen den eigenen Eintrag des Boards.",
         "input_gate_not_parked": "Dieser Lauf wartet nicht mehr auf seine Eingabeprüfung. Möglicherweise hat sie jemand schon beantwortet oder der Lauf ist weitergelaufen.",
+        "credential_wait_not_parked": "Dieser Lauf wartet nicht mehr auf Zugangsdaten. Er wurde vielleicht schon fortgesetzt, oder der Lauf ist weitergegangen.",
         "input_gate_parked": "Dieser Lauf wartet auf seine Eingabeprüfung, die über die Freigabe nicht beantwortet werden kann. Nutzen Sie den Hinweis am Lauf: Aufgabe ergänzen und erneut prüfen, oder trotzdem ausführen.",
         "ticket_already_linked": "Ein Ticket kann nur eine Aufgabe stützen. Es erneut zu verknüpfen würde der bestehenden Aufgabe genau den Kontext entziehen, mit dem sie angelegt wurde. Öffne stattdessen diese Aufgabe oder hebe die Verknüpfung des Tickets zuerst auf.",
         "document_already_linked": "Dieses Dokument ist an eine andere Aufgabe angehängt. Lösen Sie es dort zuerst, oder hängen Sie eine separate Kopie an.",
@@ -6573,7 +6779,15 @@
         "thread_busy": "Die vorherige Frage in diesem Thread ist noch nicht beantwortet. Warte auf die Antwort oder frag in einem anderen Thread.",
         "draft_conflict": "Dieser Kommentarentwurf wurde seit dem Laden bearbeitet, gepostet oder verworfen. Lade die Entwürfe neu und nimm deine Änderung erneut vor.",
         "session_stale": "Nach der Vorbereitung dieser Review kamen neue Commits hinzu, daher zeigen die Entwürfe möglicherweise auf falsche Zeilen. Aktualisiere die Review, prüfe die Entwürfe und poste dann.",
-        "cursor_expired": "Die Änderungen nach diesem Cursor werden nicht mehr aufbewahrt. Erstelle einen neuen Snapshot des Verzeichnisses und folge dem Feed ab der Position, die er meldet."
+        "cursor_expired": "Die Änderungen nach diesem Cursor werden nicht mehr aufbewahrt. Erstelle einen neuen Snapshot des Verzeichnisses und folge dem Feed ab der Position, die er meldet.",
+        "refined_requirements_unavailable": "Die Prüfung hat noch kein überarbeitetes Dokument erstellt oder schreibt es gerade neu. Warte, bis die Einarbeitung abgeschlossen ist, und aktualisiere dann erneut.",
+        "no_linked_issues": "Mit dieser Aufgabe ist kein Tracker-Issue verknüpft. Verknüpfe das Issue, aus dem sie stammt, und aktualisiere dann erneut.",
+        "capability_credential_still_missing": "Die Zugangsdaten, die dieser Schritt braucht, sind für diesen Workspace noch nicht hinterlegt. Hinterlegen Sie sie in den Einstellungen für Capability-Zugangsdaten und setzen Sie den Lauf dann fort.",
+        "credential_wait_unrecorded": "Diese Wartestellung wurde erfasst, bevor die Plattform festhielt, worauf eine Wartestellung wartet, deshalb lässt sie sich nicht fortsetzen. Starten Sie den Lauf stattdessen neu.",
+        "project_definition_version_exists": "Diese Version der Definition ist bereits veröffentlicht und kann sich nicht mehr ändern. Veröffentlichen Sie stattdessen eine neue Version.",
+        "project_definition_key_registered": "Dieser Namensraum gehört zu Definitionen, die die Installation mitbringt. Veröffentlichen Sie im eigenen Namensraum Ihrer Organisation.",
+        "project_homed_elsewhere": "Die Aufgaben eines Projekts werden auf dem Board angelegt und ausgeführt, auf dem es liegt. Öffnen Sie dieses Board, um daran zu arbeiten.",
+        "credential_wait_personal_in_app": "Abgelaufene persönliche Zugangsdaten erneuert die Person, die den Lauf gestartet hat, mit ihrem Passwort in der App."
       },
       "action": {
         "connectGitHub": "GitHub verbinden",
@@ -6931,6 +7145,20 @@
       }
     }
   },
+  "credentialWait": {
+    "title": "Ihre Anmeldedaten für das persönliche Abonnement sind abgelaufen",
+    "body": "Die Anmeldedaten des persönlichen Abonnements für diesen Lauf sind abgelaufen, bevor der nächste Schritt starten konnte. Der Lauf ist daher pausiert. Geben Sie Ihr persönliches Passwort ein, um sie zu erneuern und mit diesem Schritt fortzufahren.",
+    "resume": "Passwort eingeben und fortfahren",
+    "othersTitle": "Die Anmeldedaten des persönlichen Abonnements für diesen Lauf sind abgelaufen",
+    "othersRun": "Nur die Person, die diesen Lauf gestartet hat, kann sie mit ihrem persönlichen Passwort erneuern. Bitten Sie sie, den Lauf fortzusetzen.",
+    "capabilityTitle": "Dieser Schritt braucht die Zugangsdaten {name}",
+    "capabilityBody": "Sie sind für diesen Workspace nicht hinterlegt. Eine Person, die seine Secrets verwalten darf, hinterlegt sie, danach kann jeder auf dem Board den Lauf fortsetzen.",
+    "observed": "Was der Agent gesehen hat: {observed}",
+    "store": "Zugangsdaten hinterlegen",
+    "resumeCapability": "Lauf fortsetzen",
+    "unrecordedTitle": "Diese Wartestellung lässt sich nicht fortsetzen",
+    "unrecordedBody": "Sie wurde erfasst, bevor die Plattform festhielt, worauf eine Wartestellung wartet. Starten Sie den Lauf stattdessen neu."
+  },
   "consensus": {
     "titlePrefix": "Konsens",
     "participantCount": "keine Teilnehmer | ein Teilnehmer | {count} Teilnehmer",
@@ -6941,6 +7169,7 @@
     "confidence": "Konfidenz {pct}",
     "panel": "Panel",
     "topScore": "Höchste {label} {pct}",
+    "notScored": "nicht bewertet",
     "expert": "Experte {letter}",
     "participant": "Teilnehmer",
     "strategy": {
@@ -6961,7 +7190,8 @@
       "done": "Fertig",
       "failed": "Fehlgeschlagen"
     },
-    "groupTitle": "Die Konsensgruppe, auf die dieser Lauf hochgestuft hat"
+    "groupTitle": "Die Konsensgruppe, auf die dieser Lauf hochgestuft hat",
+    "loadFailed": "Die Konsens-Sitzung konnte nicht geladen werden"
   },
   "spec": {
     "title": "Anforderungen",
@@ -7012,6 +7242,14 @@
       "given": "Angenommen",
       "when": "Wenn",
       "then": "Dann"
+    },
+    "anchorReadFailed": {
+      "title": "Die Spezifikation konnte nicht gelesen werden",
+      "description": "Das Lesen des Repositorys ist fehlgeschlagen, daher ist unbekannt, ob dieser Dienst eine Spezifikation hat. Versuchen Sie es erneut."
+    },
+    "anchorUnparsed": {
+      "title": "Die Spezifikationsdatei ist ungültig",
+      "description": "spec/service.json liegt im Standard-Branch, konnte aber nicht geparst werden. Korrigieren Sie die Datei im Repository."
     }
   },
   "followUp": {
@@ -7055,10 +7293,10 @@
   },
   "humanTest": {
     "title": "Manuelles Testen",
-    "titleWithBlock": "Manuelles Testen — {title}",
+    "titleWithBlock": "Manuelles Testen · {title}",
     "subtitle": "Die Änderung in einer Live-Umgebung validieren",
     "notStarted": "Dieser Schritt hat noch nicht begonnen.",
-    "confirm": "Sieht gut aus – fortfahren",
+    "confirm": "Sieht gut aus, fortfahren",
     "phase": {
       "provisioning": "Umgebung wird bereitgestellt…",
       "awaitingHuman": "Warten auf deine Validierung",
@@ -7089,7 +7327,7 @@
       "heading": "Ein Problem gefunden?",
       "cancel": "Abbrechen",
       "requestFix": "Eine Korrektur anfordern",
-      "placeholder": "Beschreibe, was schiefgelaufen ist – der Fixer-Agent erhält dies als Kontext, dann wird die Umgebung für erneute Tests neu aufgebaut.",
+      "placeholder": "Beschreibe, was schiefgelaufen ist. Der Fixer-Agent erhält dies als Kontext, dann wird die Umgebung für erneute Tests neu aufgebaut.",
       "send": "An Fixer senden"
     },
     "history": {
@@ -7577,11 +7815,11 @@
       "maxCells": "(max. {max})",
       "run": "Ausführen"
     },
-    "experimentStatus": {
+    "statusChip": {
       "draft": "Entwurf",
-      "running": "läuft",
-      "done": "fertig",
-      "failed": "fehlgeschlagen"
+      "running": "Läuft",
+      "done": "Fertig",
+      "failed": "Fehlgeschlagen"
     },
     "results": {
       "col": {
@@ -7794,6 +8032,14 @@
   "palette": {
     "hint": "Klicke auf einen Agenten, um ihn an die Pipeline anzuhängen.",
     "customAgents": "Benutzerdefinierte Agenten",
+    "categories": {
+      "review": "Review & Triage",
+      "design": "Design & Recherche",
+      "build": "Implementierung",
+      "test": "Tests",
+      "docs": "Dokumentation",
+      "gates": "Gates & Beobachtbarkeit"
+    },
     "purposeHidden": "{count} Agent ist für diesen Zweck ausgeblendet. | {count} Agenten sind für diesen Zweck ausgeblendet."
   },
   "forkDecision": {
@@ -7888,7 +8134,9 @@
       "submit": "Untersuchen",
       "placeholder": "Optional: Was genau ist an diesem Befund falsch oder nicht überzeugend?",
       "hint": "Leer lassen, damit der Prüfer tiefer gräbt, den Befund begründet und prüft, ob er zutreffend und relevant ist.",
-      "investigatingBanner": "Der Challenge-Investigator prüft einen Befund erneut anhand des Quellcodes…",
+      "queuedBadge": "In Warteschlange",
+      "queueBanner": "In Prüfung: {running} · In Warteschlange: {queued}. Du kannst währenddessen weiter Befunde auswählen und anfechten.",
+      "resolveAfterInvestigations": "„Review abschließen“, „Als Kommentare posten“ und „Ausgewählte beheben“ sind verfügbar, sobald jede Anfechtung ein Ergebnis hat.",
       "investigatingBadge": "Wird untersucht",
       "strengthenedBadge": "Bestärkt",
       "upheldBadge": "Bestätigt",
@@ -8019,7 +8267,8 @@
       "done": "Fertig",
       "save": "Speichern",
       "revert": "Zurücksetzen"
-    }
+    },
+    "loadFailed": "Die Claude-Skills-Bibliothek konnte nicht geladen werden"
   },
   "merge": {
     "changeClass": {
@@ -8140,7 +8389,9 @@
       },
       "unprotectedHint": "der Zugang einer Ausführung kann hier direkt pushen und den eigenen Pull Request mergen",
       "detailUnavailable": "geschützt, aber die Regel konnte nicht gelesen werden — direkte Pushes sind möglicherweise weiterhin erlaubt",
-      "requiresPr": "Pull Request erforderlich, {reviews} zustimmende Review(s), {checks} erforderliche Prüfung(en)",
+      "requiresPr": "Pull Request erforderlich, {reviews}, {checks}",
+      "approvingReviews": "{count} zustimmendes Review | {count} zustimmende Reviews",
+      "requiredChecks": "{count} erforderliche Prüfung | {count} erforderliche Prüfungen",
       "noPrRequired": "geschützt, aber kein Pull Request erforderlich",
       "unknownReason": {
         "branch_not_found": "der Standard-Branch wurde nicht gefunden — die Repository-Projektion ist möglicherweise veraltet",
@@ -8205,6 +8456,7 @@
       "progress": "Schritt {current} von {total}",
       "ariaLabel": "Tutorial-Schritt",
       "announcement": "Schritt {current} von {total}. {title}. {body}",
+      "announcementPunctuated": "Schritt {current} von {total}. {title} {body}",
       "abridged": "1 Schritt wurde übersprungen: dieses Element gehört nicht zu diesem Board. | {count} Schritte wurden übersprungen: diese Elemente gehören nicht zu diesem Board.",
       "searching": "Suche das hervorgehobene Element...",
       "clickHint": "Klicke auf das hervorgehobene Element, um fortzufahren",
@@ -8648,9 +8900,9 @@
     "duplicateAlias": "Zwei behaltene Kandidaten teilen sich eine ID. Zwei Artefakte an einem Ort sind ein Artefakt.",
     "keepAction": "{count} behalten",
     "warning": {
-      "omitted": "{count} Kandidaten wurden über der Obergrenze verworfen, diese Liste ist also ein Anfang. ",
-      "invalid": "{count} deklarierte Einträge waren unlesbar und fehlen hier. ",
-      "previews": "{count} Vorschaulinks wurden abgelehnt, diese Kandidaten werden ohne Bild dargestellt."
+      "omitted": "{count} Kandidat wurde über der Obergrenze verworfen, diese Liste ist also ein Anfang. | {count} Kandidaten wurden über der Obergrenze verworfen, diese Liste ist also ein Anfang.",
+      "invalid": "{count} deklarierter Eintrag war unlesbar und fehlt hier. | {count} deklarierte Einträge waren unlesbar und fehlen hier.",
+      "previews": "{count} Vorschaulink wurde abgelehnt, dieser Kandidat wird ohne Bild dargestellt. | {count} Vorschaulinks wurden abgelehnt, diese Kandidaten werden ohne Bild dargestellt."
     },
     "noChoice": {
       "undeclared": "Der Schritt hat seine Kandidaten nie deklariert, es gab also nichts zu vergleichen. Der Lauf ging weiter.",
@@ -8988,5 +9240,201 @@
     "add": "Zur Warteschlange hinzufügen",
     "addAndStart": "Hinzufügen und starten",
     "addedToast": "„{title}“ zur Warteschlange hinzugefügt"
+  },
+  "reviewEffort": {
+    "label": "Prüfaufwand",
+    "help": "Wie gründlich das Review ist. Höhere Stufen melden mehr Befunde, auch weniger sichere, und dauern länger.",
+    "levels": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "xhigh": "Sehr hoch",
+      "max": "Maximal"
+    }
+  },
+  "projects": {
+    "common": {
+      "cancel": "Abbrechen"
+    },
+    "toolbar": {
+      "menu": "Projekte",
+      "newProject": "Neues Projekt…",
+      "kindsUnavailable": "Projektarten konnten nicht geladen werden"
+    },
+    "create": {
+      "title": "Neues Projekt",
+      "description": "Ein Projekt bündelt Arbeit, die zu keinem einzelnen Service gehört. Es liegt auf diesem Board und kann anderen Boards Ihrer Organisation hinzugefügt werden.",
+      "kindLabel": "Art",
+      "titleLabel": "Titel",
+      "titlePlaceholder": "Zum Beispiel: Recherche zur Anbieter-API",
+      "descriptionLabel": "Beschreibung",
+      "servicesLabel": "Verknüpfte Services",
+      "servicesHelp": "Seine Aufgaben können die Repositorys dieser Services als Kontext lesen.",
+      "submit": "Projekt anlegen",
+      "created": "Projekt {title} angelegt",
+      "failed": "Das Projekt konnte nicht angelegt werden",
+      "definitionLabel": "Recherche-Definition",
+      "definitionHelp": "Was die Recherche herausfinden soll. Ihre Version wird für dieses Projekt festgelegt.",
+      "definitionOption": "{title} (Version {version})",
+      "noDefinitions": "Für diese Organisation ist noch keine Recherche-Definition verfügbar. Zuerst muss eine Administratorin oder ein Administrator eine veröffentlichen.",
+      "definitionsFailed": "Die Recherche-Definitionen konnten nicht geladen werden"
+    },
+    "linkServices": {
+      "title": "Verknüpfte Services",
+      "description": "Die Services, deren Repositorys die Aufgaben dieses Projekts als Kontext lesen können.",
+      "servicesLabel": "Services",
+      "save": "Speichern",
+      "saved": "Verknüpfte Services aktualisiert",
+      "failed": "Die verknüpften Services konnten nicht aktualisiert werden"
+    },
+    "mount": {
+      "added": "Projekt {title} zu diesem Board hinzugefügt",
+      "failed": "Das Projekt konnte nicht hinzugefügt werden"
+    },
+    "taskLinks": {
+      "title": "Verknüpfte Projekte",
+      "hint": "Das aktuelle Ergebnis jedes verknüpften Projekts, etwa die Erkenntnisse eines Rechercheprojekts, lesen die Agenten, die an dieser Aufgabe arbeiten.",
+      "pick": "Projekt auswählen",
+      "link": "Verknüpfen",
+      "unlink": "Projektverknüpfung lösen",
+      "empty": "Kein Projekt ist verknüpft.",
+      "linked": "Projekt verknüpft",
+      "loadFailed": "Die verknüpften Projekte konnten nicht geladen werden",
+      "linkFailed": "Das Projekt konnte nicht verknüpft werden",
+      "unlinkFailed": "Die Projektverknüpfung konnte nicht gelöst werden",
+      "stageHint": "Wird verknüpft, sobald die Aufgabe angelegt ist. Ein Projekt ohne Ergebnis wird dann abgelehnt."
+    },
+    "view": {
+      "open": "Projekt öffnen",
+      "title": "Projekt: {title}",
+      "pin": "{title}, Version {version}",
+      "refresh": "Aktualisieren",
+      "loading": "Projekt wird geladen",
+      "unavailable": "Das Projekt konnte nicht geladen werden",
+      "loadFailed": "Projekt konnte nicht geladen werden",
+      "definitionChanged": "Die registrierte Definition entspricht nicht mehr der Version, die dieses Projekt festgelegt hat. Neue Läufe werden daher abgelehnt, bis sie als neue Version veröffentlicht wird.",
+      "definitionMissing": "Die Definition, die dieses Projekt festgelegt hat, steht dieser Organisation nicht mehr zur Verfügung.",
+      "unreadableOutcomes": "Einige Ergebnisse liegen im Inhaltsspeicher, der sie gerade nicht ausliefern kann. Sie werden ausgelassen, bis er es wieder kann.",
+      "tabs": {
+        "latest": "Neueste",
+        "outcomes": "Verlauf",
+        "credentials": "Zugangsdaten",
+        "storage": "Speicherung"
+      },
+      "outcomes": {
+        "empty": "Noch keine Aufgabe hat ein Ergebnis erfasst",
+        "seq": "Revision {seq}",
+        "task": "Geschrieben von {task}, Definitionsversion {version}",
+        "taskOnly": "Geschrieben von {task}",
+        "show": "Anzeigen",
+        "hide": "Ausblenden",
+        "openFailed": "Die Revision konnte nicht geöffnet werden",
+        "storage": {
+          "inline": "Direkt gespeichert, {size}",
+          "offloaded": "Im Inhaltsspeicher, {size}",
+          "unavailable": "Nicht verfügbar, {size}"
+        }
+      },
+      "credentials": {
+        "none": "Die festgelegte Definition benötigt keine Zugangsdaten",
+        "requiredAtStart": "Ein Lauf braucht sie, bevor er startet.",
+        "askedWhenNeeded": "Der Agent fragt danach, sobald er die Stelle erreicht, die sie braucht.",
+        "store": "Capability-Zugangsdaten verwalten",
+        "status": {
+          "stored": "Hinterlegt",
+          "missing": "Fehlt",
+          "reserved": "Reservierter Name, wird nie gesendet"
+        }
+      },
+      "storage": {
+        "effective": "Neue Revisionen werden bis {size} direkt gespeichert; darüber ist die Auslagerung {offload}.",
+        "accountHint": "Von der Organisation festgelegt.",
+        "inherit": "Übernehmen",
+        "inherits": "Übernimmt die Einstellung der übergeordneten Ebene",
+        "inlineUpTo": "direkt bis {size}",
+        "inlineKb": "Grenze für direkte Speicherung (KB)",
+        "offloadLabel": "Auslagerung",
+        "save": "Speichern",
+        "loadFailed": "Die Einstellungen für den Ergebnisspeicher konnten nicht geladen werden",
+        "saveFailed": "Die Einstellungen für den Ergebnisspeicher konnten nicht gespeichert werden",
+        "tier": {
+          "account": "Organisation",
+          "workspace": "Dieses Board",
+          "project": "Dieses Projekt"
+        },
+        "offload": {
+          "enabled": "aktiviert",
+          "disabled": "deaktiviert"
+        }
+      },
+      "fallback": {
+        "empty": "Dieses Projekt hat noch kein Ergebnis",
+        "stream": "Neuestes in {stream}"
+      }
+    }
+  },
+  "research": {
+    "unavailable": "Die Ergebnisse konnten nicht geladen werden",
+    "adhoc": "Von Aufgaben hinzugefügte Fragen",
+    "retired": "Antworten auf Fragen, die diese Version nicht mehr stellt",
+    "learnings": "Erkenntnisse",
+    "topicCoverage": "{answered} von {total} beantwortet",
+    "blockedOn": "Wartet auf die Zugangsdaten {key}",
+    "notes": "Spätere Versuche neben dieser Antwort: {count}",
+    "tabs": {
+      "findings": "Ergebnisse"
+    },
+    "status": {
+      "answered": "Beantwortet",
+      "partial": "Teilweise",
+      "unanswered": "Unbeantwortet",
+      "blocked": "Blockiert"
+    },
+    "coverage": {
+      "answered": "Beantwortet: {count}",
+      "partial": "Teilweise: {count}",
+      "unanswered": "Unbeantwortet: {count}",
+      "blocked": "Blockiert: {count}"
+    },
+    "confidence": {
+      "high": "Hohe Sicherheit",
+      "medium": "Mittlere Sicherheit",
+      "low": "Geringe Sicherheit"
+    },
+    "evidence": {
+      "httpExchange": "Aufgezeichnete Anfrage {ref}",
+      "screenshot": "Screenshot {id}",
+      "repoPath": "Datei im Repository {path}"
+    },
+    "mode": {
+      "initial": "Erstrecherche",
+      "extend": "Erweitern",
+      "clarify": "Klären",
+      "refresh": "Auffrischen"
+    },
+    "modeHelp": {
+      "initial": "Jede Frage der festgelegten Definition beantworten.",
+      "extend": "Bisher nicht gestellte Fragen beantworten, auch die, die Sie unten hinzufügen.",
+      "clarify": "Teilweise oder blockierte Antworten noch einmal prüfen.",
+      "refresh": "Jede vorhandene Antwort am aktuellen Stand des Anbieters überprüfen."
+    },
+    "followUp": {
+      "open": "Folgerecherche starten",
+      "title": "Folgerecherche starten",
+      "modeLabel": "Modus",
+      "titleLabel": "Aufgabentitel",
+      "questionsLabel": "Hinzuzufügende Fragen",
+      "questionsHelp": "Eine Frage pro Zeile. Jede wird beantwortet und mit den Ergebnissen des Projekts gespeichert.",
+      "revisitLabel": "Erneut zu prüfende Fragen",
+      "revisitHelp": "Leer lassen, um jede Frage zu prüfen, die dieser Modus abdeckt.",
+      "submit": "Recherche starten",
+      "failed": "Die Folgerecherche konnte nicht gestartet werden",
+      "defaultTitle": {
+        "initial": "Den Anbieter recherchieren",
+        "extend": "Die Recherche erweitern",
+        "clarify": "Offene Antworten klären",
+        "refresh": "Die Ergebnisse auffrischen"
+      }
+    }
   }
 }

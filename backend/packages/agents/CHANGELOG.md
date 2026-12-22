@@ -1,5 +1,196 @@
 # @cat-factory/agents
 
+## 0.177.0
+
+### Minor Changes
+
+- 2665cce: A project task now runs, through one engine path for every project kind, and research is the
+  first kind that uses it.
+  
+  - A project kind ships a `ProjectKindModule`, its code half: how its definitions validate, how a
+    task is planned and its agent briefed, how a parked dispatch's checkpoint folds into the reply,
+    and which artifacts an outcome references. `ProjectKindModuleRegistry` is a new option on
+    `start()`, `startLocal()` and the Worker, defaulting to the built-in kinds' modules, and the
+    default definition registry validates exactly those kinds.
+  - The engine's `ProjectStepController` does the rest for every kind: it refuses a changed or
+    missing pinned definition, claims the task's outcome sequence when it first starts, fixes the
+    kind's plan on the step (`PipelineStep.project`), hands the agent the kind's brief
+    (`AgentRunContext.project`), parks on a credential the agent asks for with its partial output
+    kept on the step, and records one outcome per task, inline.
+  - The platform ships a built-in `research` kind (`defaultProjectKindRegistry()`, which now pins a
+    definition with `definition: 'required'`), the `research` task type (refused under a service with
+    `task_type_requires_project`), the `project-research` pipeline purpose and the `pl_research`
+    pipeline. Its `project-researcher` agent runs on the `ui` image as the new `container-project`
+    surface, dispatching the harness's `project` job.
+  - New refusals: `project_not_pinned`, `project_definition_changed`,
+    `project_task_already_recorded` and `outcome_too_large_for_inline`, plus the research kind's own
+    `research_nothing_to_ask`.
+  - The input gate does not judge a research task's description: its brief is the definition.
+  - The board's create-project form hides a kind that requires a definition until it can collect one.
+  
+  Public API 1.96.0: the task-type vocabulary gains `research`. SDKs regenerated.
+
+### Patch Changes
+
+- 391c2ca: A task can link projects as read-only context. Every dispatch of the task reads each linked
+  project's current result, rendered by its kind's module (the new optional
+  `ProjectKindModule.renderContext`) or, for a kind that renders none, as the newest outcome of each
+  stream. It is summarised in the prompt's linked-context index and given in full as a
+  `project-<name>.md` file in `.cat-context/`. A research project contributes its folded findings
+  with coverage. The step records which outcome it read (`contextProjects`).
+  
+  A link is admitted only for a project of the task's organization (`project_link_invalid`) that has
+  a result to read, meaning at least one outcome (`project_has_no_result`). Links are made on the board's task inspector, over
+  `/workspaces/:workspaceId/blocks/:blockId/projects`, over the public
+  `/api/v1/tasks/{taskId}/projects` routes, with the create-time `projects` field, and through an
+  initiative item's `spawn.projects`. Public API 1.98.0; SDKs regenerated.
+  
+  Links live in a new `task_project_links` table on D1 (`0117_task_project_links.sql`) and Postgres,
+  and are dropped when either the task or the project is deleted. `ProjectRecordRepository` gains the
+  batched `listOutcomesOfProjects` and `projectsWithOutcomes` on both runtimes. The research-projects
+  initiative tracker is now ADR 0069.
+- Updated dependencies [f1549d0]
+- Updated dependencies [c153f58]
+- Updated dependencies [146fad0]
+- Updated dependencies
+- Updated dependencies [1d12bc8]
+- Updated dependencies [2665cce]
+- Updated dependencies [391c2ca]
+  - @cat-factory/contracts@0.385.0
+  - @cat-factory/kernel@0.369.0
+  - @cat-factory/prompt-fragments@1.1.84
+
+## 0.176.3
+
+### Patch Changes
+
+- 6b25215: Add projects: account-owned peers of services, mounted onto boards and holding tasks under a
+  `project` root block. A deployment registers project kinds on the new `ProjectKindRegistry`
+  (`projectKindRegistry` on `start()`, `startLocal()` and the Worker overrides); a kind decides
+  which task types a project takes. New workspace routes create a project, link it to services,
+  and mount or unmount it; the board snapshot carries `projectCatalog` and `projectKinds`.
+  
+  Internal breaks: `WorkspaceMount` gains a required `subjectKind`, `blockTypeSchema` and
+  `blockLevelSchema` gain `project`, and the public, blueprint and fragment surfaces now take
+  `serviceFrameTypeSchema` (the same values they accepted before). Migrations add the `projects`
+  and `project_service_links` tables and `workspace_mounts.subject_kind` on D1 (`0114_projects.sql`)
+  and Postgres.
+  
+  The workspace-delete re-home plan now keeps only subjects in the board's own account and mounted
+  on it, so deleting a seeded board can no longer re-home another board's service that shares a
+  frame id.
+- Updated dependencies [fec22dc]
+- Updated dependencies [20f9af0]
+- Updated dependencies [6b25215]
+- Updated dependencies [aa80dd3]
+- Updated dependencies [fc07533]
+  - @cat-factory/contracts@0.384.0
+  - @cat-factory/kernel@0.368.0
+  - @cat-factory/prompt-fragments@1.1.83
+
+## 0.176.2
+
+### Patch Changes
+
+- Updated dependencies [86e1b94]
+  - @cat-factory/contracts@0.383.0
+  - @cat-factory/kernel@0.367.3
+  - @cat-factory/prompt-fragments@1.1.82
+
+## 0.176.1
+
+### Patch Changes
+
+- Updated dependencies [71dd42a]
+  - @cat-factory/contracts@0.382.0
+  - @cat-factory/kernel@0.367.2
+  - @cat-factory/prompt-fragments@1.1.81
+
+## 0.176.0
+
+### Minor Changes
+
+- 0883cfa: A requirements re-review is held to a bar: a new finding must be `high`, or follow up on an answer the previous round gave. The reviewer's user prompt lists that round's answers (each under a ref such as `A1`) and dismissals and asks for a `followsUp` citation (`requirement-review` prompt v8). The engine resolves each citation against the refs it handed out, drops what clears neither half, and records the count as `findingFloor.followUpSuppressed`. A kept follow-up carries the answered finding's title as `followsUpOn`, which the review window shows. Clarity and brainstorm re-reviews are unchanged.
+  
+  `incorporate` takes an optional `after`: `rereview` (the default, unchanged) or `proceed`, which folds the answers in and settles the review on the result with no reviewer pass, advancing the run. The review window replaces "Incorporate answers" with "Incorporate and re-review" and "Incorporate and proceed". The three `/api/v1` incorporate decisions accept the same field, `PublicRequirementsFindingFloor` gains `followUpSuppressed`, and `PublicReviewFinding` gains `followsUpOn`: the OpenAPI surface is 1.93.0, and the SDKs are regenerated.
+
+### Patch Changes
+
+- Updated dependencies [0883cfa]
+  - @cat-factory/contracts@0.381.0
+  - @cat-factory/kernel@0.367.1
+  - @cat-factory/prompt-fragments@1.1.80
+
+## 0.175.0
+
+### Minor Changes
+
+- 534264e: Review effort levels and a challenge queue for the PR deep review.
+  
+  - A review task takes an effort level (`low`, `medium`, `high`, `xhigh`, `max`; `high` by default) on `taskTypeFields.reviewEffort`. A risk policy carries `postImplementationReviewEffort` (default `high`) for the post-implementation reviewer. The level sets the findings cap, whether unconfirmed findings are reported, whether each finding gets a verification pass, and the pr-reviewer's slice fan-out. The default `high` now runs a verification pass, so a default review spends more than before.
+  - Challenged findings queue: at most three investigators run at once, the rest read `queued`, and selection stays editable while they run. Resolve and dismiss wait for the queue to drain. Public API: `queued` joins the PR review finding challenge status (OpenAPI 1.92.0, SDKs regenerated).
+  - Internal break: the step field `pendingChallenge` is replaced by `challengeJobs`. A challenge in flight on an existing run when this deploys is dropped: the review returns to awaiting selection with that finding still marked `investigating`, so it cannot be challenged again, while the rest of the review resolves normally.
+
+### Patch Changes
+
+- Updated dependencies [534264e]
+  - @cat-factory/contracts@0.380.0
+  - @cat-factory/kernel@0.367.0
+  - @cat-factory/prompt-fragments@1.1.79
+
+## 0.174.0
+
+### Minor Changes
+
+- 69f364e: A risk policy now sets how verbose a requirements review is. `requirementFindingFloor` is the lowest severity the reviewer raises (`high`, `medium` or `low`). It defaults to `medium`, so `low` findings are no longer raised on existing policies either. `requirementFloorProgression` (null by default) moves that floor with the task estimate. Below `mediumFrom` only `high` is raised, from `mediumFrom` `high` and `medium`, and from `lowFrom` everything, read against the highest of the estimate's complexity, risk and impact. With no estimate on the task, the fixed floor applies. The reviewer prompt names the floor (`requirement-review` prompt v7), the engine drops anything returned below it, and each pass records the floor, where it came from and how many findings it dropped on `RequirementReview.findingFloor`. The review window shows that record, and the risk-policy editor gains the controls.
+  
+  `reviewItemSeveritySchema` moves to the new `requirement-finding-floor` module of `@cat-factory/contracts` and is still exported from the package root. Migration: D1 `0112_requirement_finding_floor`, plus a Drizzle migration on Node, adds `requirement_finding_floor` and `requirement_floor_progression` to `merge_threshold_presets` and `account_risk_policies`, and `finding_floor` to `requirement_reviews`.
+  
+  A requirements decision read through `/api/v1` carries the same record as `findingFloor` (`PublicRequirementsFindingFloor`, null on a review recorded without one), so a headless caller can tell a filtered review from one that found little: the OpenAPI surface is 1.91.0, and the SDKs are regenerated.
+
+### Patch Changes
+
+- Updated dependencies [69f364e]
+  - @cat-factory/contracts@0.379.0
+  - @cat-factory/kernel@0.366.0
+  - @cat-factory/prompt-fragments@1.1.78
+
+## 0.173.1
+
+### Patch Changes
+
+- Updated dependencies [7c1214e]
+  - @cat-factory/contracts@0.378.0
+  - @cat-factory/kernel@0.365.0
+  - @cat-factory/prompt-fragments@1.1.77
+
+## 0.173.0
+
+### Minor Changes
+
+- dbbcfd9: Images can be attached to a task as context, when creating it or later from the inspector (up to six per task). They are stored as `context` artifacts in the account's binary-artifact storage, at the workspace that homes the task (so a task under a shared service keeps one set whichever board attached them), kept for as long as the task exists, moved with it when it is dragged into a service homed elsewhere, and removed with it. The retention sweep reclaims any whose task no longer exists. Only a task takes images: an upload naming another block is refused with `task_image_block_not_task`.
+  
+  The agents that work on the task are shown them as real image input wherever their model path accepts images: an inline step attaches them to its model request, the requirements, clarity and brainstorm reviewers do the same, and a container step on an image-capable CLI gets them as files under `.cat-context/task-images/`. Where a step cannot carry an image (a text-only model, an undeclared model, a Pi or Codex container, the ambient text-only inline path, a consensus panel or a delegated executor) its prompt names the images and states why they were withheld.
+  
+  `GET /api/v1/runs/{runId}/artifacts` can now list a `context` artifact (task-scoped) beside screenshots, references and assets: the OpenAPI surface is 1.90.0. The executor image is 1.164.0, which parses the new `taskImages` job field and reports it on the capability handshake.
+
+### Patch Changes
+
+- Updated dependencies [dbbcfd9]
+  - @cat-factory/contracts@0.377.0
+  - @cat-factory/kernel@0.364.0
+  - @cat-factory/prompt-fragments@1.1.76
+
+## 0.172.10
+
+### Patch Changes
+
+- Updated dependencies [09ccd89]
+- Updated dependencies [31f32a1]
+  - @cat-factory/contracts@0.376.0
+  - @cat-factory/kernel@0.363.2
+  - @cat-factory/prompt-fragments@1.1.75
+
 ## 0.172.9
 
 ### Patch Changes

@@ -1,3 +1,4 @@
+import type { ProjectDefinition } from '@cat-factory/contracts'
 import type {
   AgentConfigValues,
   AgentKind,
@@ -43,6 +44,7 @@ import type {
   AgentEffortReport,
   DispatchToolServers,
   InitiativePresetPhaseTemplate,
+  ReviewEffortLevel,
 } from '@cat-factory/contracts'
 
 // Port for "an agent doing its work". The execution engine calls this to perform
@@ -448,6 +450,24 @@ export interface AgentRunContext {
      * linked issues. Carries the structured fields so the prompt can render a
      * status/assignee header alongside the description and recent comments.
      */
+    /**
+     * Projects linked to this block as read-only context, each rendered by its kind: a one-line
+     * summary and coverage for the in-prompt index, and the full result materialised as a file.
+     * Present only when the block links a project.
+     */
+    contextProjects?: {
+      projectId: string
+      title: string
+      kind: string
+      /** One-line summary rendered into the in-prompt summary index. */
+      summary: string
+      /** A short statement of how complete the result is (coverage, for research). */
+      coverage: string
+      /** The full result as Markdown, materialised as a file for the agent to read. */
+      body: string
+      /** The latest result the body includes, recorded on the step. */
+      revision: { id: string; seq: number } | null
+    }[]
     contextTasks?: {
       key: string
       url: string
@@ -600,6 +620,18 @@ export interface AgentRunContext {
    * must SAY so, or the agent reads the textual design description as everything the platform had.
    */
   designImageDelivery?: DesignImageDelivery
+  /**
+   * The images a person attached to this task as context (`context` artifacts), for a kind
+   * carrying the `task-images` trait. Same shape as {@link designImages}, with `view` holding the
+   * name the image was uploaded under. Absent when the kind carries no such trait, when the
+   * deployment stores no binaries, or when the task has no attached image.
+   */
+  taskImages?: DesignImageSet
+  /**
+   * What THIS dispatch could do with {@link taskImages}, set by the executor exactly like
+   * {@link designImageDelivery}. Never absent while `taskImages` is present.
+   */
+  taskImageDelivery?: DesignImageDelivery
   /**
    * A live ephemeral environment a deployer step provisioned earlier in this run
    * (resolved from the run's block). Present only when the environment
@@ -885,6 +917,16 @@ export interface AgentRunContext {
     roundsRemaining: number
   }
   /**
+   * How much effort a CODE REVIEW dispatch spends (see `reviewEffortLevelSchema`): its confidence
+   * floor, how many findings it may report, whether it verifies each one before reporting it, and
+   * how widely it fans out. Resolved by the engine for the two kinds that read it: a `review` task's
+   * `pr-reviewer` takes the task's own pick, and the post-implementation `reviewer` companion takes
+   * the run's risk policy. The prompt assembly renders it as a section of the user prompt.
+   *
+   * Absent on every other kind, so their prompts stay byte-identical.
+   */
+  reviewEffort?: ReviewEffortLevel
+  /**
    * The initiative context a run carries, resolved by the engine from the block's `initiatives`
    * entity. Two shapes:
    *  - An initiative-LEVEL (planning) run carries the FULL planning context: the interviewer's
@@ -937,6 +979,11 @@ export interface AgentRunContext {
       phaseTemplate?: InitiativePresetPhaseTemplate
     }
   }
+  /**
+   * A project task's run: its project, the definition it pinned and the brief its kind built. Set
+   * by the engine's project step handler; absent on every other run.
+   */
+  project?: ProjectRunContext
 }
 
 /** A point at which the agent needs a human to choose before continuing. */
@@ -968,6 +1015,28 @@ export interface AgentTokenUsage {
    * which would assert that nothing was cached.
    */
   inputClasses?: InputTokenClassCounts
+}
+
+/** What a project task's run is asked, resolved by the engine when the task's step starts. */
+export interface ProjectRunContext {
+  projectId: string
+  /** The project's kind, whose module built `brief`. */
+  kind: string
+  /** The definition the project pinned, or null for a kind that pins none. */
+  definition: ProjectDefinition | null
+  /** The project's values for the definition's `inputs`. */
+  inputs: Record<string, unknown>
+  /** The frame blocks of the services the project links, whose repos are read-only context. */
+  linkedFrameBlockIds: string[]
+  /** What the kind asks of this task, in the kind's own shape, for the kind's agent prompt. */
+  brief: unknown
+}
+
+/** A credential the agent stopped to ask a person for. */
+export interface CredentialRequest {
+  key: string
+  reason: string
+  observed: string
 }
 
 export interface AgentRunResult {
@@ -1043,6 +1112,13 @@ export interface AgentRunResult {
    * it before use. Absent for every non-`ralph` kind.
    */
   ralphVerdict?: unknown
+  /**
+   * A project run that stopped to ask a person for a credential. The engine checkpoints the
+   * partial findings in `custom` and parks the step on the credential instead of completing it.
+   */
+  credentialRequest?: CredentialRequest
+  /** The scrubbed HTTP exchanges a project run's `http_request` tool recorded, by evidence ref. */
+  httpExchanges?: Array<{ ref: string; exchange: unknown }>
   /**
    * A coding step's PRE-PR validation report: which of the service's configured check commands
    * passed against the checkout, their exit codes and bounded/secret-scrubbed output tails, and

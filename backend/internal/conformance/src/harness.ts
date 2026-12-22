@@ -48,6 +48,11 @@ import type {
   TaskRepository,
   TaskSourceProvider,
   TaskTypeRegistry,
+  ProjectKindRegistry,
+  ProjectDefinitionRegistry,
+  ProjectKindModuleRegistry,
+  ProjectRecordRepository,
+  OutcomeStoragePolicyRepository,
   InlineUseCaseRegistry,
   InlineUseCaseGenerator,
   WorkspaceMemberRepository,
@@ -316,6 +321,10 @@ export interface ConformanceApp {
    * on D1 and Postgres.
    */
   blockRepository(): BlockRepository
+  /** The facade's project-record repository, so the projects suite can read what a create pinned. */
+  projectRecordRepository(): ProjectRecordRepository
+  /** The facade's outcome-storage policy tiers, so a suite can lower a project's threshold. */
+  outcomeStoragePolicyRepository(): OutcomeStoragePolicyRepository
   /**
    * The facade's workspace repository over its real store, so the workspace-RBAC suite can
    * assert the `accessRowOf` / `setAccessMode` access-mode round-trip identically on D1 and
@@ -846,6 +855,15 @@ export interface ConformanceAppOptions {
    * build. Absent → the facade's default (empty) task-type registry.
    */
   taskTypeRegistry?: TaskTypeRegistry
+  /**
+   * Inject the app-owned project-kind registry, pre-loaded with a kind, so the projects suite can
+   * create a project and admit tasks under it identically on EVERY runtime. Absent: the facade's
+   * default (empty) registry.
+   */
+  projectKindRegistry?: ProjectKindRegistry
+  /** Inject the project-definition registry, so a suite can pin a registered definition. */
+  projectDefinitionRegistry?: ProjectDefinitionRegistry
+  projectKindModuleRegistry?: ProjectKindModuleRegistry
   /**
    * Inject the app-owned INLINE USE-CASE registry, pre-loaded with a deployment's use case, so the
    * suite can assert the public `/api/v1/use-cases` surface resolves identically on EVERY runtime

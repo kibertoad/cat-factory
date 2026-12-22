@@ -15,6 +15,7 @@ import {
   removeBlockContract,
   reparentBlockContract,
   reseedPipelineContract,
+  setPipelineApprovalsContract,
   resizeBlockContract,
   restoreBlockContract,
   toggleDependencyContract,
@@ -23,17 +24,18 @@ import {
 } from '@cat-factory/contracts'
 import type {
   CreatePipelineInput,
+  SetPipelineApprovalsInput,
   UpdateBlockInput,
   UpdatePipelineInput,
 } from '@cat-factory/contracts'
-import type { BlockType, CreateTaskType, TaskTypeFields } from '~/types/domain'
+import type { CreateTaskType, ServiceFrameType, TaskTypeFields } from '~/types/domain'
 import type { ApiContext, Position, Size } from './context'
 
 /** Board structure: block (frame/module/task) mutations + the pipeline library. */
 export function boardApi({ send, ws }: ApiContext) {
   return {
     // ---- blocks -----------------------------------------------------------
-    addFrame: (workspaceId: string, body: { type: BlockType; position: Position }) =>
+    addFrame: (workspaceId: string, body: { type: ServiceFrameType; position: Position }) =>
       send(addFrameContract, { pathPrefix: ws(workspaceId), body }),
 
     // Import an existing GitHub repo as a service frame (no bootstrap run).
@@ -151,5 +153,17 @@ export function boardApi({ send, ws }: ApiContext) {
     // built-in, or repair a drifted/invalid one). Custom pipelines reject this.
     reseedPipeline: (workspaceId: string, pipelineId: string) =>
       send(reseedPipelineContract, { pathPrefix: ws(workspaceId), pathParams: { pipelineId } }),
+
+    // Replace a pipeline's human approval checkpoints. Accepted on built-ins too.
+    setPipelineApprovals: (
+      workspaceId: string,
+      pipelineId: string,
+      body: SetPipelineApprovalsInput,
+    ) =>
+      send(setPipelineApprovalsContract, {
+        pathPrefix: ws(workspaceId),
+        pathParams: { pipelineId },
+        body,
+      }),
   }
 }

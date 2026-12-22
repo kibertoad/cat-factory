@@ -84,6 +84,34 @@ export const CONFLICT_INFO: Record<Exclude<ConflictReason, BespokeConflictReason
     titleKey: 'errors.conflict.title.input_gate_not_parked',
     descriptionKey: 'errors.conflict.description.input_gate_not_parked',
   },
+  credential_wait_not_parked: {
+    titleKey: 'errors.conflict.title.credential_wait_not_parked',
+    descriptionKey: 'errors.conflict.description.credential_wait_not_parked',
+  },
+  capability_credential_still_missing: {
+    titleKey: 'errors.conflict.title.capability_credential_still_missing',
+    descriptionKey: 'errors.conflict.description.capability_credential_still_missing',
+  },
+  credential_wait_unrecorded: {
+    titleKey: 'errors.conflict.title.credential_wait_unrecorded',
+    descriptionKey: 'errors.conflict.description.credential_wait_unrecorded',
+  },
+  project_definition_version_exists: {
+    titleKey: 'errors.conflict.title.project_definition_version_exists',
+    descriptionKey: 'errors.conflict.description.project_definition_version_exists',
+  },
+  project_definition_key_registered: {
+    titleKey: 'errors.conflict.title.project_definition_key_registered',
+    descriptionKey: 'errors.conflict.description.project_definition_key_registered',
+  },
+  project_homed_elsewhere: {
+    titleKey: 'errors.conflict.title.project_homed_elsewhere',
+    descriptionKey: 'errors.conflict.description.project_homed_elsewhere',
+  },
+  credential_wait_personal_in_app: {
+    titleKey: 'errors.conflict.title.credential_wait_personal_in_app',
+    descriptionKey: 'errors.conflict.description.credential_wait_personal_in_app',
+  },
   input_gate_parked: {
     titleKey: 'errors.conflict.title.input_gate_parked',
     descriptionKey: 'errors.conflict.description.input_gate_parked',
@@ -163,6 +191,14 @@ export const CONFLICT_INFO: Record<Exclude<ConflictReason, BespokeConflictReason
   cursor_expired: {
     titleKey: 'errors.conflict.title.cursor_expired',
     descriptionKey: 'errors.conflict.description.cursor_expired',
+  },
+  refined_requirements_unavailable: {
+    titleKey: 'errors.conflict.title.refined_requirements_unavailable',
+    descriptionKey: 'errors.conflict.description.refined_requirements_unavailable',
+  },
+  no_linked_issues: {
+    titleKey: 'errors.conflict.title.no_linked_issues',
+    descriptionKey: 'errors.conflict.description.no_linked_issues',
   },
   task_limit_reached: {
     titleKey: 'errors.conflict.title.task_limit_reached',

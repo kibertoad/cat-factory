@@ -1,6 +1,7 @@
 import type { AppCaches } from '@cat-factory/kernel'
 import { SpendService } from '@cat-factory/spend'
 import type { CoreDependencies } from './dependencies.js'
+import { createProjectStepController } from '../modules/projects/createProjectStepController.js'
 import { ExecutionService } from '../modules/execution/ExecutionService.js'
 import { createTesterQualityReviewer } from './modules.js'
 import { makeDocumentUrlResolver } from '../modules/execution/linked-context.js'
@@ -9,6 +10,7 @@ import { createWorkspaceRiskPolicyLibrary } from '../modules/merge/WorkspaceRisk
 import { BoardScanService } from '../modules/boardScan/BoardScanService.js'
 import { BoardService } from '../modules/board/BoardService.js'
 import type { createEngineCollaborators } from './engine-collaborators.js'
+import type { TaskProjectLinkService } from '../modules/projects/TaskProjectLinkService.js'
 import type { createPlatformModules } from './platform-modules.js'
 import type { createCoreFoundation } from './foundation.js'
 import type { resolveCoreRuntime } from './runtime.js'
@@ -32,6 +34,8 @@ export interface ExecutionServiceWiringInput {
   blueprintReconciler: BoardScanService
   platform: ReturnType<typeof createPlatformModules>
   collaborators: ReturnType<typeof createEngineCollaborators>
+  /** The projects linked to tasks as context. Absent when the projects module is. */
+  taskProjectLinks?: TaskProjectLinkService
 }
 
 /** Construct the engine from the already-resolved core spine, modules and collaborators. */
@@ -48,6 +52,7 @@ export function buildExecutionService(input: ExecutionServiceWiringInput): Execu
     blueprintReconciler,
     platform,
     collaborators,
+    taskProjectLinks,
   } = input
   const { llmObservability, environments, foundationalServices, fragmentLibrary, skillLibrary } =
     platform
@@ -77,6 +82,10 @@ export function buildExecutionService(input: ExecutionServiceWiringInput): Execu
     // workspace was never seeded with, and it must read the instance `PipelineService` seeds and
     // reseeds from, or a deployment's own registered pipeline is adoptable by one of them only.
     pipelineRegistry: runtime.pipelineRegistry,
+    projectStep: createProjectStepController(dependencies, {
+      definitions: runtime.projectDefinitions,
+      modules: runtime.projectKindModuleRegistry,
+    }),
     gateRegistry: runtime.gateRegistry,
     judgeRegistry: runtime.judgeRegistry,
     delegatedExecutorRegistry: runtime.delegatedExecutorRegistry,
@@ -144,6 +153,12 @@ export function buildExecutionService(input: ExecutionServiceWiringInput): Execu
     // builds against the current design rather than the copy import stored. Present whenever the
     // document module is (it needs no extra facade wiring); absent ⇒ nothing is linked to refresh.
     documentRefresher: platform.documents?.linkedRefresher,
+    ...(taskProjectLinks
+      ? {
+          linkedProjects: (workspaceId: string, blockId: string) =>
+            taskProjectLinks.resolveForDispatch(workspaceId, blockId),
+        }
+      : {}),
     requirementReviewService: requirements?.service,
     docInterviewService: docInterview,
     forkChatService: forkChat,
@@ -170,6 +185,7 @@ export function buildExecutionService(input: ExecutionServiceWiringInput): Execu
     llmObservability,
     ticketTrackerProvider: dependencies.ticketTrackerProvider,
     issueWriteback: dependencies.issueWritebackProvider,
+    refinedRequirementsWriteback: requirements?.publisher,
     // Let the personal-credential gate + start guard resolve the model the same way
     // dispatch does, so a run whose block has no pin but resolves (via its preset) to an
     // individual-usage model is still gated up-front. Reuses the model-preset repository.

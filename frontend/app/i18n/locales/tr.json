@@ -184,6 +184,19 @@
       "library": "Kütüphane",
       "document": "Doküman deposu"
     },
+    "blockTypes": {
+      "project": "Proje",
+      "frontend": "Frontend",
+      "service": "Servis",
+      "library": "Kütüphane",
+      "document": "Doküman deposu",
+      "api": "API",
+      "database": "Veritabanı",
+      "queue": "Kuyruk",
+      "integration": "Entegrasyon",
+      "external": "Harici",
+      "environment": "Ortam"
+    },
     "toolbar": {
       "addService": "Servis ekle",
       "decisionWord": "karar | karar",
@@ -223,7 +236,8 @@
         "review": "İnceleme",
         "ralph": "Ralph döngüsü",
         "bugFishing": "Hata avı",
-        "resolveConflicts": "Çakışmaları çöz"
+        "resolveConflicts": "Çakışmaları çöz",
+        "research": "Araştırma"
       },
       "recurringWithFrame": "Yinelenen bir görev, bir işlem hattını belirli bir aralıkta çalıştırır. Programı ve istemi ayarlamak için devam edin.",
       "recurringNoFrame": "Yinelenen bir görev bir serviste bulunmalıdır. Bir servis çerçevesinden (veya içindeki bir modülden) ekleyin.",
@@ -233,11 +247,17 @@
       "loadingIssue": "Bağlantılı sorunun açıklaması yükleniyor…",
       "additionalNotes": "Ek notlar",
       "description": "Açıklama",
-      "notesPlaceholder": "Ajanın bilmesi gereken başka bir şey ekleyin, yukarıdaki sorun açıklamasına eklenir…",
-      "descriptionPlaceholder": "İşi tanımlayın: bağlam, kabul kriterleri, ajanın bilmesi gereken her şey…",
+      "notesPlaceholder": "Ajanın bilmesi gereken başka bir şey ekleyin. Yukarıdaki sorun açıklamasına eklenir…",
+      "descriptionPlaceholder": "İşi tanımlayın: bağlam, kabul kriterleri ve ajanın bilmesi gereken her şey…",
       "technical": "Teknik görev",
       "technicalHint": "Bir yeniden düzenleme / işlevsel olmayan / dahili değişiklik. Uygulayıcı, görev tanımını birincil, spesifikasyonu ise bir gerileme referansı olarak ele alır; spesifikasyon aşamasının karar vermesi için boş bırakın.",
       "severity": "Önem derecesi",
+      "severities": {
+        "low": "Düşük",
+        "medium": "Orta",
+        "high": "Yüksek",
+        "critical": "Kritik"
+      },
       "stepsToReproduce": "Yeniden oluşturma adımları",
       "stepsToReproducePlaceholder": "Gözlemlenen ile beklenen, ve nasıl yeniden oluşturulacağı…",
       "timebox": "Zaman kutusu (saat)",
@@ -322,7 +342,7 @@
       "agentConfiguration": "Ajan yapılandırması",
       "noDocsHint": "Ajanların bu görevi uygularken görebilmesi için bir gereksinim, RFC veya PRD ekleyin.",
       "noIssuesHint": "Ajanların bu görevi uygularken açıklamasını ve yorumlarını görebilmesi için bir izleyici sorunu ekleyin.",
-      "plannedHint": "Görev planlanmış bir durumda eklenir. Üzerinde bir işlem hattı başlatana kadar çalışmaz, o zamana kadar düzenlemeye devam edebilirsiniz.",
+      "plannedHint": "Görev planlanmış bir durumda eklenir. Üzerinde bir işlem hattı başlatana kadar çalışmaz, bu yüzden o zamana kadar düzenlemeye devam edebilirsiniz.",
       "continue": "Devam",
       "submit": "Görev ekle",
       "addFailedTitle": "Görev eklenemedi",
@@ -354,7 +374,10 @@
           "hint": "Bu seferin yapabileceği en fazla salt okunur geçiş sayısı. {count} için boş bırakın. Büyük bir kod tabanında her açı her bölge için ayrı taranır ve bütçenin kestikleri taranmamış olarak kaydedilir.",
           "problem": "1 ile {max} arasında bir tam sayı girin veya varsayılan değer için boş bırakın."
         }
-      }
+      },
+      "documentsLoadFailed": "Eklenecek belgeler yüklenemedi",
+      "tasksLoadFailed": "Eklenecek sorunlar yüklenemedi",
+      "fragmentsLoadFailed": "En iyi uygulama parçaları yüklenemedi"
     },
     "recurring": {
       "title": "Yinelenen bir işlem hattı ekle",
@@ -661,6 +684,7 @@
     "unavailable": {
       "description": {
         "binary_generators_unreachable": "Bu dağıtımın üretken entegrasyonları şu anda okunamadı, bu yüzden çalıştırma başlatılmadı. Yanlış yapılandırılmış bir şey yok ve bir değişiklik gerekmiyor: bağlantı düzeldiğinde yeniden deneyin.",
+        "project_kinds_unreachable": "Bu dağıtımın proje türleri şu anda okunamadı, bu yüzden istek tamamlanmadı. Yanlış yapılandırılmış bir şey yok ve bir değişiklik gerekmiyor: bağlantı düzeldiğinde yeniden deneyin.",
         "foundational_builtins_unreachable": "Bu dağıtımın yerleşik temel hizmetleri şu anda okunamadı. Yanlış yapılandırılmış bir şey yok ve bir değişiklik gerekmiyor: bağlantı düzeldiğinde yeniden deneyin.",
         "connection_credentials_unreadable": "Bu bağlantı için saklanan kimlik bilgileri okunamadı. Bu dağıtım, anahtarını tutan hizmete ulaşabiliyorsa kaynağı yeniden bağlayarak bilgileri değiştirin; ulaşamıyorsa o bağlantı düzeldiğinde yeniden deneyin.",
         "vcs_capability_unsupported": "Bu çalışma alanına bağlı kaynak kontrol sağlayıcısı bu işlemi sunmuyor. Yanlış yapılandırılmış bir şey yok ve ayar değiştirmek işe yaramaz: bu işlem bu sağlayıcıda kullanılamıyor.",
@@ -672,7 +696,9 @@
         "assistant_reply_unreadable": "Asistanın modeli, bu platformun karar olarak uygulayamayacağı bir yanıt verdi. Yeniden ifade etmek nadiren işe yarar: model ayarlarından asistan için başka bir model seçin.",
         "delegated_executor_failed": "Dış yürütücü bu adımı başlatamadı. Sorun bu kurulumda değil, işi yapan sistemde: onun kendi günlüklerine bakıp yeniden deneyin.",
         "delegated_work_branch_unprepared": "Platform, bu adımın yürütücüsünün gönderildiği çalışma dalını hazırlayamadı, bu yüzden hiçbir şey başlatılmadı. Ya depo bağlantısının bu dala yazma izni yok ya da görev henüz var olmayan bir dalı belirtiyor: ayrıntılar hangisi olduğunu söylüyor.",
-        "attached_pr_provider_unreachable": "Depo sağlayıcısı yanıt vermedi, bu yüzden pull request denetlenemedi ve görev oluşturulmadı. Burada ayarlanacak bir şey yok: birazdan yeniden deneyin."
+        "attached_pr_provider_unreachable": "Depo sağlayıcısı yanıt vermedi, bu yüzden pull request denetlenemedi ve görev oluşturulmadı. Burada ayarlanacak bir şey yok: birazdan yeniden deneyin.",
+        "project_definitions_unreachable": "Bu dağıtımın proje tanımları şu anda okunamadı, bu yüzden istek tamamlanmadı. Yanlış yapılandırılmış bir şey yok ve bir değişiklik gerekmiyor: bağlantı düzeldiğinde yeniden deneyin.",
+        "outcome_body_unavailable": "Bu projenin sonucu içerik depolamasında tutuluyor ve depolama şu anda bunu sunamıyor. İstekte bir sorun yok: depolama kullanılabilir olduğunda yeniden deneyin."
       }
     },
     "reason": {
@@ -681,10 +707,32 @@
         "reference_repo_unreadable": "Bu çalıştırmanın referans mimarisinin arkasındaki depo şu anda okunamadı, bu yüzden klonlayamayabileceği bir şablon üzerinde başlatılmadı. Yanlış yapılandırılmış bir şey yok ve bir değişiklik gerekmiyor: bağlantı düzeldiğinde yeniden deneyin.",
         "oauth_state_invalid": "Bu yetkilendirme bağlantısının süresi dolmuş ya da bağlantı zaten kullanılmış, bu yüzden bağlantıyı tamamlayamaz.",
         "oauth_started_by_other_user": "Bu bağlantıyı başka biri başlattı, bu yüzden yalnızca o kişi tamamlayabilir.",
+        "credential_wait_not_initiator": "Çalıştırma o kişinin aboneliğini kullandığı için kişisel abonelik kimlik bilgisini yalnızca çalıştırmayı başlatan kişi yenileyebilir. Devam ettirmesini ondan isteyin.",
         "oauth_exchange_refused": "Araç sunucusunun yetkilendirme sunucusu izni reddetti. Dağıtım operatörünüzden araç sunucusunun OAuth istemci ayarlarını kontrol etmesini isteyin.",
         "oauth_client_secret_unavailable": "Araç sunucusunun OAuth istemci gizli anahtarı bu panoda kullanılamıyor. Altyapı penceresinden ekleyin.",
         "tool_server_without_oauth": "Bu araç sunucusu artık OAuth kullanmıyor, bu yüzden tamamlanacak bir bağlantı yok.",
-        "gate_config_fields_invalid": "Bir adımın kapı ayarları eksik ya da kapının kabul etmediği bir değer içeriyor, genellikle değeri olmayan zorunlu bir ayar. Pipeline'da adımın kapı ayarlarını doldurup yeniden deneyin."
+        "gate_config_fields_invalid": "Bir adımın kapı ayarları eksik ya da kapının kabul etmediği bir değer içeriyor, genellikle değeri olmayan zorunlu bir ayar. Pipeline'da adımın kapı ayarlarını doldurup yeniden deneyin.",
+        "approvals_chain_stale": "Bu pipeline, onay kontrol noktalarını açtıktan sonra değişti, bu yüzden kontrol noktaları artık adımlarıyla eşleşmiyor. Pipeline'ı yeniden yükleyin ve onları tekrar ayarlayın.",
+        "approvals_builtin_checkpoint_locked": "Yerleşik bir pipeline, katalog tanımının içerdiği onay kontrol noktalarını korur. Birini kaldırmak için pipeline'ı klonlayın.",
+        "project_kind_unregistered": "Bu projenin türü artık bu kurulumda sunulmuyor, bu yüzden yeni iş alamaz. Kurulum operatörünüzden türü yeniden kaydetmesini isteyin.",
+        "task_type_not_offered_by_project": "Bu projenin türü bu tipte görev almıyor. Formun onun için sunduğu tiplerden birini seçin.",
+        "project_has_no_writable_repo": "Bu çalıştırmanın bir adımı yazabileceği bir depoya ihtiyaç duyuyor ve projenin deposu yok: bağlı servislerin depoları salt okunur bağlamdır. Yalnızca okuyan ve raporlayan bir pipeline seçin.",
+        "project_service_link_invalid": "Bağlı servislerden biri artık yok ya da başka bir kuruluşa ait. Panoyu yeniden yükleyip bağlı servisleri tekrar seçin.",
+        "project_has_unfinished_tasks": "Bu projenin hâlâ bitmemiş görevleri var. Önce onları bitirin ya da silin.",
+        "project_definition_required": "Bu proje türü bir tanım sabitler, bu yüzden bir tanıma ihtiyaç duyar. Bir tanım seçip yeniden deneyin.",
+        "project_definition_not_accepted": "Bu proje türü tanım sabitlemez. Tanımı kaldırın veya tanım kullanan bir tür seçin.",
+        "project_definition_not_found": "Bu kuruluşta o anahtar ve sürümle eşleşen bu türde bir proje tanımı yok. Anahtarı kontrol edin ya da en yenisini sabitlemek için sürümü boş bırakın.",
+        "project_definition_inputs_invalid": "Tanımın girdileri için verilen değerler tanımı karşılamıyor. Her zorunlu girdiyi kabul edilen bir değerle doldurup yeniden deneyin.",
+        "task_type_requires_project": "Bu türden bir görev bir servise değil, bir projeye aittir. Onu sunan türde bir projeye ekleyin.",
+        "project_not_pinned": "Bu türden bir görev, projesinin bir tanım sabitlemesini gerektirir ve bu proje hiçbir tanım sabitlemiyor. Görevi tanım sabitleyen bir projeye ekleyin.",
+        "project_definition_changed": "Bu projenin sabitlediği tanım o zamandan beri değişti, bu yüzden çalışma, projenin hiç kabul etmediği bir tanımla çalışmak yerine durdu. Dağıtım operatörünüzden değişikliği yeni bir sürüm olarak yayımlamasını isteyin.",
+        "project_task_already_recorded": "Bu görev sonucunu projeye zaten kaydetti. Devam etmek için yeni bir görev oluşturun.",
+        "outcome_too_large_for_inline": "Sonuç saklanamayacak kadar büyük, bu yüzden kaydedilmedi. Görevi daraltıp yeniden çalıştırın.",
+        "research_nothing_to_ask": "Bu araştırma görevinin modu sorulacak bir soru bırakmıyor: genişletecek yeni bir şey ya da netleştirilecek kısmi veya engellenmiş bir şey yok. Başka bir mod seçin veya bir soru ekleyin.",
+        "task_owned_by_project": "Bu görev, hizmeti olmayan bir projeye ait. Bunun yerine projenin görev adresini kullanın.",
+        "project_definition_invalid": "Tanım, yapısı ya da proje türü tarafından reddedildi. Yanıt her sorunu listeler; bunları düzeltip yeniden yayımlayın.",
+        "project_link_invalid": "Bu proje yok veya başka bir kuruluşa ait. Bu kuruluşun bir projesini bağlayın.",
+        "project_has_no_result": "Bu projenin henüz okunacak bir sonucu yok. Önce içinde bir görev çalıştırın, sonra bağlayın."
       }
     },
     "action": {
@@ -692,6 +740,7 @@
       "startFailed": "Başlatılamadı",
       "mergeFailed": "Birleştirilemedi",
       "restartFailed": "Yeniden başlatılamadı",
+      "resumeCredentialFailed": "Çalıştırma sürdürülemedi",
       "approveFailed": "Onaylanamadı",
       "requestChangesFailed": "Değişiklik istenemedi",
       "rejectFailed": "Reddedilemedi"
@@ -701,16 +750,16 @@
       "blockedTitle": "Çok fazla görev incelemeyi bekliyor",
       "warnToast": "Bazı görevler insan incelemesini bekliyor. Daha fazla iş oluşturmadan önce onları incelemeyi düşünün.",
       "blockedToast": "İnceleme kuyruğu azaltılana kadar görev oluşturma engellendi.",
-      "warnBody": "{count} görev insan incelemesini bekliyor. Daha fazla iş oluşturmadan önce onları incelemeyi düşünün.",
-      "blockedCountBody": "Oluşturma engellendi: {count} görev insan incelemesini bekliyor (sınır {threshold}). Önce inceleme kuyruğunu azaltın.",
-      "blockedStuckBody": "Oluşturma engellendi: bir görev {minutes} dakikadan uzun süredir insan incelemesini bekliyor. Önce inceleme kuyruğunu azaltın.",
+      "warnBody": "{count} görev insan incelemesini bekliyor. Daha fazla iş oluşturmadan önce onu incelemeyi düşünün. | {count} görev insan incelemesini bekliyor. Daha fazla iş oluşturmadan önce onları incelemeyi düşünün.",
+      "blockedCountBody": "Oluşturma engellendi: {count} görev insan incelemesini bekliyor (sınır {threshold}). Önce inceleme kuyruğunu azaltın. | Oluşturma engellendi: {count} görev insan incelemesini bekliyor (sınır {threshold}). Önce inceleme kuyruğunu azaltın.",
+      "blockedStuckBody": "Oluşturma engellendi: bir görev {minutes} dakikadan uzun süredir insan incelemesini bekliyor. Önce inceleme kuyruğunu azaltın. | Oluşturma engellendi: bir görev {minutes} dakikadan uzun süredir insan incelemesini bekliyor. Önce inceleme kuyruğunu azaltın.",
       "waitingHeading": "İncelemeyi bekliyor",
       "waiting": "{minutes} dk bekliyor",
       "untitled": "Başlıksız görev",
       "close": "Kapat",
       "createAnyway": "Yine de oluştur",
       "goReview": "İncelemeye git",
-      "badge": "{count} görev incelemeyi bekliyor"
+      "badge": "{count} görev incelemeyi bekliyor | {count} görev incelemeyi bekliyor"
     },
     "conflict": {
       "title": {
@@ -746,6 +795,7 @@
         "binary_output_generator_invalid": "İkili çıktı üreticisi çözümlenemiyor",
         "foundational_service_not_inherited": "Bu hizmeti bu pano kaydetti",
         "input_gate_not_parked": "Yanıtlanacak bir şey yok",
+        "credential_wait_not_parked": "Sürdürülecek bir şey yok",
         "input_gate_parked": "Görevin girdi kontrolünden yanıtlayın",
         "ticket_already_linked": "Bu kayda ait bir görev zaten var",
         "document_already_linked": "Belge zaten ekli",
@@ -769,7 +819,15 @@
         "thread_busy": "Bu konu hâlâ yanıtlanıyor",
         "draft_conflict": "Bu taslak değişti",
         "session_stale": "Pull request ilerledi",
-        "cursor_expired": "Değişiklik akışı bu imlecin ötesine geçti"
+        "cursor_expired": "Değişiklik akışı bu imlecin ötesine geçti",
+        "refined_requirements_unavailable": "Henüz iyileştirilmiş gereksinim yok",
+        "no_linked_issues": "Bağlı takip kaydı yok",
+        "capability_credential_still_missing": "Kimlik bilgisi hâlâ eksik",
+        "credential_wait_unrecorded": "Bu bekleme sürdürülemiyor",
+        "project_definition_version_exists": "Sürüm zaten yayımlandı",
+        "project_definition_key_registered": "Ad alanı kullanımda",
+        "project_homed_elsewhere": "Proje başka bir panoda",
+        "credential_wait_personal_in_app": "Uygulamada yenileyin"
       },
       "description": {
         "dependencies_unmet": "Bu görev henüz tamamlanmamış başka görevlere bağlı. Onları tamamla veya engelini kaldır, ardından yeniden başlat.",
@@ -807,6 +865,7 @@
         "binary_output_generator_invalid": "İkili çıktı üreten bir adım, bu kurulumun kaydetmediği bir üretken entegrasyon seçiyor; seçili entegrasyonlardan hiçbiri adımın teslim etmesi gereken içerik türünü üretmiyor; ya da bunlardan biri, bu adımın modelinin çalışmadığı bir aracı CLI tarafından üretiliyor. Üretken entegrasyonlar bu çalışma alanında değil, kurulumun kodunda kaydedilir: entegrasyonu kaydedin, adımın seçimini düzeltin ya da adıma gereken CLI üzerinde çalışan bir model sabitleyin, sonra yeniden başlatın.",
         "foundational_service_not_inherited": "Devre dışı bırakma, hesaptan devralınan bir hizmet için geçerlidir. Bu kimlik bu pano tarafından kaydedilmiş, dolayısıyla devre dışı bırakılacak bir şey yok - bunun yerine panonun kendi kaydını silin.",
         "input_gate_not_parked": "Bu çalışma artık giriş denetimini beklemiyor. Biri onu yanıtlamış ya da çalışma ilerlemiş olabilir.",
+        "credential_wait_not_parked": "Bu çalıştırma artık bir kimlik bilgisi beklemiyor. Zaten sürdürülmüş olabilir ya da çalıştırma ilerlemiş olabilir.",
         "input_gate_parked": "Bu çalıştırma girdi kontrolünde bekliyor ve onay akışı bunu yanıtlayamaz. Çalıştırmadaki bildirimi kullanın: görevi düzeltip yeniden kontrol edin ya da yine de çalıştırın.",
         "ticket_already_linked": "Bir kayıt yalnızca tek bir görevi besleyebilir; yeniden bağlamak mevcut görevi oluşturulduğu bağlamdan yoksun bırakır. Bunun yerine o görevi açın ya da önce kaydın bağlantısını kaldırın.",
         "document_already_linked": "Bu belge başka bir göreve ekli. Önce oradan ayırın ya da ayrı bir kopya ekleyin.",
@@ -830,7 +889,15 @@
         "thread_busy": "Bu konudaki önceki soru henüz yanıtlanmadı. Yanıtı bekleyin ya da başka bir konuda sorun.",
         "draft_conflict": "Bu yorum taslağı siz yükledikten sonra düzenlendi, gönderildi ya da atıldı. Taslakları yeniden yükleyip değişikliğinizi tekrar yapın.",
         "session_stale": "Bu inceleme hazırlandıktan sonra yeni commit'ler geldi, bu yüzden taslaklar yanlış satırları gösteriyor olabilir. İncelemeyi yenileyin, taslakları kontrol edin, sonra gönderin.",
-        "cursor_expired": "Bu imleçten sonraki değişiklikler artık saklanmıyor. Dizinin yeni bir anlık görüntüsünü alın, ardından akışı bildirdiği konumdan izleyin."
+        "cursor_expired": "Bu imleçten sonraki değişiklikler artık saklanmıyor. Dizinin yeni bir anlık görüntüsünü alın, ardından akışı bildirdiği konumdan izleyin.",
+        "refined_requirements_unavailable": "İnceleme henüz gözden geçirilmiş bir belge üretmedi ya da şu anda yeniden yazıyor. Birleştirmenin bitmesini bekleyin, ardından tekrar güncelleyin.",
+        "no_linked_issues": "Bu göreve bağlı bir takip kaydı yok. Görevin geldiği kaydı bağlayın, ardından tekrar güncelleyin.",
+        "capability_credential_still_missing": "Bu adımın ihtiyaç duyduğu kimlik bilgisi bu çalışma alanı için hâlâ kaydedilmedi. Yetenek kimlik bilgileri ayarlarına kaydedin, ardından çalıştırmayı sürdürün.",
+        "credential_wait_unrecorded": "Bu bekleme, platform bir beklemenin neyi beklediğini kaydetmeye başlamadan önce kaydedildi, bu yüzden sürdürülemez. Bunun yerine çalıştırmayı yeniden başlatın.",
+        "project_definition_version_exists": "Tanımın bu sürümü zaten yayımlandı ve değiştirilemez. Bunun yerine yeni bir sürüm yayımlayın.",
+        "project_definition_key_registered": "Bu ad alanı, dağıtımla gelen tanımlara ait. Kuruluşunuzun kendi ad alanında yayımlayın.",
+        "project_homed_elsewhere": "Bir projenin görevleri, projenin bulunduğu panoda oluşturulur ve çalıştırılır. Üzerinde çalışmak için o panoyu açın.",
+        "credential_wait_personal_in_app": "Süresi dolan kişisel kimlik bilgisini, çalıştırmayı başlatan kişi kendi parolasıyla uygulamada yeniler."
       },
       "action": {
         "connectGitHub": "GitHub'ı bağla",
@@ -1090,7 +1157,8 @@
       "savedToast": "İzleme kaydedildi",
       "saveFailed": "Eşleme kaydedilemedi",
       "clearFailed": "Eşleme temizlenemedi",
-      "configNoun": "sürüm sağlığı yapılandırması"
+      "configNoun": "sürüm sağlığı yapılandırması",
+      "loadFailed": "Sürüm sağlığı ayarları yüklenemedi"
     },
     "testSecrets": {
       "title": "Test kimlik bilgileri (hassas)",
@@ -2040,7 +2108,6 @@
     "title": "Platform gözlemlenebilirliği",
     "refresh": "Yenile",
     "close": "Kapat",
-    "retry": "Yeniden dene",
     "window": {
       "oneHour": "Son bir saat",
       "oneDay": "Son 24 saat",
@@ -2048,6 +2115,7 @@
       "thirtyDays": "Son 30 gün",
       "ninetyDays": "Son 90 gün"
     },
+    "noAccount": "Etkin hesap yok, bu nedenle gösterilecek veri yok.",
     "outcomes": {
       "title": "Çalıştırma sonuçları",
       "total": "Toplam çalıştırma",
@@ -2771,6 +2839,12 @@
         "github": {
           "description": "Çalışma alanının GitHub App'ini bağlayın, depoları, PR'ları ve sorunları gözatın."
         },
+        "gitlab": {
+          "description": "Çalışma alanını bir erişim belirteciyle GitLab'e bağlayın, projelere, birleştirme isteklerine ve sorunlara göz atın."
+        },
+        "sourceControl": {
+          "description": "Bir depo barındırıcısı bağlayın, depolara, çekme isteklerine ve sorunlara göz atın."
+        },
         "slack": {
           "description": "Bildirimleri ekibinizin Slack çalışma alanına yönlendirin."
         },
@@ -2882,7 +2956,8 @@
       "roster": {
         "title": "Üyeler",
         "empty": "Henüz üye yok.",
-        "remove": "Üyeyi kaldır"
+        "remove": "Üyeyi kaldır",
+        "loadFailed": "Bu panonun üyeleri yüklenemedi"
       },
       "add": {
         "title": "Üye ekle",
@@ -2920,7 +2995,11 @@
         "apiKey": "API anahtarı {id}"
       },
       "values": {
-        "none": "yok"
+        "none": "yok",
+        "accessMode": {
+          "account": "hesaptaki herkes",
+          "restricted": "yalnızca listelenen üyeler"
+        }
       },
       "actions": {
         "accountMemberAdded": "{target} kullanıcısını hesaba {roles} olarak ekledi",
@@ -2999,6 +3078,10 @@
       "back": "Geri",
       "closeEsc": "Kapat (Esc)",
       "quota": "kota",
+      "cost": "milyon token başına {input}/{output} {currency}",
+      "quotaCost": "kota tüketimi milyon token başına ~{input}/{output} {currency}",
+      "promptCaching": "İstem önbelleğe alma",
+      "noPromptCaching": "İstem önbelleğe alma yok",
       "list": {
         "intro": "Her hazır ayar, isteğe bağlı ajan başına geçersiz kılmalarla birlikte her ajan için bir {baseModel} belirler. Bir görevde sabitlenmiş bir model yine de hazır ayarı geçersiz kılar.",
         "introBaseModel": "temel model",
@@ -3196,7 +3279,8 @@
         "kubeNoun": "Kubernetes işleyicisi",
         "kubeOverrideNoun": "Kubernetes geçersiz kılması",
         "customNoun": "bu işleyici",
-        "cloudflareNoun": "Cloudflare işleyicisini"
+        "cloudflareNoun": "Cloudflare işleyicisini",
+        "loadFailed": "Ortam işleyicileri yüklenemedi"
       },
       "cloudflare": {
         "intro": "Hedef deponun kendi önizleme iş akışını tetikleyerek her pull request için bir Cloudflare Worker ayağa kaldırır. cat-factory Cloudflare ile hiçbir zaman doğrudan konuşmaz: bir dağıtım oluşturur, durumunu okur ve kaldırmak için inactive durumu yazar.",
@@ -3426,6 +3510,10 @@
         "questionsOnPark": {
           "label": "Duraklatılan başsız çalıştırmanın açık sorularını gönder",
           "help": "Uygulama dışında başlatılan bir çalıştırma gereksinimleri netleştirmek için duraklattığında (API üzerinden ya da bir izleyici kaydından gönderilerek), açık sorularını, her biri bir yanıtın belirteceği kimlikle, bağlı soruna gönderir. Uygulamada başlatılan görevler etkilenmez."
+        },
+        "requirementsToDescription": {
+          "label": "İyileştirilmiş gereksinimleri bağlı kaydın açıklamasına yaz",
+          "help": "Bir görevin gereksinim incelemesi tamamlanıp çalışma devam ettiğinde, bağlı kaydın açıklamasını iyileştirilmiş gereksinimlerle değiştirir. Önceki açıklama izleyicinin geçmişinde kalır. Varsayılan olarak kapalıdır ve yalnızca tüm çalışma alanı için ayarlanır."
         }
       },
       "probeFailure": {
@@ -3492,6 +3580,8 @@
         "maxRequirementIterations": "Gereksinim yinelemeleri",
         "maxRequirementConcernAllowed": "Şu düzeyde veya altında otomatik geç",
         "companionMaxReworks": "Yardımcı yeniden çalışma turları",
+        "postImplementationReviewEffort": "Uygulama sonrası inceleme düzeyi",
+        "postImplementationReviewEffortHelp": "Uygulamadan sonraki kod incelemesinin ne kadar titiz olduğu. Daha yüksek düzeyler, daha az kesin olanlar da dahil olmak üzere daha fazla bulgu bildirir ve daha uzun sürer.",
         "autoMerge": "Otomatik birleştirme"
       },
       "newPreset": "Yeni ilke",
@@ -3607,6 +3697,20 @@
       "confirmHide": {
         "title": "Bu ilke gizlensin mi?",
         "body": "\"{name}\" bu panoda sunulmayacak ve onu seçmiş görevler panonun varsayılan ilkesine döner. Daha sonra geri getirebilirsiniz."
+      },
+      "findingFloor": {
+        "label": "Gereksinim incelemesinin dile getirdikleri",
+        "fallbackLabel": "Görevin tahmini yokken dile getirilenler",
+        "hint": "Bu önem derecesinin altındaki bulgular incelemeye alınmaz. Çalıştırmayı yalnızca dile getirilen bir bulgu durdurabilir.",
+        "high": "Yalnızca yüksek bulgular",
+        "medium": "Yüksek ve orta bulgular",
+        "low": "Küçükler dahil her şey",
+        "progressiveLabel": "Görev tahminini izle",
+        "progressiveHint": "Daha büyük görevlerde daha çok sor; tahminin karmaşıklık, risk ve etki değerlerinden en yükseğine göre belirlenir. İncelemeden önce bir Task Estimator ya da önceki bir çalıştırmadan kalan tahmin gerekir.",
+        "mediumFrom": "Orta bulguları şu tahminden itibaren ekle (%)",
+        "lowFrom": "Her şeyi şu tahminden itibaren dile getir (%)",
+        "bandsCrossed": "Orta bulgular eşiği, her şey eşiğinden yüksek olamaz.",
+        "bandsOutOfRange": "İki eşik de 0 ile 100 arasında bir sayı olmalıdır."
       }
     },
     "observabilityConnection": {
@@ -3631,7 +3735,8 @@
         "pagerDutyToken": "PagerDuty API jetonu",
         "pagerDutyFromEmail": "PagerDuty Gönderen e-postası",
         "incidentIoKey": "incident.io API anahtarı",
-        "clear": "Temizle"
+        "clear": "Temizle",
+        "loadFailed": "Olay araçları yüklenemedi"
       },
       "status": {
         "notConnected": "Bağlı değil",
@@ -3649,7 +3754,8 @@
         "disconnectFailed": "Bağlantı kesilemedi"
       },
       "connectionNoun": "gözlemlenebilirlik bağlantısı",
-      "incidentNoun": "olay sağlayıcısı"
+      "incidentNoun": "olay sağlayıcısı",
+      "loadFailed": "Gözlemlenebilirlik bağlantısı yüklenemedi"
     },
     "packageRegistries": {
       "tab": "Paket kayıt defterleri",
@@ -4612,7 +4718,8 @@
         "loadProjection": "Depolar, çekme istekleri ve sorunlar yüklenemedi",
         "startInstall": "GitHub App yüklemesi başlatılamadı",
         "connect": "Bağlanamadı"
-      }
+      },
+      "listFailed": "GitHub App kurulumları listelenemedi"
     },
     "panel": {
       "connectIntro": "Pano bloklarını depolarla desteklemek, pull request'lere ve sorunlara göz atmak ve agent'ların dal göndermesine ve PR açmasına izin vermek için bir GitHub App yüklemesi bağlayın.",
@@ -4723,7 +4830,8 @@
       "errors": {
         "listDirectory": "Dizin listelenemedi"
       },
-      "selectAllFiles": "{count} dosyayı seç | Tüm {count} dosyayı seç"
+      "selectAllFiles": "{count} dosyayı seç | Tüm {count} dosyayı seç",
+      "listFailed": "Bu klasör listelenemedi"
     }
   },
   "slack": {
@@ -5025,6 +5133,18 @@
       "linkFailed": "Belge bağlantısı güncellenemedi",
       "loadFailed": "Belge şablonları yüklenemedi"
     },
+    "kinds": {
+      "prd": "PRD",
+      "rfc": "RFC",
+      "adr": "ADR",
+      "design": "Tasarım",
+      "technical": "Teknik",
+      "api": "API",
+      "runbook": "İşletim kılavuzu",
+      "research": "Araştırma",
+      "reference": "Başvuru",
+      "other": "Diğer"
+    },
     "startFromDesign": {
       "title": "Tasarımdan başla",
       "intro": "Bir çerçevenin ya da dosyanın bağlantısını yapıştır. Yeni göreve eklenir ve ajan düzenini, metinlerini, bileşenlerini ve token’larını okur.",
@@ -5118,6 +5238,20 @@
       "oauthButton": "{label} ile bağlan",
       "oauthOr": "veya bir API anahtarıyla bağlan",
       "disconnectFailed": "Bağlantı kesilemedi"
+    },
+    "images": {
+      "heading": "Görseller",
+      "hint": "Bu görevi açıklayan ekran görüntüleri, eskizler veya diyagramlar. Görev üzerinde çalışan ajanlar, modelleri görsel kabul ettiği her yerde bunları görür.",
+      "add": "Görsel ekle",
+      "count": "{count} / {max}",
+      "truncated": "Bir görev en fazla {max} görsel içerebilir, bu yüzden yalnızca ilkleri eklendi.",
+      "rejected": "Yalnızca PNG, JPEG, WebP ve GIF görselleri kabul edildiği için eklenmedi: {names}",
+      "remove": "{name} öğesini kaldır",
+      "unnamed": "Eklenen görsel",
+      "attached": "Görseller eklendi",
+      "uploadFailed": "Görsel eklenemedi",
+      "removeFailed": "Görsel kaldırılamadı",
+      "loadFailed": "Eklenen görseller yüklenemedi"
     }
   },
   "bugHunt": {
@@ -5394,7 +5528,8 @@
         "research": "Araştırma",
         "planning": "Planlama",
         "media": "Medya",
-        "maintenance": "PR bakımı"
+        "maintenance": "PR bakımı",
+        "projectResearch": "Proje araştırması"
       },
       "strategyOption": {
         "specialist-panel": "Uzman paneli",
@@ -5635,6 +5770,18 @@
     "health": {
       "title": "Pipeline sağlığı",
       "allValid": "Tüm pipeline'lar geçerli ve güncel.",
+      "noEnabledSteps": "Etkin adım yok: işlem hattının çalıştıracağı bir şey yok.",
+      "problems": {
+        "companion": "'{kind}' yardımcısı, inceleyebileceği etkin bir adımın ({targets}) hemen ardından çalışmalıdır.",
+        "gatingNotGatable": "'{kind}' adımı tahmine bağlanamaz: çıktısı çalıştırmanın geri kalanı için gereklidir. Tahmine göre yalnızca sonucu sonraki adımlarca bağlam olarak okunan bir adım (tasarım, inceleme, ek doğrulama) atlanabilir.",
+        "gatingWithHumanGate": "'{kind}' adımında insan onayı var, bu yüzden ayrıca tahmine bağlanamaz. Tahmin bir insan denetimi ekleyebilir ama asla kaldıramaz.",
+        "gatingNoThreshold": "'{kind}' adımı tahmine bağlı ama hiçbir eşik (karmaşıklık, risk veya etki) belirlemiyor.",
+        "gatingNoEstimator": "'{kind}' adımı tahmine bağlı, ancak ondan önce tahmin üreten bir adım çalışmıyor.",
+        "conditionNotGatable": "'{kind}' adımı çalıştırma koşulu taşıyamaz: çıktısı çalıştırmanın geri kalanı için gereklidir, bu yüzden koşulun kapsamı dışındaki bir çalıştırma onsuz sessizce biter.",
+        "conditionWithHumanGate": "'{kind}' adımında insan onayı var, bu yüzden ayrıca çalıştırma koşulu taşıyamaz. Bir koşul bir denetimi ulaşılmamış bırakabilir ama asla kaldıramaz.",
+        "unknownKinds": "Bilinmeyen bir ajan türüne başvuruyor: {kinds}. | Bilinmeyen ajan türlerine başvuruyor: {kinds}.",
+        "outdated": "Bu yerleşik işlem hattının daha yeni bir sürümü var (v{from} sürümünden v{to} sürümüne)."
+      },
       "invalidHeading": "Geçersiz pipeline'lar",
       "invalidDescription": "Bunlar eksik bir agent'a referans veriyor veya yanlış yapılandırılmış, bu yüzden başlangıçta başarısız olur (veya hatalı çalışır). Özel bir pipeline'ı silin ya da katalog tanımını geri yüklemek için bir yerleşik pipeline'ı yeniden tohumlayın.",
       "builtinBadge": "yerleşik",
@@ -5656,7 +5803,9 @@
       "toast": {
         "reseedFailed": "Pipeline yeniden tohumlanamadı",
         "deleteFailed": "Pipeline silinemedi",
-        "removeFailed": "Pipeline kaldırılamadı"
+        "removeFailed": "Pipeline kaldırılamadı",
+        "checkpointsDropped": "{name} yeniden yüklenirken yeni tanımın izin vermediği onay kontrol noktaları kaldırıldı",
+        "approverPoliciesDropped": "{name} yeniden yüklenirken yeni tanımın izin vermediği onaylayıcı kuralları varsayılana döndürüldü"
       }
     },
     "outputBudget": {
@@ -5677,6 +5826,33 @@
       "requiredApprovalsHint": "Çalışma devam etmeden önce her biri farklı bir kişiden.",
       "anyoneHint": "Bu panoyu düzenleyebilen herkes bu adımı onaylayabilir.",
       "gateParametersLabel": "Kapı ayarları"
+    },
+    "checkpoint": {
+      "placement": {
+        "none": "Onay kontrol noktası yok",
+        "producer": "{producer} her taslağından sonra, {companion} incelemeden önce",
+        "companion": "{companion}, {producer} taslağını onayladığında",
+        "both": "İkisi de: {producer} her taslağından sonra ve {companion} onayladığında yeniden"
+      },
+      "summary": {
+        "none": "Onay kontrol noktası ekle",
+        "producer": "{producer} her taslağından sonra onay kontrol noktası. Değiştirmek için tıklayın.",
+        "companion": "{companion}, {producer} taslağını onayladığında onay kontrol noktası. Değiştirmek için tıklayın.",
+        "both": "{producer} her taslağından sonra ve {companion} onayladığında onay kontrol noktaları. Değiştirmek için tıklayın."
+      },
+      "locked": "Bu kontrol noktası yerleşik pipeline ile birlikte gelir. Kaldırmak için pipeline'ı kopyalayın.",
+      "unreachable": "Görev tahmini veya bir çalıştırma koşulu bu adımı atlayabilir, bu nedenle buradaki bir kontrol noktasına her zaman ulaşılamaz."
+    },
+    "approvals": {
+      "open": "Onay kontrol noktaları",
+      "title": "Onay kontrol noktaları: {name}",
+      "description": "Bu yerleşik pipeline'ın bir kişinin inceleyip onaylaması için nerede duracağını seçin. Adımları kataloğun tanımladığı gibi kalır.",
+      "reviewedBy": "{companion} tarafından incelenir",
+      "lockedHint": "Yerleşik pipeline ile gelen kontrol noktaları açık kalır. Birini kaldırmak için pipeline'ı kopyalayın.",
+      "toast": {
+        "saved": "{name} onay kontrol noktaları kaydedildi",
+        "saveFailed": "Onay kontrol noktaları kaydedilemedi"
+      }
     }
   },
   "agentPrompt": {
@@ -5729,6 +5905,14 @@
   "palette": {
     "hint": "Bir agent'ı pipeline'a eklemek için tıklayın.",
     "customAgents": "Özel agent'lar",
+    "categories": {
+      "review": "İnceleme ve önceliklendirme",
+      "design": "Tasarım ve araştırma",
+      "build": "Uygulama",
+      "test": "Test",
+      "docs": "Dokümantasyon",
+      "gates": "Kapılar ve gözlemlenebilirlik"
+    },
     "purposeHidden": "Bu amaç için {count} ajan gizli."
   },
   "gates": {
@@ -5890,6 +6074,20 @@
       }
     }
   },
+  "credentialWait": {
+    "title": "Kişisel aboneliğinizin kimlik bilgilerinin süresi doldu",
+    "body": "Bu çalıştırmanın kişisel abonelik kimlik bilgilerinin süresi sonraki adım başlamadan doldu, bu yüzden çalıştırma duraklatıldı. Bilgileri yenilemek ve bu adımdan devam etmek için kişisel parolanızı girin.",
+    "resume": "Parolayı gir ve devam et",
+    "othersTitle": "Bu çalıştırmanın kişisel abonelik kimlik bilgisinin süresi doldu",
+    "othersRun": "Bunu yalnızca çalıştırmayı başlatan kişi kendi kişisel parolasıyla yenileyebilir. Devam ettirmesini ondan isteyin.",
+    "capabilityTitle": "Bu adımın {name} kimlik bilgisine ihtiyacı var",
+    "capabilityBody": "Bu çalışma alanı için kaydedilmemiş. Gizli bilgilerini yönetebilen biri kaydeder, ardından panodaki herkes çalıştırmayı sürdürebilir.",
+    "observed": "Ajanın gördüğü: {observed}",
+    "store": "Kimlik bilgisini kaydet",
+    "resumeCapability": "Çalıştırmayı sürdür",
+    "unrecordedTitle": "Bu bekleme sürdürülemiyor",
+    "unrecordedBody": "Platform bir beklemenin neyi beklediğini kaydetmeye başlamadan önce kaydedildi. Bunun yerine çalıştırmayı yeniden başlatın."
+  },
   "requirements": {
     "title": "Gereksinim incelemesi",
     "iteration": "Yineleme {current} / {max}",
@@ -5967,6 +6165,23 @@
     "reRequest": "Yeniden iste",
     "finalRequirements": "Nihai gereksinimler",
     "incorporatedDraft": "Dahil edilen gereksinimler (taslak)",
+    "updateIssues": {
+      "action": "Bağlı kayıtları güncelle",
+      "hint": "Her bağlı kaydın açıklamasını bu gereksinimlerle değiştirir. Önceki açıklama izleyicinin geçmişinde kalır.",
+      "error": "Bağlı kayıtlar güncellenemedi",
+      "automatic": "İnceleme tamamlandığında bağlı kayıtlara otomatik olarak yazıldı:",
+      "toast": {
+        "updated": "Bağlı kayıtlar gereksinimlerle güncellendi",
+        "nothingNew": "Bağlı kayıtlarda bu gereksinimler zaten var",
+        "partial": "Bazı bağlı kayıtlar güncellenmedi"
+      },
+      "outcome": {
+        "updated": "güncellendi",
+        "already_current": "zaten güncel",
+        "failed": "başarısız, yeniden denemek için tekrar güncelleyin",
+        "unsupported": "bu izleyici güncellenemiyor"
+      }
+    },
     "stats": {
       "findings": "Bulgular",
       "open": "Açık",
@@ -5978,7 +6193,8 @@
     },
     "actions": {
       "proceedNothing": "Devam et (dahil edilecek bir şey yok)",
-      "incorporateAnswers": "Yanıtları dahil et",
+      "incorporateAndReReview": "Dahil et ve yeniden incele",
+      "incorporateAndProceed": "Dahil et ve devam et",
       "requestRecommendations": "{count} öneri iste | {count} öneri iste | {count} öneri iste",
       "reReview": "İyi görünüyor — yeniden incele",
       "reReviewing": "Yeniden inceleniyor…",
@@ -5987,7 +6203,7 @@
     },
     "help": {
       "canProceed": "Tüm bulgular göz ardı edildi — yeniden çalışmadan sonraki aşamaya geçin.",
-      "canIncorporate": "Yanıtlarınızı tek bir standart biçimli belgeye katar, ardından otomatik olarak yeniden inceler.",
+      "canIncorporate": "İkisi de yanıtlarınızı tek bir standart biçimli belgeye katar. Yeniden incele, inceleyicinin bu belgeyi tekrar kontrol etmesini sağlar; devam et doğrudan sonraki aşamaya geçer.",
       "answerAll": "Devam etmek için her bulguyu yanıtlayın veya göz ardı edin.",
       "merged": "Yeniden inceleme, denetleyiciyi bu belgeye karşı çalıştırır. Birleştirilme şeklinden memnun değilseniz, bunun yerine bir yorumla yeniden yapın."
     },
@@ -5999,6 +6215,8 @@
       "recommendationsReady": "{count} öneri hazır | {count} öneri hazır | {count} öneri hazır",
       "incorporating": "Yanıtlarınız arka planda katılıyor",
       "incorporatingDescription": "Panoya geri döndünüz — yalnızca daha fazla girdi gerekirse sizi bilgilendireceğiz.",
+      "incorporatingThenProceeding": "Yanıtlarınız dahil ediliyor",
+      "incorporatingThenProceedingDescription": "Yanıtlar dahil edilir edilmez çalıştırma sonraki aşamaya geçer.",
       "reviewerSatisfied": "Denetleyici tatmin oldu — boru hattı devam ediyor",
       "iterationLimitReached": "Yineleme sınırına ulaşıldı — nasıl devam edileceğini seçin",
       "newFindings": "tepki verilecek yeni bulgu yok | tepki verilecek {count} yeni bulgu | tepki verilecek {count} yeni bulgu",
@@ -6028,7 +6246,23 @@
       "high": "Yüksek güven",
       "medium": "Orta güven",
       "low": "Düşük güven"
-    }
+    },
+    "loadFailed": "Gereksinim incelemesi yüklenemedi",
+    "findingFloor": {
+      "raised": {
+        "high": "Bu geçiş yalnızca yüksek bulguları dile getirdi.",
+        "medium": "Bu geçiş yüksek ve orta bulguları dile getirdi.",
+        "low": "Bu geçiş her önem derecesindeki bulguları dile getirdi."
+      },
+      "basis": {
+        "fixed": "Risk politikasıyla belirlendi.",
+        "estimate": "Görev tahminiyle belirlendi (%{score}).",
+        "no_estimate": "Politika görev tahminini izliyor, ancak bu görevin tahmini yok; bu yüzden yedek değer uygulandı."
+      },
+      "suppressed": "Bu seviyenin altında dışarıda bırakılan bulgular: {count}.",
+      "followUpSuppressed": "Yüksek önemde olmadığı ve yanıtlarınızın devamı olmadığı için bu yeniden incelemede dışarıda bırakılan bulgular: {count}."
+    },
+    "followsUpOn": "Şu konudaki yanıtınızın devamı: {title}"
   },
   "clarity": {
     "title": "Hata raporu triyajı",
@@ -6118,6 +6352,7 @@
     "confidence": "güven {pct}",
     "panel": "Panel",
     "topScore": "en yüksek {label} {pct}",
+    "notScored": "puanlanmadı",
     "expert": "Uzman {letter}",
     "participant": "Katılımcı",
     "strategy": {
@@ -6138,7 +6373,8 @@
       "done": "Tamamlandı",
       "failed": "Başarısız"
     },
-    "groupTitle": "Bu çalışmanın yükseldiği uzlaşı grubu"
+    "groupTitle": "Bu çalışmanın yükseldiği uzlaşı grubu",
+    "loadFailed": "Uzlaşı oturumu yüklenemedi"
   },
   "brainstorm": {
     "title": {
@@ -6165,8 +6401,8 @@
       "detail": "Bir beyin fırtınası turu daha yapın, son yönle yine de bir sonraki aşamaya geçin ya da görevi durdurup sıfırlayın; böylece düzenleyip yeniden gönderebilirsiniz."
     },
     "working": {
-      "incorporating": "Seçimleriniz bir {doc} içine katlanıyor… Bunu kapatabilirsiniz; yalnızca daha fazla girdi gerekirse sizi bilgilendiririz.",
-      "reReviewing": "Güncellenmiş yön üzerinde beyin fırtınası yeniden çalıştırılıyor… Bunu kapatabilirsiniz; yalnızca daha fazla girdi gerekirse sizi bilgilendiririz."
+      "incorporating": "Seçimleriniz bir {doc} içine katlanıyor… Bunu kapatabilirsiniz. Yalnızca daha fazla girdi gerekirse sizi bilgilendiririz.",
+      "reReviewing": "Güncellenmiş yön üzerinde beyin fırtınası yeniden çalıştırılıyor… Bunu kapatabilirsiniz. Yalnızca daha fazla girdi gerekirse sizi bilgilendiririz."
     },
     "severity": {
       "low": "düşük",
@@ -6205,33 +6441,34 @@
     "proceedNothing": "Devam et (dahil edilecek bir şey yok)",
     "incorporateChoices": "Seçimleri dahil et",
     "hint": {
-      "allDismissed": "Tüm seçenekler yok sayıldı; yönsüz olarak bir sonraki aşamaya geçin.",
+      "allDismissed": "Tüm seçenekler yok sayıldı. Yönsüz olarak bir sonraki aşamaya geçin.",
       "incorporate": "Seçimlerinizi tek bir {doc} içine katlar, ardından beyin fırtınasını otomatik olarak yeniden çalıştırır.",
       "chooseAll": "Devam etmek için her seçeneği seçin ya da yok sayın."
     },
     "reRunning": "Yeniden çalıştırılıyor…",
-    "reRun": "İyi görünüyor — yeniden çalıştır",
+    "reRun": "İyi görünüyor, yeniden çalıştır",
     "redoIncorporation": "Dahil etmeyi yeniden yap",
     "redoPlaceholder": "Yön ne farklı yapmalı?",
     "redoWithDirection": "Bu yönle yeniden yap",
     "mergedHint": "Yeniden çalıştırma, ajanı bu yöne karşı çalıştırır. Birleştirilme şeklinden memnun değilseniz, bunun yerine bir yorumla yeniden yapın.",
-    "incorporatedFooter": "Yön kesinleşti — hat soldaki belgeyle devam ediyor.",
+    "incorporatedFooter": "Yön kesinleşti. Hat soldaki belgeyle devam ediyor.",
     "toast": {
       "saveChoiceError": "Seçim kaydedilemedi",
       "updateOptionError": "Seçenek güncellenemedi",
       "incorporateError": "Seçimler dahil edilemedi",
       "draftingTitle": "{doc} arka planda hazırlanıyor",
-      "draftingDescription": "Panoya geri döndünüz; yalnızca daha fazla girdi gerekirse sizi bilgilendiririz.",
-      "reReviewSettled": "Yön kesinleşti — hat devam ediyor",
-      "reReviewExceeded": "Yineleme sınırına ulaşıldı — nasıl devam edileceğini seçin",
+      "draftingDescription": "Panoya geri döndünüz. Yalnızca daha fazla girdi gerekirse sizi bilgilendiririz.",
+      "reReviewSettled": "Yön kesinleşti, hat devam ediyor",
+      "reReviewExceeded": "Yineleme sınırına ulaşıldı: nasıl devam edileceğini seçin",
       "reReviewNewOptions": "tepki verilecek yeni seçenek yok | tepki verilecek bir yeni seçenek | tepki verilecek {count} yeni seçenek",
       "reReviewError": "Beyin fırtınası yeniden çalıştırılamadı",
       "proceeding": "Bir sonraki aşamaya geçiliyor",
       "proceedError": "Devam edilemedi",
-      "taskReset": "Görev sıfırlandı — düzenleyip yeniden gönderin",
+      "taskReset": "Görev sıfırlandı: düzenleyip yeniden gönderin",
       "extraRoundGranted": "Bir beyin fırtınası turu daha verildi",
       "resolveError": "Beyin fırtınası çözülemedi"
-    }
+    },
+    "loadFailed": "Beyin fırtınası oturumu yüklenemedi"
   },
   "spec": {
     "title": "Gereksinimler",
@@ -6282,6 +6519,14 @@
       "given": "Given",
       "when": "When",
       "then": "Then"
+    },
+    "anchorReadFailed": {
+      "title": "Belirtim okunamadı",
+      "description": "Depo okunamadı, bu nedenle bu hizmetin bir belirtimi olup olmadığı bilinmiyor. Yeniden deneyin."
+    },
+    "anchorUnparsed": {
+      "title": "Belirtim dosyası geçerli değil",
+      "description": "spec/service.json varsayılan dalda var ancak ayrıştırılamadı. Dosyayı depoda düzeltin."
     }
   },
   "followUp": {
@@ -6325,10 +6570,10 @@
   },
   "humanTest": {
     "title": "İnsan testi",
-    "titleWithBlock": "İnsan testi — {title}",
+    "titleWithBlock": "İnsan testi · {title}",
     "subtitle": "Değişikliği canlı bir ortamda doğrulayın",
     "notStarted": "Bu adım henüz başlamadı.",
-    "confirm": "İyi görünüyor — devam et",
+    "confirm": "İyi görünüyor, devam et",
     "phase": {
       "provisioning": "Ortam hazırlanıyor…",
       "awaitingHuman": "Doğrulamanız bekleniyor",
@@ -6359,7 +6604,7 @@
       "heading": "Bir sorun mu buldunuz?",
       "cancel": "İptal",
       "requestFix": "Düzeltme iste",
-      "placeholder": "Neyin yanlış gittiğini açıklayın — Fixer ajanı bunu bağlam olarak alır, ardından ortam yeniden test için yeniden oluşturulur.",
+      "placeholder": "Neyin yanlış gittiğini açıklayın. Fixer ajanı bunu bağlam olarak alır, ardından ortam yeniden test için yeniden oluşturulur.",
       "send": "Fixer'a gönder"
     },
     "history": {
@@ -6819,7 +7064,7 @@
     },
     "intro": {
       "workspace": "Aracıların bu panoda izlediği en iyi uygulama yönergelerini düzenleyin. Parçalar yerleşik katalog, hesabınız ve bu panodan birleştirilir (sonraki katmanlar öncekileri geçersiz kılar), ardından her aracı çalıştırması için ilgili olanlar seçilir.",
-      "account": "Bu hesaptaki her panonun paylaştığı en iyi uygulama yönergelerini düzenleyin. Hesap parçaları yerleşik kataloğun altında birleştirilir ve bir pano bunların üzerine kendi parçalarını ekleyebilir veya geçersiz kılabilir. Her aracı çalıştırması için ilgili olanlar seçilir."
+      "account": "Bu hesaptaki her panonun paylaştığı en iyi uygulama yönergelerini düzenleyin. Hesap parçaları yerleşik kataloğu geçersiz kılar ve bir pano bunları geçersiz kılabilir veya üzerine kendi parçalarını ekleyebilir. Her aracı çalıştırması için ilgili olanlar seçilir."
     },
     "owner": {
       "workspace": "Bu pano",
@@ -7017,7 +7262,7 @@
       "link": "Bağla ve eşitle",
       "metaSynced": "eşitlendi {date} · ref {ref}",
       "metaNever": "hiç eşitlenmedi · ref {ref}",
-      "metaFiles": "{service} · {count} sözleşme dosyası",
+      "metaFiles": "{service} · {count} sözleşme dosyası | {service} · {count} sözleşme dosyası",
       "metaFolder": "{service} · bu klasördeki sözleşmeler",
       "metaFolderRecursive": "{service} · bu klasördeki ve alt klasörlerindeki sözleşmeler",
       "metaDirectory": "her alt dizin için bir hizmet",
@@ -7082,7 +7327,8 @@
       "checkSourceFailed": "Depo denetlenemedi",
       "sourceUnlinked": "Deponun bağlantısı kaldırıldı",
       "unlinkSourceFailed": "Deponun bağlantısı kaldırılamadı"
-    }
+    },
+    "loadFailed": "Temel hizmetler kataloğu yüklenemedi"
   },
   "binaryOutput": {
     "heading": "İkili çıktılar",
@@ -7180,11 +7426,11 @@
       "maxCells": "(en fazla {max})",
       "run": "Çalıştır"
     },
-    "experimentStatus": {
-      "draft": "taslak",
-      "running": "çalışıyor",
-      "done": "tamamlandı",
-      "failed": "başarısız"
+    "statusChip": {
+      "draft": "Taslak",
+      "running": "Çalışıyor",
+      "done": "Tamamlandı",
+      "failed": "Başarısız"
     },
     "results": {
       "col": {
@@ -7315,12 +7561,12 @@
       "open": "Aç",
       "openPr": "Pull request"
     },
-    "status": {
-      "pending": "beklemede",
-      "running": "çalışıyor",
-      "succeeded": "başarılı",
-      "failed": "başarısız",
-      "awaitingReview": "inceleme bekliyor"
+    "statusChip": {
+      "pending": "Beklemede",
+      "running": "Çalışıyor",
+      "succeeded": "Başarılı",
+      "failed": "Başarısız",
+      "awaitingReview": "İnceleme bekliyor"
     },
     "arch": {
       "title": "Referans mimariler",
@@ -7708,7 +7954,7 @@
       "awaiting": "İnceleme bekliyor",
       "cleared": "İncelendi",
       "pausedTitle": "İnceleme için duraklatıldı",
-      "pausedBody": "\"{phase}\" aşaması tamamlandı. Yukarıdaki işlenmiş yapıtları ve PR'leri inceleyin, ardından devam etmek için sürdürün ya da girişimi durdurmak için iptal edin."
+      "pausedBody": "\"{phase}\" aşaması tamamlandı. Aşağıdaki işlenmiş yapıtları ve PR'leri inceleyin, ardından devam etmek için sürdürün ya da girişimi durdurmak için iptal edin."
     }
   },
   "environmentWizard": {
@@ -7888,7 +8134,9 @@
       "submit": "İncele",
       "placeholder": "İsteğe bağlı: Bu bulguda tam olarak yanlış veya ikna edici olmayan nedir?",
       "hint": "Araştırmacının daha derine inmesi, bulguyu gerekçelendirmesi ve doğru ve ilgili olduğunu doğrulaması için boş bırakın.",
-      "investigatingBanner": "İtiraz Araştırmacısı bir bulguyu kaynak koda göre yeniden inceliyor…",
+      "queuedBadge": "Sırada",
+      "queueBanner": "İnceleniyor: {running} · Sırada: {queued}. Bu sırada bulguları seçmeye ve itiraz etmeye devam edebilirsiniz.",
+      "resolveAfterInvestigations": "“İncelemeyi bitir”, “Yorum olarak gönder” ve “Seçilenleri düzelt”, her itirazın sonucu çıktığında kullanılabilir olur.",
       "investigatingBadge": "İnceleniyor",
       "strengthenedBadge": "Güçlendirildi",
       "upheldBadge": "Onaylandı",
@@ -8019,7 +8267,8 @@
       "done": "Tamam",
       "save": "Kaydet",
       "revert": "Geri al"
-    }
+    },
+    "loadFailed": "Claude Skills kitaplığı yüklenemedi"
   },
   "merge": {
     "changeClass": {
@@ -8140,7 +8389,9 @@
       },
       "unprotectedHint": "bir çalıştırmanın kimlik bilgisi buraya doğrudan gönderim yapıp kendi çekme isteğini birleştirebilir",
       "detailUnavailable": "korumalı, ancak kural okunamadı — doğrudan gönderimlere hâlâ izin veriyor olabilir",
-      "requiresPr": "çekme isteği zorunlu, {reviews} onaylayan inceleme, {checks} zorunlu denetim",
+      "requiresPr": "çekme isteği zorunlu, {reviews}, {checks}",
+      "approvingReviews": "{count} onaylayan inceleme | {count} onaylayan inceleme",
+      "requiredChecks": "{count} zorunlu denetim | {count} zorunlu denetim",
       "noPrRequired": "korumalı, ancak çekme isteği zorunlu değil",
       "unknownReason": {
         "branch_not_found": "varsayılan dal bulunamadı — depo izdüşümü eskimiş olabilir",
@@ -8205,6 +8456,7 @@
       "progress": "Adım {current} / {total}",
       "ariaLabel": "Eğitim adımı",
       "announcement": "Adım {current} / {total}. {title}. {body}",
+      "announcementPunctuated": "Adım {current} / {total}. {title} {body}",
       "abridged": "1 adım atlandı: bu denetim bu panonun parçası değil. | {count} adım atlandı: bu denetimler bu panonun parçası değil.",
       "searching": "Vurgulanan denetim aranıyor...",
       "clickHint": "Devam etmek için vurgulanan denetime tıklayın",
@@ -8648,9 +8900,9 @@
     "duplicateAlias": "Tutulan iki aday aynı kimliği paylaşıyor. Tek konumdaki iki çıktı, tek çıktıdır.",
     "keepAction": "{count} tanesini tut",
     "warning": {
-      "omitted": "Üst sınırın ötesinde {count} aday elendi, bu liste yalnızca baştan bir bölüm. ",
-      "invalid": "Bildirilen {count} kayıt okunamadı ve burada yok. ",
-      "previews": "{count} önizleme bağlantısı reddedildi, o adaylar görselsiz gösteriliyor."
+      "omitted": "Üst sınırın ötesinde {count} aday elendi, bu liste yalnızca baştan bir bölüm. | Üst sınırın ötesinde {count} aday elendi, bu liste yalnızca baştan bir bölüm.",
+      "invalid": "Bildirilen {count} kayıt okunamadı ve burada yok. | Bildirilen {count} kayıt okunamadı ve burada yok.",
+      "previews": "{count} önizleme bağlantısı reddedildi, o aday görselsiz gösteriliyor. | {count} önizleme bağlantısı reddedildi, o adaylar görselsiz gösteriliyor."
     },
     "noChoice": {
       "undeclared": "Adım adaylarını hiç bildirmedi, bu yüzden karşılaştırılacak bir şey yoktu. Çalıştırma devam etti.",
@@ -8988,5 +9240,201 @@
     "add": "Kuyruğa ekle",
     "addAndStart": "Ekle ve başlat",
     "addedToast": "“{title}” kuyruğa eklendi"
+  },
+  "reviewEffort": {
+    "label": "İnceleme düzeyi",
+    "help": "İncelemenin ne kadar titiz olduğu. Daha yüksek düzeyler, daha az kesin olanlar da dahil olmak üzere daha fazla bulgu bildirir ve daha uzun sürer.",
+    "levels": {
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek",
+      "xhigh": "Çok yüksek",
+      "max": "Maksimum"
+    }
+  },
+  "projects": {
+    "common": {
+      "cancel": "İptal"
+    },
+    "toolbar": {
+      "menu": "Projeler",
+      "newProject": "Yeni proje…",
+      "kindsUnavailable": "Proje türleri yüklenemedi"
+    },
+    "create": {
+      "title": "Yeni proje",
+      "description": "Proje, tek bir servise ait olmayan işleri bir araya getirir. Bu panoda yer alır ve kuruluşunuzdaki diğer panolara eklenebilir.",
+      "kindLabel": "Tür",
+      "titleLabel": "Başlık",
+      "titlePlaceholder": "Örneğin: tedarikçi API araştırması",
+      "descriptionLabel": "Açıklama",
+      "servicesLabel": "Bağlı servisler",
+      "servicesHelp": "Görevleri bu servislerin depolarını bağlam olarak okuyabilir.",
+      "submit": "Proje oluştur",
+      "created": "{title} projesi oluşturuldu",
+      "failed": "Proje oluşturulamadı",
+      "definitionLabel": "Araştırma tanımı",
+      "definitionHelp": "Araştırmanın ortaya çıkarmak istediği şey. Sürümü bu proje için sabitlenir.",
+      "definitionOption": "{title} (sürüm {version})",
+      "noDefinitions": "Bu kuruluş için henüz kullanılabilir bir araştırma tanımı yok. Önce bir yöneticinin yayımlaması gerekiyor.",
+      "definitionsFailed": "Araştırma tanımları yüklenemedi"
+    },
+    "linkServices": {
+      "title": "Bağlı servisler",
+      "description": "Bu projenin görevlerinin depolarını bağlam olarak okuyabildiği servisler.",
+      "servicesLabel": "Servisler",
+      "save": "Kaydet",
+      "saved": "Bağlı servisler güncellendi",
+      "failed": "Bağlı servisler güncellenemedi"
+    },
+    "mount": {
+      "added": "{title} projesi bu panoya eklendi",
+      "failed": "Proje eklenemedi"
+    },
+    "taskLinks": {
+      "title": "Bağlı projeler",
+      "hint": "Bu görev üzerinde çalışan ajanlar, bir araştırma projesinin bulguları gibi her bağlı projenin güncel sonucunu okur.",
+      "pick": "Bir proje seçin",
+      "link": "Bağla",
+      "unlink": "Proje bağlantısını kaldır",
+      "empty": "Bağlı proje yok.",
+      "linked": "Proje bağlandı",
+      "loadFailed": "Bağlı projeler yüklenemedi",
+      "linkFailed": "Proje bağlanamadı",
+      "unlinkFailed": "Proje bağlantısı kaldırılamadı",
+      "stageHint": "Görev oluşturulduğunda bağlanır. Henüz sonucu olmayan bir proje o zaman reddedilir."
+    },
+    "view": {
+      "open": "Projeyi aç",
+      "title": "Proje: {title}",
+      "pin": "{title}, sürüm {version}",
+      "refresh": "Yenile",
+      "loading": "Proje yükleniyor",
+      "unavailable": "Proje yüklenemedi",
+      "loadFailed": "Proje yüklenemedi",
+      "definitionChanged": "Kayıtlı tanım, bu projenin sabitlediği sürümle artık eşleşmiyor; bu yüzden yeni bir sürüm olarak yayımlanana kadar yeni çalıştırmalar reddedilir.",
+      "definitionMissing": "Bu projenin sabitlediği tanım artık bu kuruluş için kullanılamıyor.",
+      "unreadableOutcomes": "Bazı sonuçlar şu anda onları sunamayan içerik depolamasında tutuluyor. Sunabilene kadar dışarıda bırakılırlar.",
+      "tabs": {
+        "latest": "En son",
+        "outcomes": "Geçmiş",
+        "credentials": "Kimlik bilgileri",
+        "storage": "Depolama"
+      },
+      "outcomes": {
+        "empty": "Henüz hiçbir görev bir sonuç kaydetmedi",
+        "seq": "Revizyon {seq}",
+        "task": "{task} tarafından yazıldı, tanım sürümü {version}",
+        "taskOnly": "{task} tarafından yazıldı",
+        "show": "Göster",
+        "hide": "Gizle",
+        "openFailed": "Revizyon açılamadı",
+        "storage": {
+          "inline": "Satır içi saklandı, {size}",
+          "offloaded": "İçerik deposunda, {size}",
+          "unavailable": "Kullanılamıyor, {size}"
+        }
+      },
+      "credentials": {
+        "none": "Sabitlenen tanım hiçbir kimlik bilgisi bildirmiyor",
+        "requiredAtStart": "Bir çalıştırma başlamadan önce buna ihtiyaç duyar.",
+        "askedWhenNeeded": "Ajan, buna ihtiyaç duyan noktaya geldiğinde ister.",
+        "store": "Yetenek kimlik bilgilerini yönet",
+        "status": {
+          "stored": "Kayıtlı",
+          "missing": "Eksik",
+          "reserved": "Ayrılmış ad, asla gönderilmez"
+        }
+      },
+      "storage": {
+        "effective": "Yeni revizyonlar {size} boyutuna kadar satır içi saklanır; üstünde aktarma {offload}.",
+        "accountHint": "Kuruluş tarafından belirlenir.",
+        "inherit": "Devral",
+        "inherits": "Daha geniş katmandan devralır",
+        "inlineUpTo": "{size} boyutuna kadar satır içi",
+        "inlineKb": "Satır içi sınır (KB)",
+        "offloadLabel": "Aktarma",
+        "save": "Kaydet",
+        "loadFailed": "Sonuç depolama ayarları yüklenemedi",
+        "saveFailed": "Sonuç depolama ayarları kaydedilemedi",
+        "tier": {
+          "account": "Kuruluş",
+          "workspace": "Bu pano",
+          "project": "Bu proje"
+        },
+        "offload": {
+          "enabled": "açık",
+          "disabled": "kapalı"
+        }
+      },
+      "fallback": {
+        "empty": "Bu projenin henüz bir sonucu yok",
+        "stream": "{stream} içinde en son"
+      }
+    }
+  },
+  "research": {
+    "unavailable": "Bulgular yüklenemedi",
+    "adhoc": "Görevlerin eklediği sorular",
+    "retired": "Bu sürümün artık sormadığı sorulara verilen yanıtlar",
+    "learnings": "Öğrenilenler",
+    "topicCoverage": "{total} sorudan {answered} yanıtlandı",
+    "blockedOn": "{key} kimlik bilgisi bekleniyor",
+    "notes": "Bu yanıtın yanında tutulan sonraki denemeler: {count}",
+    "tabs": {
+      "findings": "Bulgular"
+    },
+    "status": {
+      "answered": "Yanıtlandı",
+      "partial": "Kısmi",
+      "unanswered": "Yanıtlanmadı",
+      "blocked": "Engellendi"
+    },
+    "coverage": {
+      "answered": "Yanıtlanan: {count}",
+      "partial": "Kısmi: {count}",
+      "unanswered": "Yanıtlanmayan: {count}",
+      "blocked": "Engellenen: {count}"
+    },
+    "confidence": {
+      "high": "Yüksek güven",
+      "medium": "Orta güven",
+      "low": "Düşük güven"
+    },
+    "evidence": {
+      "httpExchange": "Kaydedilen istek {ref}",
+      "screenshot": "Ekran görüntüsü {id}",
+      "repoPath": "Depodaki dosya {path}"
+    },
+    "mode": {
+      "initial": "İlk",
+      "extend": "Genişlet",
+      "clarify": "Netleştir",
+      "refresh": "Yenile"
+    },
+    "modeHelp": {
+      "initial": "Sabitlenen tanımdaki her soruyu yanıtlar.",
+      "extend": "Aşağıda ekledikleriniz dahil, daha önce sorulmamış soruları yanıtlar.",
+      "clarify": "Kısmi ya da engellenmiş yanıtlara yeniden bakar.",
+      "refresh": "Var olan her yanıtı sağlayıcının şimdiki hâline göre doğrular."
+    },
+    "followUp": {
+      "open": "Devam araştırması başlat",
+      "title": "Devam araştırması başlat",
+      "modeLabel": "Mod",
+      "titleLabel": "Görev başlığı",
+      "questionsLabel": "Eklenecek sorular",
+      "questionsHelp": "Her satıra bir soru. Her biri yanıtlanır ve projenin bulgularıyla birlikte saklanır.",
+      "revisitLabel": "Yeniden bakılacak sorular",
+      "revisitHelp": "Bu modun kapsadığı her soruya yeniden bakmak için boş bırakın.",
+      "submit": "Araştırmayı başlat",
+      "failed": "Devam araştırması başlatılamadı",
+      "defaultTitle": {
+        "initial": "Sağlayıcıyı araştır",
+        "extend": "Araştırmayı genişlet",
+        "clarify": "Açık yanıtları netleştir",
+        "refresh": "Bulguları yenile"
+      }
+    }
   }
 }

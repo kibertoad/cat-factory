@@ -200,11 +200,16 @@ type ConformanceAppOpts = {
   stepResolverRegistry?: CoreDependencies['stepResolverRegistry']
   initiativePresetRegistry?: CoreDependencies['initiativePresetRegistry']
   taskTypeRegistry?: CoreDependencies['taskTypeRegistry']
+  projectKindRegistry?: CoreDependencies['projectKindRegistry']
+  projectDefinitionRegistry?: CoreDependencies['projectDefinitionRegistry']
+  projectKindModuleRegistry?: CoreDependencies['projectKindModuleRegistry']
   inlineUseCaseRegistry?: CoreDependencies['inlineUseCaseRegistry']
   pipelineRegistry?: CoreDependencies['pipelineRegistry']
   testerQualityReviewer?: CoreDependencies['testerQualityReviewer']
   taskSourceProviders?: CoreDependencies['taskSourceProviders']
   detectionConventions?: CoreDependencies['detectionConventions']
+  /** The declared account runner pool, forwarded to `buildLocalContainer` as `startLocal` does. */
+  seedAccountRunnerPool?: CoreDependencies['seedAccountRunnerPool']
   /**
    * Env entries layered over {@link TEST_ENV}, for a spec that needs a different DEPLOYMENT
    * SHAPE rather than a different dependency — a GitLab PAT instead of the default GitHub one,
@@ -346,6 +351,9 @@ function buildContainerRegistryOptions(opts: ConformanceAppOpts | undefined) {
     stepResolverRegistry: o.stepResolverRegistry,
     initiativePresetRegistry: o.initiativePresetRegistry,
     taskTypeRegistry: o.taskTypeRegistry,
+    projectKindRegistry: o.projectKindRegistry,
+    projectDefinitionRegistry: o.projectDefinitionRegistry,
+    projectKindModuleRegistry: o.projectKindModuleRegistry,
     inlineUseCaseRegistry: o.inlineUseCaseRegistry,
     pipelineRegistry: o.pipelineRegistry,
   })
@@ -408,6 +416,7 @@ export function makeConformanceApp(
     cloudflareModelsEnabled: opts?.cloudflareModelsEnabled ?? true,
     // Re-wire any faked gate providers after the build's reset (the suite drives the CI gate).
     gateProviders: opts?.gateProviders,
+    seedAccountRunnerPool: opts?.seedAccountRunnerPool,
     // Inject the app-owned registries (pre-loaded with custom kinds/preset/task-type in the
     // matching suites) so buildLocalContainer forwards each into buildNodeContainer by reference.
     ...buildContainerRegistryOptions(opts),
@@ -593,6 +602,10 @@ export function makeConformanceApp(
       createDrizzleRepositories(db, SEED_CLOCK).requirementReviewRepository,
     agentRunRepository: () => container.agentRunRepository,
     blockRepository: () => createDrizzleRepositories(db, SEED_CLOCK).blockRepository,
+    projectRecordRepository: () =>
+      createDrizzleRepositories(db, SEED_CLOCK).projectRecordRepository,
+    outcomeStoragePolicyRepository: () =>
+      createDrizzleRepositories(db, SEED_CLOCK).outcomeStoragePolicyRepository,
     workspaceRepository: () => new DrizzleWorkspaceRepository(db),
     workspaceMemberRepository: () => new DrizzleWorkspaceMemberRepository(db),
     initiativeRepository: () => createDrizzleRepositories(db, SEED_CLOCK).initiativeRepository,

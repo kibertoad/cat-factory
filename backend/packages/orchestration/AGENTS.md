@@ -37,7 +37,9 @@ assembled engine). Grow one of these rather than `container.ts` itself.
   is at stake: spend gate, decision park, input gate, estimate gating) + `InputGateController`
   (the **pre-dispatch input gate**: evaluate at step 0 over kernel's pure check, park, and the
   `recheck` / `proceed` resolve both the SPA and `/api/v1` drive; `wouldBlock` is the read-only
-  form the public API's admission asks before a run exists),
+  form the public API's admission asks before a run exists), `CredentialWaitController` (the
+  park for a refused personal-subscription lease: it wraps every engine call that can dispatch,
+  so no dispatch site and no run-advancing route checks the credential itself),
   `StepDecisionController` (the HUMAN decision surface on a parked run; resolve / approve /
   request-changes / reject / merge / decline-to-merge and the human-review fix request; the
   engine keeps thin delegates because the HTTP + public-API controllers reach it through the
@@ -175,7 +177,9 @@ assembled engine). Grow one of these rather than `container.ts` itself.
   a prospective run (every gate in front of a start, so a bare `pipelineRepository.get` there is the
   smell); `adoptableCatalog` is the bulk form for a caller already holding the workspace's whole
   list. Only `builtin` entries adopt, the write is the idempotent `insertIfAbsent`, and
-  `PipelineService.reseed` shares its row builder. See
+  `PipelineService.reseed` shares its row builder. Beside it, `pipelineApprovals.ts` is the one
+  edit a built-in accepts (its approval checkpoints, add-only against the catalog's) and the reseed
+  carry that keeps them, matched by step rather than index. See
   `backend/docs/pipeline-catalog-lifecycle.md`.
 - `board/taskTypeCreationDefaults.ts`: everything a new task's TYPE implies for the row
   `BoardService.addTask` writes, together because all three are one `TaskTypeRegistry` lookup read

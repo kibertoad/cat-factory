@@ -128,6 +128,7 @@ import type {
   SpendRollupRepository,
   RequirementReviewRepository,
   ResolveBinaryArtifactStore,
+  BinaryArtifactBlockIndex,
   ResolveRepoFilesForCoords,
   ResolveRunRepoContext,
   AccountRiskPolicyRepository,
@@ -181,6 +182,16 @@ import type {
   WorkspaceAgentSettingsRepository,
   WorkspaceMemberRepository,
   WorkspaceMountRepository,
+  ProjectRepository,
+  ProjectKindRegistry,
+  OutcomeStoragePolicyRepository,
+  ProjectDefinitionRepository,
+  ProjectRecordRepository,
+  TaskProjectLinkRepository,
+  ProjectKindSource,
+  RegisteredProjectDefinitionSource,
+  ProjectDefinitionRegistry,
+  ProjectKindModuleRegistry,
   WorkspaceRepository,
   WorkspaceSettingsRepository,
 } from '@cat-factory/kernel'
@@ -323,6 +334,17 @@ export interface CoreDependencies extends ContentLibraryDependencies {
    */
   serviceRepository?: ServiceRepository
   workspaceMountRepository?: WorkspaceMountRepository
+  /** Account-owned projects, mounted through the same mounts. Optional like the two above. */
+  projectRepository?: ProjectRepository
+  /**
+   * What projects of any kind keep: published definitions, each project's pin and outcome
+   * revisions, and the outcome-storage policy tiers. Optional like the project repository.
+   */
+  projectDefinitionRepository?: ProjectDefinitionRepository
+  projectRecordRepository?: ProjectRecordRepository
+  outcomeStoragePolicyRepository?: OutcomeStoragePolicyRepository
+  /** Projects linked to tasks as read-only context. */
+  taskProjectLinkRepository?: TaskProjectLinkRepository
   idGenerator: IdGenerator
   clock: Clock
   /**
@@ -434,6 +456,35 @@ export interface CoreDependencies extends ContentLibraryDependencies {
    * Existing construction sites (tests / harnesses) that omit it get an empty registry.
    */
   taskTypeRegistry?: TaskTypeRegistry
+  /**
+   * The app-owned project-kind registry. Defaulted to `defaultProjectKindRegistry()` (EMPTY: the
+   * platform ships no project kind of its own). A facade injects the SAME instance a deployment
+   * registers on.
+   */
+  projectKindRegistry?: ProjectKindRegistry
+  /**
+   * Where project kinds are READ from: this process's own registry unless a mothership-mode node
+   * injects the remote source, the sibling of `promptFragmentSource`.
+   */
+  projectKindSource?: ProjectKindSource
+  /**
+   * The app-owned project-kind MODULE registry: the code half of each kind (how its definitions
+   * validate, how its tasks are planned and briefed, how its outcomes fold). Defaulted to the
+   * built-in kinds' modules. A facade injects the SAME instance a deployment registers on. Local
+   * on a mothership node too, because a module is code its own build runs.
+   */
+  projectKindModuleRegistry?: ProjectKindModuleRegistry
+  /**
+   * The app-owned project-definition registry: the definitions a deployment ships in code.
+   * Defaulted to an EMPTY registry that validates the kinds `projectKindModuleRegistry` holds.
+   * A facade injects the SAME instance a deployment registers on.
+   */
+  projectDefinitionRegistry?: ProjectDefinitionRegistry
+  /**
+   * Where REGISTERED project definitions are read from: the registry above unless a
+   * mothership-mode node injects the remote source.
+   */
+  registeredProjectDefinitionSource?: RegisteredProjectDefinitionSource
   /**
    * The app-owned INLINE USE-CASE registry (the deployment's non-container model operations, which
    * `/api/v1/use-cases` publishes and invokes). Optional + defaulted to
@@ -1156,6 +1207,12 @@ export interface CoreDependencies extends ContentLibraryDependencies {
    * null — storage not configured) → the gate passes through (auto-advances).
    */
   resolveBinaryArtifactStore?: ResolveBinaryArtifactStore
+  /**
+   * The artifact METADATA, read without resolving the account's store: a dispatch whose kind only
+   * reads a task's attached images lists them here, so the common no-image task costs one indexed
+   * read and no settings read. Absent ⇒ that read goes through {@link resolveBinaryArtifactStore}.
+   */
+  binaryArtifactIndex?: BinaryArtifactBlockIndex
   /** Performs the real GitHub merge so a task's `done` means "PR merged". */
   pullRequestMerger?: PullRequestMerger
   /**

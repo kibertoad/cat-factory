@@ -556,3 +556,76 @@ its reach is not a list.
 
 Additive: a new boolean on three shapes. A listed key's `workspaceIds` may now be an empty list,
 which it never was before, and only ever for a key with `followsMemberships: true`.
+
+## 1.91.0
+
+`PublicRequirementsDecision` gains `findingFloor` (`PublicRequirementsFindingFloor`): the lowest
+severity the latest reviewer pass raised, where that floor came from (`fixed`, `estimate` or
+`no_estimate`), the estimate score it was read against, and how many findings the pass dropped
+below it. A risk policy now sets that floor, and the default holds a review to `high` and `medium`,
+so without the field a caller cannot tell a filtered review from one that found little.
+
+Additive: one required-nullable field on one shape, null on a review recorded before the floor
+existed.
+
+## 1.92.0
+
+`PublicPrReviewDecision.findings[].challenge.status` gains `queued`: a challenged finding whose investigator has not started yet. At most three investigators run at once per review, and the rest wait in a queue, so a challenge can now sit in a state that is neither `investigating` nor settled.
+
+Additive. The clients tolerate unknown enum values by design, so a consumer built against 1.91.0 keeps parsing. One that treats every non-settled status as `investigating` reads a queued challenge as already running, which is wrong only about timing: both settle the same way.
+
+## 1.93.0
+
+The three `incorporate` bodies (requirements, clarity, brainstorm) gain an optional `after`:
+`rereview` (the default, unchanged) or `proceed`, which folds the answers in and settles the review
+on the result, advancing the run with no further reviewer pass.
+
+`PublicRequirementsFindingFloor` gains `followUpSuppressed`: how many findings a re-review dropped
+for being neither `high` nor a follow-up on an answer the previous round gave. A re-review now
+holds new findings to that bar, so without the count a quiet second round reads like a clean one.
+Null on a first pass.
+
+`PublicReviewFinding` gains `followsUpOn`: on a requirements re-review, the title of the previous
+round's finding whose answer this one follows up on, which is why a finding below `high` was raised
+again. Null on every other finding, and always null on clarity and brainstorm.
+
+Additive: one optional request field, and two required-nullable response fields.
+
+## 1.94.0
+
+`PublicUnanswerableWait.reason` gains `credential_lapsed`: a run whose personal subscription credential lapsed before a step could dispatch. The step parks instead of failing the run, and only the run's initiator can resume it, by entering their personal password in the app. The error vocabulary gains the `credential_wait_not_parked` conflict reason, answered by the app's resume route when the run is no longer parked.
+
+Additive. A consumer built against 1.93.0 keeps parsing; before this, the same run would have arrived as `failed`.
+
+## 1.95.0
+
+`PublicUnanswerableWait.reason` gains `capability_credential_missing`: a step needs a capability credential (a vendor login a project definition declared, say) that is not stored for the workspace. A person who can manage the workspace's secrets stores it, then any member resumes the run in the app. It also gains `credential_wait_unrecorded`, a credential wait recorded before waits named what they wait on, which cannot be resumed; the run is restarted. The error vocabulary gains the `capability_credential_still_missing` and `credential_wait_unrecorded` conflict reasons, answered by the app's resume route.
+
+Additive. A consumer built against 1.94.0 keeps parsing.
+
+## 1.96.0
+
+The task-type vocabulary gains `research`: a task that answers a research project's pinned research definition and records a findings revision on the project. It belongs under a project, so creating one under a service is refused (`422`, reason `task_type_requires_project`); the public surface for project tasks follows in a later version. A `research` task type's public fields carry `researchMode` (`initial`, `extend`, `clarify` or `refresh`).
+
+Additive. A consumer built against 1.95.0 keeps parsing.
+
+## 1.97.0
+
+Projects reach the public API, for every project kind. New operations:
+
+- project kinds: list them, and get one with the JSON Schemas of its definition `spec`, outcome `body` and project `view`;
+- definitions of one kind under `/api/v1/project-kinds/{kind}/definitions`: list, get every version of one key, and `PUT .../{key}/versions/{version}` to publish an immutable account-owned version (`admin`), its `spec` validated by the kind;
+- projects: list the projects the key's workspace mounts, create (with the definition a kind pins), get, link and unlink services, mount;
+- project tasks under `/api/v1/projects/{projectId}/tasks`: create, list, get, start, stop, retry, answering a new `PublicProjectTask` that carries `projectId`;
+- a project's outcomes (a list without bodies, optionally one stream's), one outcome with its body, and the view its kind computes from them;
+- `POST /api/v1/runs/{runId}/credential/resume` (`decide`), which resumes a run parked on a missing capability credential once it is stored.
+
+A definition's `spec`, an outcome's `body` and a project's `view` are opaque in the spec, so a new project kind needs no SDK release. A project task has no service, so the `/api/v1/tasks/{taskId}` operations that answer a `PublicTask` refuse it with `422`, reason `task_owned_by_project`, rather than invent a `serviceId`. That refusal can only be met by a task created after projects existed, under a project; every task a 1.96.0 consumer could address is a service task and answers as before. `GET /api/v1/tasks/{taskId}/run` and the task event stream answer for both. The error vocabulary gains `task_owned_by_project`, `project_definition_invalid`, and the conflict reasons `project_definition_version_exists`, `project_definition_key_registered`, `project_homed_elsewhere` and `credential_wait_personal_in_app`.
+
+Additive. A consumer built against 1.96.0 keeps parsing.
+
+## 1.98.0
+
+A task can link projects as read-only context: `GET`/`POST /api/v1/tasks/{taskId}/projects` lists and links one, `POST .../projects/detach` unlinks it, and `POST /api/v1/services/{serviceId}/tasks` takes an optional `projects` list. A linked project's current result reaches the task's agents at every dispatch. A link is refused with `422`, reason `project_link_invalid` (another organization's project, or none) or `project_has_no_result` (a project no task has recorded an outcome in yet). The three routes answer a task under a service and a task under a project alike.
+
+Additive. A consumer built against 1.97.0 keeps parsing.

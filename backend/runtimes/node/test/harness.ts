@@ -189,6 +189,9 @@ type ConformanceAppOpts = {
   stepResolverRegistry?: CoreDependencies['stepResolverRegistry']
   initiativePresetRegistry?: CoreDependencies['initiativePresetRegistry']
   taskTypeRegistry?: CoreDependencies['taskTypeRegistry']
+  projectKindRegistry?: CoreDependencies['projectKindRegistry']
+  projectDefinitionRegistry?: CoreDependencies['projectDefinitionRegistry']
+  projectKindModuleRegistry?: CoreDependencies['projectKindModuleRegistry']
   inlineUseCaseRegistry?: CoreDependencies['inlineUseCaseRegistry']
   pipelineRegistry?: CoreDependencies['pipelineRegistry']
   testerQualityReviewer?: CoreDependencies['testerQualityReviewer']
@@ -319,6 +322,9 @@ function buildContainerRegistryOptions(opts: ConformanceAppOpts | undefined) {
     stepResolverRegistry: o.stepResolverRegistry,
     initiativePresetRegistry: o.initiativePresetRegistry,
     taskTypeRegistry: o.taskTypeRegistry,
+    projectKindRegistry: o.projectKindRegistry,
+    projectDefinitionRegistry: o.projectDefinitionRegistry,
+    projectKindModuleRegistry: o.projectKindModuleRegistry,
     inlineUseCaseRegistry: o.inlineUseCaseRegistry,
     pipelineRegistry: o.pipelineRegistry,
   })
@@ -557,6 +563,10 @@ export function makeConformanceApp(
     requirementReviewRepository: () => new DrizzleRequirementReviewRepository(db),
     agentRunRepository: () => container.agentRunRepository,
     blockRepository: () => createDrizzleRepositories(db, { now: () => Date.now() }).blockRepository,
+    projectRecordRepository: () =>
+      createDrizzleRepositories(db, { now: () => Date.now() }).projectRecordRepository,
+    outcomeStoragePolicyRepository: () =>
+      createDrizzleRepositories(db, { now: () => Date.now() }).outcomeStoragePolicyRepository,
     workspaceRepository: () => new DrizzleWorkspaceRepository(db),
     workspaceMemberRepository: () => new DrizzleWorkspaceMemberRepository(db),
     publicApiKeyRepository: () => new DrizzlePublicApiKeyRepository(db),

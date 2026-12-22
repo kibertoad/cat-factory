@@ -214,6 +214,19 @@
       "library": "Library",
       "document": "Document repository"
     },
+    "blockTypes": {
+      "project": "Project",
+      "frontend": "Frontend",
+      "service": "Service",
+      "library": "Library",
+      "document": "Document repository",
+      "api": "API",
+      "database": "Database",
+      "queue": "Queue",
+      "integration": "Integration",
+      "external": "External",
+      "environment": "Environment"
+    },
     "toolbar": {
       "addService": "Add service",
       "decisionWord": "decision | decisions",
@@ -259,7 +272,8 @@
         "review": "Review",
         "ralph": "Ralph loop",
         "bugFishing": "Bug fishing",
-        "resolveConflicts": "Resolve conflicts"
+        "resolveConflicts": "Resolve conflicts",
+        "research": "Research"
       },
       "recurringWithFrame": "A recurring task runs a pipeline on a cadence. Continue to set the schedule + prompt.",
       "recurringNoFrame": "A recurring task must live on a service. Add it from a service frame (or a module inside one).",
@@ -269,11 +283,17 @@
       "loadingIssue": "Loading the linked issue's description…",
       "additionalNotes": "Additional notes",
       "description": "Description",
-      "notesPlaceholder": "Add anything else the agent should know — appended to the issue description above…",
-      "descriptionPlaceholder": "Describe the work — context, acceptance criteria, anything the agent should know…",
+      "notesPlaceholder": "Add anything else the agent should know. It is appended to the issue description above…",
+      "descriptionPlaceholder": "Describe the work: context, acceptance criteria, anything the agent should know…",
       "technical": "Technical task",
       "technicalHint": "A refactor / non-functional / internal change. The implementer treats the task definition as primary and the spec as a regression reference; leave off to let the spec phase decide.",
       "severity": "Severity",
+      "severities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
       "stepsToReproduce": "Steps to reproduce",
       "stepsToReproducePlaceholder": "Observed vs expected, and how to reproduce…",
       "timebox": "Time-box (hours)",
@@ -358,7 +378,7 @@
       "agentConfiguration": "Agent configuration",
       "noDocsHint": "Attach a requirement, RFC or PRD so agents see it while implementing this task.",
       "noIssuesHint": "Attach a tracker issue so agents see its description and comments while implementing this task.",
-      "plannedHint": "The task is added in a planned state. It won't run until you start a pipeline on it — you can keep editing it until then.",
+      "plannedHint": "The task is added in a planned state. It won't run until you start a pipeline on it, so you can keep editing it until then.",
       "continue": "Continue",
       "submit": "Add task",
       "addFailedTitle": "Could not add task",
@@ -399,7 +419,10 @@
           "hint": "Most read-only passes this expedition may run. Leave empty for {count}. On a large codebase each angle is fished per territory, and whatever the budget cuts is recorded as unfished.",
           "problem": "Enter a whole number between 1 and {max}, or leave it empty for the default."
         }
-      }
+      },
+      "documentsLoadFailed": "Could not load the documents to attach",
+      "tasksLoadFailed": "Could not load the issues to attach",
+      "fragmentsLoadFailed": "Could not load the best-practice fragments"
     },
     "recurring": {
       "title": "Add a recurring pipeline",
@@ -736,6 +759,7 @@
     "unavailable": {
       "description": {
         "binary_generators_unreachable": "This deployment's generative integrations could not be read just now, so the run was not started. Nothing is misconfigured and no change is needed: try again once the connection recovers.",
+        "project_kinds_unreachable": "This deployment's project kinds could not be read just now, so the request was not completed. Nothing is misconfigured and no change is needed: try again once the connection recovers.",
         "foundational_builtins_unreachable": "This deployment's built-in foundational services could not be read just now. Nothing is misconfigured and no change is needed: try again once the connection recovers.",
         "connection_credentials_unreadable": "The stored credentials for this connection could not be read. If this deployment can reach the service holding its key, re-connect the source to replace them; otherwise try again once that connection recovers.",
         "vcs_capability_unsupported": "The source-control provider connected to this workspace does not offer this operation. Nothing is misconfigured and setting something up will not help: it is unavailable for this provider.",
@@ -747,7 +771,9 @@
         "assistant_reply_unreadable": "The assistant's model answered with something that is not a decision this platform can act on. Rephrasing rarely helps: pick a different model for the assistant in the model settings.",
         "delegated_executor_failed": "The external executor could not start this step. The problem is in the system that runs the work, not in this deployment: check its own logs and try again.",
         "delegated_work_branch_unprepared": "The platform could not prepare the work branch this step's executor is dispatched onto, so nothing was started. Either the repository connection cannot write to it, or the task names a branch that does not exist yet: the details say which.",
-        "attached_pr_provider_unreachable": "The repository provider did not answer, so the pull request could not be checked and no task was created. Nothing needs setting up here: try again in a moment."
+        "attached_pr_provider_unreachable": "The repository provider did not answer, so the pull request could not be checked and no task was created. Nothing needs setting up here: try again in a moment.",
+        "project_definitions_unreachable": "This deployment's project definitions could not be read just now, so the request was not completed. Nothing is misconfigured and no change is needed: try again once the connection recovers.",
+        "outcome_body_unavailable": "This project's result is kept in content storage, which cannot serve it right now. Nothing is wrong with the request: try again once storage is available."
       }
     },
     "reason": {
@@ -756,10 +782,32 @@
         "reference_repo_unreadable": "The repository behind this run's reference architecture could not be read just now, so the run was not started against a template it might be unable to clone. Nothing here is misconfigured and no change is needed: try again once the source-control connection recovers.",
         "oauth_state_invalid": "This authorization link has expired or was already used, so it cannot finish the connection.",
         "oauth_started_by_other_user": "Someone else started this connection, so only they can finish it.",
+        "credential_wait_not_initiator": "Only the person who started this run can renew its personal subscription credential, because the run uses their subscription. Ask them to continue it.",
         "oauth_exchange_refused": "The tool server's authorization server refused the grant. Ask your deployment operator to check the tool server's OAuth client settings.",
         "oauth_client_secret_unavailable": "The tool server's OAuth client secret is not available on this board. Add it in the Infrastructure window.",
         "tool_server_without_oauth": "This tool server no longer uses OAuth, so there is no connection to finish.",
-        "gate_config_fields_invalid": "A gate step's settings are incomplete or hold a value the gate does not accept, usually a required setting with no value. Fill in the step's gate settings in the pipeline, then try again."
+        "gate_config_fields_invalid": "A gate step's settings are incomplete or hold a value the gate does not accept, usually a required setting with no value. Fill in the step's gate settings in the pipeline, then try again.",
+        "approvals_chain_stale": "This pipeline changed after you opened its approval checkpoints, so they no longer line up with its steps. Reload the pipeline and set them again.",
+        "approvals_builtin_checkpoint_locked": "A built-in pipeline keeps the approval checkpoints its catalog definition ships. Clone the pipeline to remove one.",
+        "project_kind_unregistered": "This project's kind is no longer offered by this deployment, so it cannot take new work. Ask your deployment operator to register the kind again.",
+        "task_type_not_offered_by_project": "This project's kind does not take tasks of this type. Pick one of the types the form offers for it.",
+        "project_has_no_writable_repo": "A step of this run needs a repository to write to, and a project has none: its linked services' repositories are read-only context. Pick a pipeline that only reads and reports.",
+        "project_service_link_invalid": "One of the linked services no longer exists or belongs to another organization. Reload the board and pick the linked services again.",
+        "project_has_unfinished_tasks": "This project still has tasks that have not finished. Finish or delete them first.",
+        "project_definition_required": "This project kind pins a definition, so it needs one to start from. Pick one and try again.",
+        "project_definition_not_accepted": "This project kind pins no definition. Remove the definition, or pick a kind that uses one.",
+        "project_definition_not_found": "No definition of this project kind matches that key and version for this organization. Check the key, or leave the version empty to pin the latest.",
+        "project_definition_inputs_invalid": "The values for the definition's inputs do not satisfy it. Fill in every required input with an accepted value, then try again.",
+        "task_type_requires_project": "A task of this type belongs under a project, not under a service. Add it to a project of a kind that offers it.",
+        "project_not_pinned": "A task of this type needs its project to pin a definition, and this one pins none. Add the task to a project that does.",
+        "project_definition_changed": "The definition this project pinned has changed since, so the run stopped rather than work from a definition the project never agreed to. Ask your deployment operator to publish the change as a new version.",
+        "project_task_already_recorded": "This task already recorded its result on the project. Create a new task to follow up.",
+        "outcome_too_large_for_inline": "The result is too large to store, so it was not recorded. Narrow the task and run it again.",
+        "research_nothing_to_ask": "This research task's mode leaves no question to ask: nothing new to extend with, or nothing partial or blocked to clarify. Pick another mode or add a question.",
+        "task_owned_by_project": "This task belongs to a project, which has no service. Use the project's task address instead.",
+        "project_definition_invalid": "The definition is refused by its envelope or by its kind. The response lists each problem; fix them and publish again.",
+        "project_link_invalid": "That project does not exist or belongs to another organization. Link a project of this organization.",
+        "project_has_no_result": "That project has no result to read yet. Run a task in it first, then link it."
       }
     },
     "action": {
@@ -767,6 +815,7 @@
       "startFailed": "Failed to start",
       "mergeFailed": "Failed to merge",
       "restartFailed": "Failed to restart",
+      "resumeCredentialFailed": "Failed to resume the run",
       "approveFailed": "Failed to approve",
       "requestChangesFailed": "Failed to request changes",
       "rejectFailed": "Failed to reject"
@@ -776,16 +825,16 @@
       "blockedTitle": "Too many tasks waiting on review",
       "warnToast": "Some tasks are waiting on human review. Consider reviewing them before creating more work.",
       "blockedToast": "Task creation is blocked until the review queue is worked down.",
-      "warnBody": "{count} task(s) are waiting on human review. Consider reviewing them before creating more work.",
-      "blockedCountBody": "Task creation is blocked: {count} task(s) are waiting on human review (limit {threshold}). Work down the review queue first.",
-      "blockedStuckBody": "Task creation is blocked: a task has been waiting on human review for over {minutes} minute(s). Work down the review queue first.",
+      "warnBody": "{count} task is waiting on human review. Consider reviewing it before creating more work. | {count} tasks are waiting on human review. Consider reviewing them before creating more work.",
+      "blockedCountBody": "Task creation is blocked: {count} task is waiting on human review (limit {threshold}). Work down the review queue first. | Task creation is blocked: {count} tasks are waiting on human review (limit {threshold}). Work down the review queue first.",
+      "blockedStuckBody": "Task creation is blocked: a task has been waiting on human review for over {minutes} minute. Work down the review queue first. | Task creation is blocked: a task has been waiting on human review for over {minutes} minutes. Work down the review queue first.",
       "waitingHeading": "Waiting on review",
       "waiting": "{minutes} min waiting",
       "untitled": "Untitled task",
       "close": "Close",
       "createAnyway": "Create anyway",
       "goReview": "Go review",
-      "badge": "{count} task(s) waiting on review"
+      "badge": "{count} task waiting on review | {count} tasks waiting on review"
     },
     "conflict": {
       "title": {
@@ -827,6 +876,7 @@
         "binary_output_generator_invalid": "Binary output generator can't be resolved",
         "foundational_service_not_inherited": "This board registered that service",
         "input_gate_not_parked": "Nothing to answer",
+        "credential_wait_not_parked": "Nothing to resume",
         "input_gate_parked": "Answer it in the task's input check",
         "ticket_already_linked": "This issue already has a task",
         "document_already_linked": "Document already attached",
@@ -850,7 +900,15 @@
         "thread_busy": "This thread is still answering",
         "draft_conflict": "This draft changed",
         "session_stale": "The pull request has moved on",
-        "cursor_expired": "The change feed moved past this cursor"
+        "cursor_expired": "The change feed moved past this cursor",
+        "refined_requirements_unavailable": "No refined requirements yet",
+        "no_linked_issues": "No linked tracker issue",
+        "capability_credential_still_missing": "Credential still missing",
+        "credential_wait_unrecorded": "Cannot resume this wait",
+        "project_definition_version_exists": "Version already published",
+        "project_definition_key_registered": "Namespace taken",
+        "project_homed_elsewhere": "Project homed on another board",
+        "credential_wait_personal_in_app": "Renew in the app"
       },
       "description": {
         "dependencies_unmet": "This task depends on others that aren't finished yet. Complete or unblock them, then start it again.",
@@ -891,6 +949,7 @@
         "binary_output_generator_invalid": "A step that generates binary outputs selects a generative integration this deployment doesn't register, none of the selected integrations produces a content type the step must deliver, or one of them is generated by an agent CLI this step's model doesn't run on. Generative integrations are registered in the deployment's code, not in this workspace: register it, fix the step's selection, or pin the step to a model that runs the required CLI, then start again.",
         "foundational_service_not_inherited": "Opting out applies to a service inherited from the account. This id is registered by this board, so there is nothing to opt out of - delete the board's own entry instead.",
         "input_gate_not_parked": "This run is not waiting on its input check any more. Someone may have answered it already, or the run has moved on.",
+        "credential_wait_not_parked": "This run is not waiting on a credential any more. It may already have been resumed, or the run has moved on.",
         "input_gate_parked": "This run is parked on its input check, which the approval rail cannot answer. Use the notice on the run: fix the task and re-check, or run it anyway.",
         "ticket_already_linked": "An issue can back only one task, so linking it again would strip the existing task of the context it was created with. Open that task instead, or unlink the issue first.",
         "document_already_linked": "That document is attached to another task. Detach it there first, or attach a separate copy.",
@@ -914,7 +973,15 @@
         "thread_busy": "The previous question in this thread has not been answered yet. Wait for that answer, or ask in another thread.",
         "draft_conflict": "Someone edited, posted or discarded this comment draft since you loaded it. Reload the drafts and make your change again.",
         "session_stale": "New commits landed after this review was prepared, so its drafts may point at the wrong lines. Refresh the review, check the drafts, then post.",
-        "cursor_expired": "The changes after this cursor are no longer kept. Take a fresh snapshot of the directory, then follow the feed from the position it reports."
+        "cursor_expired": "The changes after this cursor are no longer kept. Take a fresh snapshot of the directory, then follow the feed from the position it reports.",
+        "refined_requirements_unavailable": "The review has not produced a revised document yet, or is rewriting it now. Wait for the incorporation to finish, then update again.",
+        "no_linked_issues": "This task has no tracker issue linked to it. Link the issue it came from, then update again.",
+        "capability_credential_still_missing": "The credential this step needs is still not stored for this workspace. Store it in the capability credentials settings, then resume the run.",
+        "credential_wait_unrecorded": "This wait was recorded before the platform tracked what a wait is for, so it cannot be resumed. Restart the run instead.",
+        "project_definition_version_exists": "This definition version is already published and cannot change. Publish a new version instead.",
+        "project_definition_key_registered": "This namespace belongs to definitions the deployment ships. Publish under your organization's own namespace.",
+        "project_homed_elsewhere": "A project's tasks are created and run on the board that homes it. Open that board to work on them.",
+        "credential_wait_personal_in_app": "A lapsed personal credential is renewed by the run's initiator, with their password, in the app."
       },
       "action": {
         "connectGitHub": "Connect GitHub",
@@ -1189,7 +1256,8 @@
       "savedToast": "Monitoring saved",
       "saveFailed": "Could not save the mapping",
       "clearFailed": "Could not clear the mapping",
-      "configNoun": "the release health configuration"
+      "configNoun": "the release health configuration",
+      "loadFailed": "Could not load the release-health settings"
     },
     "testSecrets": {
       "title": "Test credentials (sensitive)",
@@ -2171,7 +2239,6 @@
     "title": "Platform observability",
     "refresh": "Refresh",
     "close": "Close",
-    "retry": "Retry",
     "window": {
       "oneHour": "Last hour",
       "oneDay": "Last 24 hours",
@@ -2179,6 +2246,7 @@
       "thirtyDays": "Last 30 days",
       "ninetyDays": "Last 90 days"
     },
+    "noAccount": "There is no active account, so there is no data to show.",
     "outcomes": {
       "title": "Run outcomes",
       "total": "Total runs",
@@ -2936,6 +3004,12 @@
         "github": {
           "description": "Connect the workspace's GitHub App, browse repos, PRs and issues."
         },
+        "gitlab": {
+          "description": "Connect the workspace to GitLab with an access token, browse projects, merge requests and issues."
+        },
+        "sourceControl": {
+          "description": "Connect a repository host, browse repos, pull requests and issues."
+        },
         "slack": {
           "description": "Route notifications to your team's Slack workspace."
         },
@@ -3040,7 +3114,8 @@
       "roster": {
         "title": "Members",
         "empty": "No members yet.",
-        "remove": "Remove member"
+        "remove": "Remove member",
+        "loadFailed": "Could not load this board's members"
       },
       "add": {
         "title": "Add a member",
@@ -3078,7 +3153,11 @@
         "apiKey": "API key {id}"
       },
       "values": {
-        "none": "none"
+        "none": "none",
+        "accessMode": {
+          "account": "everyone in the account",
+          "restricted": "listed members only"
+        }
       },
       "actions": {
         "accountMemberAdded": "added {target} to the account as {roles}",
@@ -3161,6 +3240,10 @@
         "body": "\"{name}\" will be removed. Tasks using it fall back to the workspace default."
       },
       "quota": "quota",
+      "cost": "{input}/{output} {currency} per Mtok",
+      "quotaCost": "quota burn ~{input}/{output} {currency} per Mtok",
+      "promptCaching": "Prompt caching",
+      "noPromptCaching": "No prompt caching",
       "list": {
         "intro": "Each preset sets a {baseModel} for every agent, with optional per-agent overrides. A model pinned on an individual task still overrides the preset.",
         "introBaseModel": "base model",
@@ -3354,7 +3437,8 @@
         "kubeNoun": "the Kubernetes handler",
         "kubeOverrideNoun": "the Kubernetes override",
         "customNoun": "this handler",
-        "cloudflareNoun": "the Cloudflare handler"
+        "cloudflareNoun": "the Cloudflare handler",
+        "loadFailed": "Could not load the environment handlers"
       },
       "cloudflare": {
         "intro": "Stands up a per-pull-request Cloudflare Worker by driving the target repository's own preview workflow. cat-factory never talks to Cloudflare directly: it creates a deployment, reads its status, and posts an inactive status to tear down.",
@@ -3587,6 +3671,10 @@
         "questionsOnPark": {
           "label": "Post open questions on a parked headless run",
           "help": "When a run started outside the app pauses to clarify requirements (through the API, or dispatched from a tracker ticket), post its open questions on the linked issue, each with the id an answer names. Tasks started in the app are unaffected."
+        },
+        "requirementsToDescription": {
+          "label": "Write refined requirements into the linked issue's description",
+          "help": "When a task's requirements review settles and the run moves on, replace the linked issue's description with the refined requirements. The tracker keeps the previous description in its history. Off by default, and set for the whole workspace only."
         }
       },
       "probeFailure": {
@@ -3657,6 +3745,8 @@
         "maxRequirementIterations": "Requirement iterations",
         "maxRequirementConcernAllowed": "Auto-pass concerns at or below",
         "companionMaxReworks": "Companion rework rounds",
+        "postImplementationReviewEffort": "Post-implementation review effort",
+        "postImplementationReviewEffortHelp": "How thorough the code review after implementation is. Higher levels report more findings, including less certain ones, and take longer.",
         "autoMerge": "Auto-merge"
       },
       "autoMergeOnHint": "Merge automatically when within the policy limits.",
@@ -3777,6 +3867,20 @@
       "confirmHide": {
         "title": "Hide this policy?",
         "body": "\"{name}\" will not be offered on this board, and tasks that picked it fall back to the board default. You can restore it later."
+      },
+      "findingFloor": {
+        "label": "Requirements review raises",
+        "fallbackLabel": "Raises, when the task has no estimate",
+        "hint": "Findings below this severity are left out of the review. Only a raised finding can stop the run.",
+        "high": "High findings only",
+        "medium": "High and medium findings",
+        "low": "Everything, including minor ones",
+        "progressiveLabel": "Follow the task estimate",
+        "progressiveHint": "Ask more on bigger tasks, read against the highest of the estimate's complexity, risk and impact. Needs a Task Estimator before the review, or an estimate from an earlier run.",
+        "mediumFrom": "Add medium findings from an estimate of (%)",
+        "lowFrom": "Raise everything from an estimate of (%)",
+        "bandsCrossed": "The medium threshold cannot be above the threshold for everything.",
+        "bandsOutOfRange": "Both thresholds must be numbers from 0 to 100."
       }
     },
     "observabilityConnection": {
@@ -3801,7 +3905,8 @@
         "pagerDutyToken": "PagerDuty API token",
         "pagerDutyFromEmail": "PagerDuty From email",
         "incidentIoKey": "incident.io API key",
-        "clear": "Clear"
+        "clear": "Clear",
+        "loadFailed": "Could not load the incident tools"
       },
       "status": {
         "notConnected": "Not connected",
@@ -3819,7 +3924,8 @@
         "disconnectFailed": "Could not disconnect"
       },
       "connectionNoun": "the observability connection",
-      "incidentNoun": "the incident provider"
+      "incidentNoun": "the incident provider",
+      "loadFailed": "Could not load the observability connection"
     },
     "packageRegistries": {
       "tab": "Package registries",
@@ -4791,7 +4897,8 @@
         "loadProjection": "Could not load repositories, pull requests and issues",
         "startInstall": "Could not start the GitHub App install",
         "connect": "Could not connect"
-      }
+      },
+      "listFailed": "Could not list the GitHub App installations"
     },
     "panel": {
       "connectIntro": "Connect a GitHub App installation to back board blocks with repositories, browse pull requests and issues, and let agents push branches and open PRs.",
@@ -4911,7 +5018,8 @@
       "errors": {
         "listDirectory": "Could not list directory"
       },
-      "selectAllFiles": "Select {count} file | Select all {count} files"
+      "selectAllFiles": "Select {count} file | Select all {count} files",
+      "listFailed": "Could not list this folder"
     }
   },
   "slack": {
@@ -5213,6 +5321,18 @@
       "linkFailed": "Couldn't update the document link",
       "loadFailed": "Couldn't load document templates"
     },
+    "kinds": {
+      "prd": "PRD",
+      "rfc": "RFC",
+      "adr": "ADR",
+      "design": "Design",
+      "technical": "Technical",
+      "api": "API",
+      "runbook": "Runbook",
+      "research": "Research",
+      "reference": "Reference",
+      "other": "Other"
+    },
     "startFromDesign": {
       "title": "Start from a design",
       "intro": "Paste a link to a frame or a whole file. It is attached to the new task, and the agent reads its layout, text, components and tokens.",
@@ -5309,6 +5429,20 @@
       "oauthButton": "Connect with {label}",
       "oauthOr": "or connect with an API key",
       "disconnectFailed": "Could not disconnect"
+    },
+    "images": {
+      "heading": "Images",
+      "hint": "Screenshots, sketches or diagrams that explain this task. Agents working on it are shown them wherever their model accepts images.",
+      "add": "Add images",
+      "count": "{count} of {max}",
+      "truncated": "A task holds at most {max} images, so only the first ones were added.",
+      "rejected": "Not added, as only PNG, JPEG, WebP and GIF images are accepted: {names}",
+      "remove": "Remove {name}",
+      "unnamed": "Attached image",
+      "attached": "Images attached",
+      "uploadFailed": "Could not attach the image",
+      "removeFailed": "Could not remove the image",
+      "loadFailed": "Could not load the attached images"
     }
   },
   "bugHunt": {
@@ -5594,7 +5728,8 @@
         "research": "Research",
         "planning": "Planning",
         "media": "Media",
-        "maintenance": "PR maintenance"
+        "maintenance": "PR maintenance",
+        "projectResearch": "Project research"
       },
       "strategyOption": {
         "specialist-panel": "Specialist panel",
@@ -5841,6 +5976,18 @@
     "health": {
       "title": "Pipeline health",
       "allValid": "All pipelines are valid and up to date.",
+      "noEnabledSteps": "No enabled steps: the pipeline has nothing to run.",
+      "problems": {
+        "companion": "Companion '{kind}' must run immediately after an enabled step it can review ({targets}).",
+        "gatingNotGatable": "Step '{kind}' may not be estimate-gated: its output is required by the rest of the run. Only a step whose result later steps read as context (a design, a review, an extra verification pass) may be skipped on the estimate.",
+        "gatingWithHumanGate": "Step '{kind}' carries a human approval gate, so it cannot also be estimate-gated. The estimate may add a human checkpoint but never remove one.",
+        "gatingNoThreshold": "Step '{kind}' is estimate-gated but sets no threshold (complexity, risk or impact).",
+        "gatingNoEstimator": "Step '{kind}' is gated on the estimate but no step that produces one runs before it.",
+        "conditionNotGatable": "Step '{kind}' may not carry a run condition: its output is required by the rest of the run, so a run outside the condition's scope would silently finish without it.",
+        "conditionWithHumanGate": "Step '{kind}' carries a human approval gate, so it cannot also carry a run condition. A condition may leave a checkpoint unreached but never remove one.",
+        "unknownKinds": "References an unknown agent kind: {kinds}. | References unknown agent kinds: {kinds}.",
+        "outdated": "A newer version of this built-in pipeline is available (v{from} to v{to})."
+      },
       "invalidHeading": "Invalid pipelines",
       "invalidDescription": "These reference a missing agent or are misconfigured, so they would fail (or misrun) at start. Delete a custom pipeline, or reseed a built-in to restore its catalog definition.",
       "builtinBadge": "built-in",
@@ -5862,7 +6009,9 @@
       "toast": {
         "reseedFailed": "Could not reseed pipeline",
         "deleteFailed": "Could not delete pipeline",
-        "removeFailed": "Could not remove pipeline"
+        "removeFailed": "Could not remove pipeline",
+        "checkpointsDropped": "Reseeding {name} dropped approval checkpoints the new definition does not allow",
+        "approverPoliciesDropped": "Reseeding {name} reset approver rules the new definition does not allow to the defaults"
       }
     },
     "outputBudget": {
@@ -5883,6 +6032,33 @@
       "requiredApprovalsHint": "Each from a different person before the run continues.",
       "anyoneHint": "Anyone who can edit this board may approve this step.",
       "gateParametersLabel": "Gate settings"
+    },
+    "checkpoint": {
+      "placement": {
+        "none": "No approval checkpoint",
+        "producer": "After each {producer} draft, before {companion} reviews it",
+        "companion": "Once {companion} passes the {producer} draft",
+        "both": "Both: after each {producer} draft, and again once {companion} passes it"
+      },
+      "summary": {
+        "none": "Add an approval checkpoint",
+        "producer": "Approval checkpoint after each {producer} draft. Click to change.",
+        "companion": "Approval checkpoint once {companion} passes the {producer} draft. Click to change.",
+        "both": "Approval checkpoints after each {producer} draft and once {companion} passes it. Click to change."
+      },
+      "locked": "This checkpoint ships with the built-in pipeline. Clone the pipeline to remove it.",
+      "unreachable": "The task estimate or a run condition may skip this step, so a checkpoint here would not always be reached."
+    },
+    "approvals": {
+      "open": "Approval checkpoints",
+      "title": "Approval checkpoints: {name}",
+      "description": "Choose where this built-in pipeline pauses for a person to review and approve. Its steps stay as the catalog defines them.",
+      "reviewedBy": "reviewed by {companion}",
+      "lockedHint": "Checkpoints the built-in ships stay on. Clone the pipeline to remove one.",
+      "toast": {
+        "saved": "Saved the approval checkpoints of {name}",
+        "saveFailed": "Could not save the approval checkpoints"
+      }
     }
   },
   "agentPrompt": {
@@ -6017,6 +6193,14 @@
   "palette": {
     "hint": "Click an agent to append it to the pipeline.",
     "customAgents": "Custom agents",
+    "categories": {
+      "review": "Review & triage",
+      "design": "Design & research",
+      "build": "Implementation",
+      "test": "Testing",
+      "docs": "Documentation",
+      "gates": "Gates & observability"
+    },
     "purposeHidden": "{count} agent hidden for this purpose. | {count} agents hidden for this purpose.",
     "@purposeHidden": {
       "description": "Shown under the pipeline-purpose control in the agent palette: how many agents are not offered because they are irrelevant to the pipeline's purpose (e.g. a coder in a documentation pipeline)."
@@ -6181,6 +6365,20 @@
       }
     }
   },
+  "credentialWait": {
+    "title": "Your personal subscription credential lapsed",
+    "body": "This run's personal subscription credential expired before the next step could start, so the run is paused. Enter your personal password to renew it and continue from this step.",
+    "resume": "Enter password and continue",
+    "othersTitle": "This run's personal subscription credential lapsed",
+    "othersRun": "Only the person who started this run can renew it with their personal password. Ask them to continue it.",
+    "capabilityTitle": "This step needs the credential {name}",
+    "capabilityBody": "It is not stored for this workspace. A person who can manage its secrets stores it, then anyone on the board resumes the run.",
+    "observed": "What the agent saw: {observed}",
+    "store": "Store the credential",
+    "resumeCapability": "Resume the run",
+    "unrecordedTitle": "This wait cannot be resumed",
+    "unrecordedBody": "It was recorded before the platform tracked what a wait is for. Restart the run instead."
+  },
   "requirements": {
     "title": "Requirements review",
     "iteration": "Iteration {current} / {max}",
@@ -6262,6 +6460,23 @@
     "reRequest": "Re-request",
     "finalRequirements": "Final requirements",
     "incorporatedDraft": "Incorporated requirements (draft)",
+    "updateIssues": {
+      "action": "Update linked issues",
+      "hint": "Replaces each linked tracker issue's description with these requirements. The tracker keeps the previous description in its history.",
+      "error": "Could not update the linked issues",
+      "automatic": "Written to the linked issues automatically when the review settled:",
+      "toast": {
+        "updated": "Linked issues updated with the requirements",
+        "nothingNew": "The linked issues already hold these requirements",
+        "partial": "Some linked issues were not updated"
+      },
+      "outcome": {
+        "updated": "updated",
+        "already_current": "already up to date",
+        "failed": "failed, update again to retry",
+        "unsupported": "this tracker cannot be updated"
+      }
+    },
     "stats": {
       "findings": "Findings",
       "open": "Open",
@@ -6273,7 +6488,8 @@
     },
     "actions": {
       "proceedNothing": "Proceed (nothing to incorporate)",
-      "incorporateAnswers": "Incorporate answers",
+      "incorporateAndReReview": "Incorporate and re-review",
+      "incorporateAndProceed": "Incorporate and proceed",
       "requestRecommendations": "Request {count} recommendation | Request {count} recommendation | Request {count} recommendations",
       "reReview": "Looks good — re-review",
       "reReviewing": "Re-reviewing…",
@@ -6282,7 +6498,7 @@
     },
     "help": {
       "canProceed": "Every finding is dismissed — proceed to the next phase without reworking.",
-      "canIncorporate": "Folds your answers into one standard-format document, then re-reviews it automatically.",
+      "canIncorporate": "Both fold your answers into one standard-format document. Re-review has the reviewer check that document again; proceed moves straight on to the next phase.",
       "answerAll": "Answer or dismiss every finding to continue.",
       "merged": "Re-review runs the reviewer against this document. If you're unhappy with how it was merged, redo it with a comment instead."
     },
@@ -6294,6 +6510,8 @@
       "recommendationsReady": "{count} recommendation ready | {count} recommendation ready | {count} recommendations ready",
       "incorporating": "Incorporating your answers in the background",
       "incorporatingDescription": "You're back on the board — we'll notify you only if more input is needed.",
+      "incorporatingThenProceeding": "Incorporating your answers",
+      "incorporatingThenProceedingDescription": "The run moves on to the next phase as soon as they are folded in.",
       "reviewerSatisfied": "Reviewer is satisfied — continuing the pipeline",
       "iterationLimitReached": "Iteration limit reached — choose how to proceed",
       "newFindings": "no new findings to react to | {count} new finding to react to | {count} new findings to react to",
@@ -6323,7 +6541,23 @@
       "high": "High confidence",
       "medium": "Medium confidence",
       "low": "Low confidence"
-    }
+    },
+    "loadFailed": "Could not load the requirements review",
+    "findingFloor": {
+      "raised": {
+        "high": "This pass raised high findings only.",
+        "medium": "This pass raised high and medium findings.",
+        "low": "This pass raised findings of every severity."
+      },
+      "basis": {
+        "fixed": "Set by the risk policy.",
+        "estimate": "Set by the task estimate ({score}%).",
+        "no_estimate": "The policy follows the task estimate, but this task has none, so its fallback applied."
+      },
+      "suppressed": "Findings left out below that level: {count}.",
+      "followUpSuppressed": "Left out of this re-review for being neither high severity nor a follow-up on your answers: {count}."
+    },
+    "followsUpOn": "Follows up on your answer to: {title}"
   },
   "clarity": {
     "title": "Bug-report triage",
@@ -6428,6 +6662,7 @@
     "confidence": "confidence {pct}",
     "panel": "Panel",
     "topScore": "top {label} {pct}",
+    "notScored": "not scored",
     "expert": "Expert {letter}",
     "participant": "Participant",
     "strategy": {
@@ -6448,7 +6683,8 @@
       "done": "Done",
       "failed": "Failed"
     },
-    "groupTitle": "The consensus group this run escalated to"
+    "groupTitle": "The consensus group this run escalated to",
+    "loadFailed": "Could not load the consensus session"
   },
   "brainstorm": {
     "title": {
@@ -6475,8 +6711,8 @@
       "detail": "Do one more brainstorm round, proceed to the next phase with the last direction anyway, or stop and reset the task so you can edit it and resubmit."
     },
     "working": {
-      "incorporating": "Folding your choices into a {doc}… You can close this — we'll notify you only if more input is needed.",
-      "reReviewing": "Re-running the brainstorm on the updated direction… You can close this — we'll notify you only if more input is needed."
+      "incorporating": "Folding your choices into a {doc}… You can close this. We'll notify you only if more input is needed.",
+      "reReviewing": "Re-running the brainstorm on the updated direction… You can close this. We'll notify you only if more input is needed."
     },
     "severity": {
       "low": "low",
@@ -6515,25 +6751,25 @@
     "proceedNothing": "Proceed (nothing to incorporate)",
     "incorporateChoices": "Incorporate choices",
     "hint": {
-      "allDismissed": "Every option is dismissed — proceed to the next phase without a direction.",
+      "allDismissed": "Every option is dismissed. Proceed to the next phase without a direction.",
       "incorporate": "Folds your choices into one {doc}, then re-runs the brainstorm automatically.",
       "chooseAll": "Choose or dismiss every option to continue."
     },
     "reRunning": "Re-running…",
-    "reRun": "Looks good — re-run",
+    "reRun": "Looks good, re-run",
     "redoIncorporation": "Redo incorporation",
     "redoPlaceholder": "What should the direction do differently?",
     "redoWithDirection": "Redo with this direction",
     "mergedHint": "Re-run runs the agent against this direction. If you're unhappy with how it was merged, redo it with a comment instead.",
-    "incorporatedFooter": "Direction settled — the pipeline is continuing with the document on the left.",
+    "incorporatedFooter": "Direction settled. The pipeline is continuing with the document on the left.",
     "toast": {
       "saveChoiceError": "Could not save the choice",
       "updateOptionError": "Could not update the option",
       "incorporateError": "Could not incorporate the choices",
       "draftingTitle": "Drafting the {doc} in the background",
-      "draftingDescription": "You're back on the board — we'll notify you only if more input is needed.",
-      "reReviewSettled": "Direction settled — continuing the pipeline",
-      "reReviewExceeded": "Iteration limit reached — choose how to proceed",
+      "draftingDescription": "You're back on the board. We'll notify you only if more input is needed.",
+      "reReviewSettled": "Direction settled, continuing the pipeline",
+      "reReviewExceeded": "Iteration limit reached: choose how to proceed",
       "reReviewNewOptions": "no new options to react to | one new option to react to | {count} new options to react to",
       "@reReviewNewOptions": {
         "description": "Count of newly raised brainstorm options the user must react to; uses plural forms."
@@ -6541,10 +6777,11 @@
       "reReviewError": "Could not re-run the brainstorm",
       "proceeding": "Proceeding to the next phase",
       "proceedError": "Could not proceed",
-      "taskReset": "Task reset — edit it and resubmit",
+      "taskReset": "Task reset: edit it and resubmit",
       "extraRoundGranted": "One more brainstorm round granted",
       "resolveError": "Could not resolve the brainstorm"
-    }
+    },
+    "loadFailed": "Could not load the brainstorm session"
   },
   "spec": {
     "title": "Requirements",
@@ -6610,6 +6847,14 @@
       "@then": {
         "description": "Gherkin keyword that opens an expected-outcome clause. Keep verbatim — it is literal Gherkin syntax, not prose."
       }
+    },
+    "anchorReadFailed": {
+      "title": "Could not read the specification",
+      "description": "The repository read failed, so it is not known if this service has a specification. Try again."
+    },
+    "anchorUnparsed": {
+      "title": "The specification file is not valid",
+      "description": "spec/service.json is on the default branch but could not be parsed. Fix the file in the repository."
     }
   },
   "followUp": {
@@ -6656,10 +6901,10 @@
   },
   "humanTest": {
     "title": "Human testing",
-    "titleWithBlock": "Human testing — {title}",
+    "titleWithBlock": "Human testing · {title}",
     "subtitle": "Validate the change in a live environment",
     "notStarted": "This step hasn't started yet.",
-    "confirm": "Looks good — continue",
+    "confirm": "Looks good, continue",
     "phase": {
       "provisioning": "Provisioning environment…",
       "awaitingHuman": "Awaiting your validation",
@@ -6690,7 +6935,7 @@
       "heading": "Found a problem?",
       "cancel": "Cancel",
       "requestFix": "Request a fix",
-      "placeholder": "Describe what went wrong — the Fixer agent gets this as context, then the environment is rebuilt for re-testing.",
+      "placeholder": "Describe what went wrong. The Fixer agent gets this as context, then the environment is rebuilt for re-testing.",
       "send": "Send to Fixer"
     },
     "history": {
@@ -7159,7 +7404,7 @@
     },
     "intro": {
       "workspace": "Curate the best-practice guidelines agents follow on this board. Fragments are merged from the built-in catalog, your account, and this board (later tiers override earlier ones), then the relevant ones are selected for each agent run.",
-      "account": "Curate best-practice guidelines shared by every board in this account. Account fragments are merged below the built-in catalog and above nothing, and a board can override or add its own on top. The relevant ones are selected for each agent run."
+      "account": "Curate best-practice guidelines shared by every board in this account. Account fragments override the built-in catalog, and a board can override them or add its own on top. The relevant ones are selected for each agent run."
     },
     "owner": {
       "workspace": "This board",
@@ -7358,7 +7603,7 @@
       "link": "Link & sync",
       "metaSynced": "synced {date} · ref {ref}",
       "metaNever": "never synced · ref {ref}",
-      "metaFiles": "{service} · {count} contract files",
+      "metaFiles": "{service} · {count} contract file | {service} · {count} contract files",
       "metaFolder": "{service} · contracts from this folder",
       "metaFolderRecursive": "{service} · contracts from this folder and its subfolders",
       "metaDirectory": "one service per subdirectory",
@@ -7423,7 +7668,8 @@
       "checkSourceFailed": "Could not check the repo",
       "sourceUnlinked": "Repo unlinked",
       "unlinkSourceFailed": "Could not unlink the repo"
-    }
+    },
+    "loadFailed": "Could not load the foundational-services catalog"
   },
   "binaryOutput": {
     "heading": "Binary outputs",
@@ -7524,11 +7770,11 @@
       "maxCells": "(max {max})",
       "run": "Run"
     },
-    "experimentStatus": {
-      "draft": "draft",
-      "running": "running",
-      "done": "done",
-      "failed": "failed"
+    "statusChip": {
+      "draft": "Draft",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed"
     },
     "results": {
       "col": {
@@ -7669,12 +7915,12 @@
       "open": "Open",
       "openPr": "Pull request"
     },
-    "status": {
-      "pending": "pending",
-      "running": "running",
-      "succeeded": "succeeded",
-      "failed": "failed",
-      "awaitingReview": "waiting for review"
+    "statusChip": {
+      "pending": "Pending",
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "awaitingReview": "Waiting for review"
     },
     "arch": {
       "title": "Reference architectures",
@@ -8003,7 +8249,7 @@
       "awaiting": "Awaiting review",
       "cleared": "Reviewed",
       "pausedTitle": "Paused for review",
-      "pausedBody": "Phase \"{phase}\" is complete. Review its committed artifacts and PRs above, then resume to continue or cancel to stop the initiative."
+      "pausedBody": "Phase \"{phase}\" is complete. Review its committed artifacts and PRs below, then resume to continue or cancel to stop the initiative."
     }
   },
   "environmentWizard": {
@@ -8183,7 +8429,9 @@
       "submit": "Investigate",
       "placeholder": "Optional: what specifically is wrong or unconvincing about this finding?",
       "hint": "Leave blank to have the investigator dig deeper, justify the finding, and check it's accurate and relevant.",
-      "investigatingBanner": "The Challenge Investigator is re-examining a finding against the source…",
+      "queuedBadge": "Queued",
+      "queueBanner": "Investigating: {running} · Queued: {queued}. You can keep selecting and challenging findings meanwhile.",
+      "resolveAfterInvestigations": "“Finish review”, “Post as comments” and “Fix selected” become available once every challenge has its verdict.",
       "investigatingBadge": "Investigating",
       "strengthenedBadge": "Strengthened",
       "upheldBadge": "Upheld",
@@ -8314,7 +8562,8 @@
       "done": "Done",
       "save": "Save",
       "revert": "Revert"
-    }
+    },
+    "loadFailed": "Could not load the Claude Skills library"
   },
   "merge": {
     "changeClass": {
@@ -8447,7 +8696,9 @@
       },
       "unprotectedHint": "a run's credential can push here directly and merge its own pull request",
       "detailUnavailable": "protected, but the rule could not be read — it may still allow direct pushes",
-      "requiresPr": "pull request required, {reviews} approving review(s), {checks} required check(s)",
+      "requiresPr": "pull request required, {reviews}, {checks}",
+      "approvingReviews": "{count} approving review | {count} approving reviews",
+      "requiredChecks": "{count} required check | {count} required checks",
       "noPrRequired": "protected, but no pull request is required",
       "unknownReason": {
         "branch_not_found": "the default branch was not found — the repository projection may be stale",
@@ -8521,6 +8772,7 @@
       "progress": "Step {current} of {total}",
       "ariaLabel": "Tutorial step",
       "announcement": "Step {current} of {total}. {title}. {body}",
+      "announcementPunctuated": "Step {current} of {total}. {title} {body}",
       "@announcement": {
         "description": "Screen-reader-only announcement read out on every step change; it is never shown on screen. {title} and {body} are the step's own heading and full sentence, so the separators around them have to be real sentence punctuation in the target language."
       },
@@ -8973,9 +9225,9 @@
     "duplicateAlias": "Two kept candidates share an id. Two artifacts at one location is one artifact.",
     "keepAction": "Keep {count}",
     "warning": {
-      "omitted": "{count} candidates were dropped past the cap, so this list is a prefix. ",
-      "invalid": "{count} declared entries were unreadable and are missing here. ",
-      "previews": "{count} preview links were refused, so those candidates render without an image."
+      "omitted": "{count} candidate was dropped past the cap, so this list is a prefix. | {count} candidates were dropped past the cap, so this list is a prefix.",
+      "invalid": "{count} declared entry was unreadable and is missing here. | {count} declared entries were unreadable and are missing here.",
+      "previews": "{count} preview link was refused, so that candidate renders without an image. | {count} preview links were refused, so those candidates render without an image."
     },
     "noChoice": {
       "undeclared": "The step never declared its candidates, so there was nothing to compare. The run continued.",
@@ -9322,5 +9574,201 @@
     "add": "Add to queue",
     "addAndStart": "Add and start",
     "addedToast": "Added “{title}” to the queue"
+  },
+  "reviewEffort": {
+    "label": "Review effort",
+    "help": "How thorough the review is. Higher levels report more findings, including less certain ones, and take longer.",
+    "levels": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Extra high",
+      "max": "Max"
+    }
+  },
+  "projects": {
+    "common": {
+      "cancel": "Cancel"
+    },
+    "toolbar": {
+      "menu": "Projects",
+      "newProject": "New project…",
+      "kindsUnavailable": "Project kinds could not be loaded"
+    },
+    "create": {
+      "title": "New project",
+      "description": "A project groups work that belongs to no single service. It lives on this board and can be added to other boards in your organization.",
+      "kindLabel": "Kind",
+      "titleLabel": "Title",
+      "titlePlaceholder": "For example: Vendor API research",
+      "descriptionLabel": "Description",
+      "servicesLabel": "Linked services",
+      "servicesHelp": "Its tasks can read these services' repositories as context.",
+      "submit": "Create project",
+      "created": "Project {title} created",
+      "failed": "Could not create the project",
+      "definitionLabel": "Research definition",
+      "definitionHelp": "What the research sets out to find. Its version is fixed for this project.",
+      "definitionOption": "{title} (version {version})",
+      "noDefinitions": "No research definition is available to this organization yet. An administrator publishes one first.",
+      "definitionsFailed": "Could not load the research definitions"
+    },
+    "linkServices": {
+      "title": "Linked services",
+      "description": "The services whose repositories this project's tasks can read as context.",
+      "servicesLabel": "Services",
+      "save": "Save",
+      "saved": "Linked services updated",
+      "failed": "Could not update the linked services"
+    },
+    "mount": {
+      "added": "Project {title} added to this board",
+      "failed": "Could not add the project"
+    },
+    "taskLinks": {
+      "title": "Linked projects",
+      "hint": "The current result of each linked project, such as a research project's findings, is read by the agents that work this task.",
+      "pick": "Pick a project",
+      "link": "Link",
+      "unlink": "Unlink project",
+      "empty": "No project is linked.",
+      "linked": "Project linked",
+      "loadFailed": "Could not load the linked projects",
+      "linkFailed": "Could not link the project",
+      "unlinkFailed": "Could not unlink the project",
+      "stageHint": "Linked once the task is created. A project with no result yet is refused then."
+    },
+    "view": {
+      "open": "Open project",
+      "title": "Project: {title}",
+      "pin": "{title}, version {version}",
+      "refresh": "Refresh",
+      "loading": "Loading the project",
+      "unavailable": "The project could not be loaded",
+      "loadFailed": "Could not load the project",
+      "definitionChanged": "The registered definition no longer matches the version this project pinned, so new runs are refused until it is published as a new version.",
+      "definitionMissing": "The definition this project pinned is no longer available to this organization.",
+      "unreadableOutcomes": "Some outcomes are stored in content storage that cannot serve them now. They are left out until it can.",
+      "tabs": {
+        "latest": "Latest",
+        "outcomes": "History",
+        "credentials": "Credentials",
+        "storage": "Storage"
+      },
+      "outcomes": {
+        "empty": "No task has recorded an outcome yet",
+        "seq": "Revision {seq}",
+        "task": "Written by {task}, definition version {version}",
+        "taskOnly": "Written by {task}",
+        "show": "Show",
+        "hide": "Hide",
+        "openFailed": "Could not open the revision",
+        "storage": {
+          "inline": "Stored inline, {size}",
+          "offloaded": "In content storage, {size}",
+          "unavailable": "Unavailable, {size}"
+        }
+      },
+      "credentials": {
+        "none": "The pinned definition declares no credentials",
+        "requiredAtStart": "A run needs it before it starts.",
+        "askedWhenNeeded": "The agent asks for it when it reaches the point that needs it.",
+        "store": "Manage capability credentials",
+        "status": {
+          "stored": "Stored",
+          "missing": "Missing",
+          "reserved": "Reserved name, never sent"
+        }
+      },
+      "storage": {
+        "effective": "New revisions are stored inline up to {size}; above that, offload is {offload}.",
+        "accountHint": "Set by the organization.",
+        "inherit": "Inherit",
+        "inherits": "Inherits from the wider tier",
+        "inlineUpTo": "inline up to {size}",
+        "inlineKb": "Inline limit (KB)",
+        "offloadLabel": "Offload",
+        "save": "Save",
+        "loadFailed": "Could not load the outcome storage settings",
+        "saveFailed": "Could not save the outcome storage settings",
+        "tier": {
+          "account": "Organization",
+          "workspace": "This board",
+          "project": "This project"
+        },
+        "offload": {
+          "enabled": "enabled",
+          "disabled": "disabled"
+        }
+      },
+      "fallback": {
+        "empty": "This project has no outcome yet",
+        "stream": "Latest in {stream}"
+      }
+    }
+  },
+  "research": {
+    "unavailable": "The findings could not be loaded",
+    "adhoc": "Questions added by tasks",
+    "retired": "Answers to questions this version no longer asks",
+    "learnings": "Learnings",
+    "topicCoverage": "{answered} of {total} answered",
+    "blockedOn": "Waiting for the credential {key}",
+    "notes": "Later attempts kept beside this answer: {count}",
+    "tabs": {
+      "findings": "Findings"
+    },
+    "status": {
+      "answered": "Answered",
+      "partial": "Partial",
+      "unanswered": "Unanswered",
+      "blocked": "Blocked"
+    },
+    "coverage": {
+      "answered": "Answered: {count}",
+      "partial": "Partial: {count}",
+      "unanswered": "Unanswered: {count}",
+      "blocked": "Blocked: {count}"
+    },
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    },
+    "evidence": {
+      "httpExchange": "Recorded request {ref}",
+      "screenshot": "Screenshot {id}",
+      "repoPath": "Repository file {path}"
+    },
+    "mode": {
+      "initial": "Initial",
+      "extend": "Extend",
+      "clarify": "Clarify",
+      "refresh": "Refresh"
+    },
+    "modeHelp": {
+      "initial": "Answer every question in the pinned definition.",
+      "extend": "Answer questions not asked before, including the ones you add below.",
+      "clarify": "Look again at answers that are partial or blocked.",
+      "refresh": "Check every existing answer against the vendor as it is now."
+    },
+    "followUp": {
+      "open": "Start follow-up",
+      "title": "Start a follow-up",
+      "modeLabel": "Mode",
+      "titleLabel": "Task title",
+      "questionsLabel": "Questions to add",
+      "questionsHelp": "One question per line. Each is answered and kept with the project's findings.",
+      "revisitLabel": "Questions to revisit",
+      "revisitHelp": "Leave empty to revisit every question this mode covers.",
+      "submit": "Start research",
+      "failed": "Could not start the follow-up",
+      "defaultTitle": {
+        "initial": "Research the vendor",
+        "extend": "Extend the research",
+        "clarify": "Clarify open answers",
+        "refresh": "Refresh the findings"
+      }
+    }
   }
 }

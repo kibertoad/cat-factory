@@ -12,6 +12,8 @@ import type {
   TestReport,
 } from '@cat-factory/kernel'
 import type { AgentExecutor } from '@cat-factory/kernel'
+import { CapabilityCredentialMissingError } from '@cat-factory/kernel'
+import type { ResearchBrief } from '@cat-factory/contracts'
 import {
   type AgentKindRegistry,
   defaultAgentKindRegistry,
@@ -41,6 +43,12 @@ export interface FakeAgentOptions {
   dispatchThrowKinds?: AgentKind[]
   /** The verbatim error a {@link dispatchThrowKinds} dispatch throws. Default a generic 503. */
   dispatchThrowMessage?: string
+  /**
+   * Agent kinds whose `startJob` refuses with a missing CAPABILITY credential (`VENDOR_TOKEN`,
+   * declared by a project definition), so the suite can assert the engine parks the step on it.
+   * Only meaningful for {@link asyncKinds}.
+   */
+  missingCredentialKinds?: AgentKind[]
   /**
    * Agent kinds whose async poll reports a FAILED job carrying the harness's STRUCTURED
    * `failureCause` (and `detail`), so the conformance suite can assert the engine maps the
@@ -303,6 +311,14 @@ export interface FakeAgentOptions {
    */
   effortReport?: AgentRunResult['effortReport']
   /**
+   * The credential a `project-researcher` step's FIRST dispatch in each run asks a person for,
+   * answering only its first question beside the request (the analogue of the harness's
+   * `request_credential` with a checkpoint). A later dispatch answers only the questions its
+   * checkpoint does not, as the prompt tells a resumed run to. Omitted: the first dispatch answers
+   * every question.
+   */
+  researchCredentialRequest?: AgentRunResult['credentialRequest']
+  /**
    * The tool-server record every dispatch's job handle carries (the deterministic analogue of
    * `ContainerAgentExecutor` resolving a kind's declared MCP servers against the run's harness and
    * the workspace's credentials). Set it to assert the engine FOLDS the record onto the step and
@@ -379,6 +395,41 @@ export class FakeAgentExecutor implements AgentExecutor {
 
   /** Count of Tester calls so far, to walk `testReports` in order. */
   private testerCalls = 0
+
+  /** The runs whose research step already asked for its credential once. */
+  private readonly researchAsked = new Set<string>()
+
+  /**
+   * A research run's findings: every asked question its checkpoint has not settled answered, or
+   * (on the first dispatch of a run scripted to ask) the first one answered beside a credential
+   * request.
+   */
+  private runResearcher(context: AgentRunContext): AgentRunResult {
+    // The research kind's module built this brief for its agent kind.
+    const brief = context.project?.brief as ResearchBrief | undefined
+    const questions = brief?.questions ?? []
+    const runKey = context.executionId ?? 'noexec'
+    const ask = this.options.researchCredentialRequest
+    const asking = !!ask && !this.researchAsked.has(runKey)
+    if (asking) this.researchAsked.add(runKey)
+    const settled = new Set((brief?.checkpoint?.findings ?? []).map((f) => f.questionId))
+    const open = questions.filter((q) => !settled.has(q.id))
+    const answered = asking ? open.slice(0, 1) : open
+    return {
+      output: '[project-researcher] researched',
+      model: 'fake',
+      custom: {
+        summary: asking ? 'Stopped for a credential.' : 'Researched every question.',
+        findings: answered.map((q) => ({
+          questionId: q.id,
+          status: 'answered',
+          answer: `[fake] ${q.question}`,
+          confidence: 'high',
+        })),
+      },
+      ...(asking ? { credentialRequest: ask } : {}),
+    }
+  }
 
   // Matches the `model: 'fake'` every result carries, so the engine's up-front
   // model preview (shown on the first "spinning up container" / querying emit)
@@ -632,6 +683,8 @@ export class FakeAgentExecutor implements AgentExecutor {
       return { output: `[fixer] applied fixes for "${context.block.title}"`, model: 'fake' }
     }
 
+    if (context.agentKind === 'project-researcher') return this.runResearcher(context)
+
     // The `task-estimator` step emits a JSON triage the engine parses + persists onto
     // `block.estimate` (the new column on both stores). Deterministic so the conformance
     // suite can assert the round-trip is identical across runtimes.
@@ -837,6 +890,7 @@ export class AsyncFakeAgentExecutor extends FakeAgentExecutor implements AsyncAg
   private readonly pooledContainer: boolean
   private readonly asyncPolls: number
   private readonly dispatchThrowKinds: ReadonlySet<AgentKind>
+  private readonly missingCredentialKinds: ReadonlySet<AgentKind>
   private readonly dispatchThrowMessage: string
   private readonly pollFailKinds: ReadonlySet<AgentKind>
   private readonly pollFailCause: HarnessFailureCause
@@ -859,6 +913,7 @@ export class AsyncFakeAgentExecutor extends FakeAgentExecutor implements AsyncAg
     this.pooledContainer = options.pooledContainer ?? false
     this.asyncPolls = Math.max(1, options.asyncPolls ?? 2)
     this.dispatchThrowKinds = new Set(options.dispatchThrowKinds ?? [])
+    this.missingCredentialKinds = new Set(options.missingCredentialKinds ?? [])
     this.dispatchThrowMessage =
       options.dispatchThrowMessage ?? 'Container dispatch failed (HTTP 503): no capacity'
     this.pollFailKinds = new Set(options.pollFailKinds ?? [])
@@ -894,6 +949,14 @@ export class AsyncFakeAgentExecutor extends FakeAgentExecutor implements AsyncAg
     // dispatch-failure classification (failureKind 'dispatch') is exercised.
     if (this.dispatchThrowKinds.has(context.agentKind)) {
       throw new Error(this.dispatchThrowMessage)
+    }
+    if (this.missingCredentialKinds.has(context.agentKind)) {
+      throw new CapabilityCredentialMissingError('VENDOR_TOKEN is not stored', {
+        key: 'VENDOR_TOKEN',
+        declaredBy: { kind: 'project-definition', id: 'research/acme:vendor' },
+        label: 'Vendor API token',
+        onboarding: { instructions: 'Create a token under Settings, API.' },
+      })
     }
     const jobId = this.jobIdFor(context)
     if (!this.jobs.has(jobId)) this.jobs.set(jobId, { polled: 0, context })

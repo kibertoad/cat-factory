@@ -31,6 +31,7 @@ import { initiativeApi } from './api/initiative'
 import { docInterviewApi } from './api/docInterview'
 import { guidedReviewApi } from './api/guidedReview'
 import { visualConfirmApi } from './api/visualConfirm'
+import { taskImagesApi } from './api/taskImages'
 import { kaizenApi } from './api/kaizen'
 import { localSettingsApi } from './api/localSettings'
 import { modelsApi } from './api/models'
@@ -46,6 +47,7 @@ import { sharedStacksApi } from './api/sharedStacks'
 import { providerConnectionsApi } from './api/providerConnections'
 import { provisioningLogsApi } from './api/provisioningLogs'
 import { recurringApi } from './api/recurring'
+import { projectsApi } from './api/projects'
 import { previewApi } from './api/preview'
 import { environmentsApi } from './api/environments'
 import { releaseHealthApi } from './api/releaseHealth'
@@ -145,6 +147,7 @@ export function useApi() {
     ...bugFishingApi(ctx),
     ...humanTestApi(ctx),
     ...visualConfirmApi(ctx),
+    ...taskImagesApi(ctx),
     ...humanReviewApi(ctx),
     ...kaizenApi(ctx),
     ...localSettingsApi(ctx),
@@ -173,6 +176,7 @@ export function useApi() {
     ...previewApi(ctx),
     ...environmentsApi(ctx),
     ...recurringApi(ctx),
+    ...projectsApi(ctx),
     ...sandboxApi(ctx),
     ...foundationalServicesApi(ctx),
     ...githubApi(ctx),

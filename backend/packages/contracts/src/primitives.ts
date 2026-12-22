@@ -1,6 +1,8 @@
 import * as v from 'valibot'
 import { descriptorFieldValuesSchema } from './form-fields.js'
 import { BUG_FISHING_MAX_PASS_BUDGET } from './bugFishing.js'
+import { researchModeSchema } from './research-mode.js'
+import { reviewEffortLevelSchema } from './review-effort-level.js'
 
 // Shared scalar schemas. Picklists mirror the frontend's `app/types/domain.ts`
 // unions exactly, so a payload that validates here drops straight into the Pinia
@@ -44,7 +46,8 @@ export const namespacedIdSchema = v.pipe(
   ),
 )
 
-export const blockTypeSchema = v.picklist([
+/** The types a SERVICE frame (and the modules and tasks beneath it) can carry. */
+export const SERVICE_FRAME_TYPES = [
   'frontend',
   'service',
   'library',
@@ -55,8 +58,29 @@ export const blockTypeSchema = v.picklist([
   'integration',
   'external',
   'environment',
-])
+] as const
+export const serviceFrameTypeSchema = v.picklist(SERVICE_FRAME_TYPES)
+export type ServiceFrameType = v.InferOutput<typeof serviceFrameTypeSchema>
+
+/**
+ * Every block type: a service frame's types plus `project`, the type of a project's root block
+ * and of the blocks beneath it. Surfaces that only ever describe a service frame (the public
+ * service projection, blueprints, fragment applicability, frame creation) take
+ * {@link serviceFrameTypeSchema} instead, so a project can never be minted or listed through them.
+ */
+export const blockTypeSchema = v.picklist([...SERVICE_FRAME_TYPES, 'project'])
 export type BlockType = v.InferOutput<typeof blockTypeSchema>
+
+/** Whether a block type is a service frame's, the narrowing {@link serviceFrameTypeSchema} reads. */
+export function isServiceFrameType(type: BlockType): type is ServiceFrameType {
+  return type !== 'project'
+}
+
+/** A service frame's type, for a caller that already knows the block is one. Throws otherwise. */
+export function requireServiceFrameType(type: BlockType): ServiceFrameType {
+  if (!isServiceFrameType(type)) throw new Error(`'${type}' is not a service frame type`)
+  return type
+}
 
 /**
  * The repository roles a human can pick when importing an existing repo or bootstrapping a
@@ -94,7 +118,19 @@ export type BlockStatus = v.InferOutput<typeof blockStatusSchema>
  * the `initiatives` entity, and the tasks its execution loop spawns link back
  * via their `initiativeId` membership link (epic-style, not containment).
  */
-export const blockLevelSchema = v.picklist(['frame', 'module', 'task', 'epic', 'initiative'])
+/**
+ * `project` is a project's ROOT block: the peer of a service's `frame`, owning the project's tasks.
+ * It is a level of its own rather than a frame of another type because many readers treat
+ * `level === 'frame'` as "this is a service".
+ */
+export const blockLevelSchema = v.picklist([
+  'frame',
+  'module',
+  'task',
+  'epic',
+  'initiative',
+  'project',
+])
 export type BlockLevel = v.InferOutput<typeof blockLevelSchema>
 
 /**
@@ -118,6 +154,7 @@ export const BLOCK_LEVEL_RUNS_PIPELINES: Record<BlockLevel, boolean> = {
   task: true,
   epic: false,
   initiative: true,
+  project: false,
 }
 
 /** The BUILT-IN task types, in display order (the closed set before any deployment widening). */
@@ -131,6 +168,7 @@ export const BUILTIN_TASK_TYPES = [
   'resolve-conflicts',
   'ralph',
   'media',
+  'research',
   'recurring',
 ] as const
 /**
@@ -148,6 +186,7 @@ export const BUILTIN_CREATE_TASK_TYPES = [
   'resolve-conflicts',
   'ralph',
   'media',
+  'research',
 ] as const
 
 /**
@@ -193,6 +232,18 @@ export type CreateTaskType = v.InferOutput<typeof createTaskTypeSchema>
 export function taskTypeAttachesPullRequest(taskType: string | null | undefined): boolean {
   return taskType === 'resolve-conflicts'
 }
+
+/**
+ * Whether a task of this type belongs under a PROJECT and is refused under a service. A `research`
+ * task answers a project's pinned research definition and writes the project's findings, so a
+ * service has nothing for it to answer and nowhere for it to write.
+ */
+export function taskTypeRequiresProject(taskType: string | null | undefined): boolean {
+  return taskType === 'research'
+}
+
+/** The most ad-hoc questions one research task may add beside its definition's. */
+export const MAX_RESEARCH_ADHOC_QUESTIONS = 20
 
 /**
  * The kinds of document a `document` task can produce. Drives the document-authoring
@@ -323,6 +374,12 @@ export const taskTypeFieldsSchema = v.object({
   /** Review: freeform focus/guidance for the reviewer (e.g. "focus on the auth changes"). */
   reviewFocus: v.optional(v.pipe(v.string(), v.maxLength(4000))),
   /**
+   * Review: how much effort the reviewer spends (see {@link reviewEffortLevelSchema}). Picked when
+   * the task is created; absent ⇒ `DEFAULT_REVIEW_EFFORT_LEVEL` (`high`), so a task filed before the
+   * setting existed reviews exactly as it did.
+   */
+  reviewEffort: v.optional(reviewEffortLevelSchema),
+  /**
    * Review: the account-catalog skills QUEUED onto this review, in the order they were picked.
    * Each is a specialist playbook the team authored ("Performance review", "Security review") that
    * the reviewer applies on top of its standing role, so one review can carry the lenses this
@@ -374,6 +431,21 @@ export const taskTypeFieldsSchema = v.object({
    */
   fishingMaxPasses: v.optional(
     v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(BUG_FISHING_MAX_PASS_BUDGET)),
+  ),
+
+  // --- Research-task fields ---------------------------------------------------
+  /** Research: what the task asks for. Absent means `initial` on a project with no findings yet. */
+  researchMode: v.optional(researchModeSchema),
+  /** Research: questions this task adds beside its definition's, each answered by id `adhoc:…`. */
+  researchQuestions: v.optional(
+    v.pipe(
+      v.array(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(2000))),
+      v.maxLength(MAX_RESEARCH_ADHOC_QUESTIONS),
+    ),
+  ),
+  /** Research: for `clarify` or `refresh`, the question ids to revisit; absent means every one. */
+  researchQuestionIds: v.optional(
+    v.pipe(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(200))), v.maxLength(500)),
   ),
 
   // --- Custom-task-type fields ----------------------------------------------

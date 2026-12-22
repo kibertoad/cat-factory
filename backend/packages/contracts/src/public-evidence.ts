@@ -39,9 +39,24 @@ import * as v from 'valibot'
  * pairs against reference designs. An added enum member is the additive change the public API
  * makes freely; a consumer that branches on the two it knows treats this one as unrecognised,
  * which is the correct reading for it.
+ *
+ * `context` is an image a person attached to the task to explain it (a bug screenshot, a sketch).
+ * It is always `task`-scoped, it is what the run's agents were shown, and it is never a reference a
+ * screenshot is judged against.
  */
-export const publicArtifactKindSchema = v.picklist(['screenshot', 'reference', 'asset'])
+export const publicArtifactKindSchema = v.picklist(['screenshot', 'reference', 'asset', 'context'])
 export type PublicArtifactKind = v.InferOutput<typeof publicArtifactKindSchema>
+
+const PUBLIC_ARTIFACT_KINDS: ReadonlySet<string> = new Set(publicArtifactKindSchema.options)
+
+/**
+ * Whether a stored artifact kind is one this surface serves. A project's offloaded `outcome` body
+ * is not run evidence: it is read through the project's outcomes, never listed or served as a run
+ * artifact.
+ */
+export function isPublicArtifactKind(kind: string): kind is PublicArtifactKind {
+  return PUBLIC_ARTIFACT_KINDS.has(kind)
+}
 
 /**
  * What an artifact is ANCHORED on, which is what says whether the run produced it:

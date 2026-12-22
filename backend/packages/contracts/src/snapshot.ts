@@ -20,11 +20,13 @@ import { consensusGroupSchema } from './consensus.js'
 import { serviceFragmentDefaultsSchema } from './service-fragment-defaults.js'
 import { pipelineScheduleSchema } from './recurring.js'
 import { serviceSchema, workspaceMountSchema } from './services.js'
+import { projectKindDescriptorSchema, projectSchema } from './projects.js'
 import { trackerSettingsSchema } from './tracker.js'
 import { workspaceSettingsSchema } from './workspace-settings.js'
 import { agentKindVariantSchema, customAgentKindSchema } from './agent-presentation.js'
 import { customTaskTypeSchema } from './task-types.js'
 import { gateConfigFormSchema } from './gate-config.js'
+import { catalogApprovalsSchema } from './pipeline-approvals.js'
 import { registeredBinaryGeneratorSchema } from './binary-generators.js'
 import { infraEngineSchema } from './environments.js'
 import { infraSetupOwnersSchema, infraSetupSchema } from './infra-setup.js'
@@ -214,6 +216,17 @@ export const workspaceSnapshotSchema = v.object({
   mounts: v.optional(v.array(workspaceMountSchema)),
   serviceCatalog: v.optional(v.array(serviceSchema)),
   /**
+   * The org's projects the board can mount from, each with `mountCount`, and the project kinds
+   * the deployment registers. Attached by the facade when projects are wired.
+   */
+  projectCatalog: v.optional(v.array(projectSchema)),
+  projectKinds: v.optional(v.array(projectKindDescriptorSchema)),
+  /**
+   * True when projects are wired but their kinds could not be read (a mothership-mode node whose
+   * mothership did not answer), so an empty or absent `projectKinds` is not read as "none".
+   */
+  projectKindsUnavailable: v.optional(v.boolean()),
+  /**
    * Archived service frames (`archived === true`) — hidden from `blocks` but surfaced here so
    * the SPA can list them in an "Archived services" panel and restore any one (no expiry). Only
    * the frame blocks are carried, not their hidden subtrees; a restore flips the frame's flag
@@ -345,6 +358,13 @@ export const workspaceSnapshotSchema = v.object({
    * `Record<string, number>` the SPA compares numerically.
    */
   pipelineCatalogNames: v.optional(v.record(v.string(), v.string())),
+  /**
+   * The human approval checkpoints each catalog pipeline SHIPS, keyed by pipeline id, for the
+   * entries that ship at least one. A stored built-in row cannot answer this itself: it holds the
+   * catalog's checkpoints together with the ones the workspace added, and the builder has to tell
+   * them apart, because a catalog checkpoint is part of the built-in and only a clone may drop it.
+   */
+  pipelineCatalogApprovals: v.optional(v.record(v.string(), catalogApprovalsSchema)),
   /**
    * Built-in pipelines WITHDRAWN from the catalog (`retiredPipelines()`) — the complement of
    * `pipelineCatalogVersions`, and the only signal that a stored built-in is no longer relevant.

@@ -1,6 +1,9 @@
 import type { CreateWorkspaceInput } from '@cat-factory/contracts'
 import {
   applyMountLayout,
+  rootBlocksOfMounts,
+  subjectsOwningRoots,
+  type MountSubjectReaders,
   describeError,
   FINAL_SPEND_FOLD_BUDGET_MS,
   finalSpendFoldPlan,
@@ -40,12 +43,13 @@ import type {
   PipelineRepository,
   ResolveBinaryArtifactStore,
   RiskPolicyRepository,
-  ServiceRehome,
+  MountRehome,
   ServiceRepository,
   SpendRollupRepository,
   WorkspaceAccessCacheValue,
   WorkspaceMemberRepository,
   WorkspaceMountRepository,
+  ProjectRepository,
   WorkspaceRepository,
   WorkspaceVisibility,
 } from '@cat-factory/kernel'
@@ -80,6 +84,8 @@ export interface WorkspaceServiceDependencies {
    */
   serviceRepository?: ServiceRepository
   workspaceMountRepository?: WorkspaceMountRepository
+  /** Account-owned projects, mounted onto boards like services. */
+  projectRepository?: ProjectRepository
   /**
    * Workspace-level RBAC roster (workspace-rbac initiative). When wired, `create` seeds an
    * admin member row for the creator (auto-enroll) and {@link WorkspaceService.memberRoleOf}
@@ -180,6 +186,7 @@ export class WorkspaceService {
   private readonly clock: Clock
   private readonly serviceRepository?: ServiceRepository
   private readonly workspaceMountRepository?: WorkspaceMountRepository
+  private readonly projectRepository?: ProjectRepository
   private readonly workspaceMemberRepository?: WorkspaceMemberRepository
   private readonly pipelineRegistry?: PipelineRegistry
   private readonly riskPolicyRepository?: RiskPolicyRepository
@@ -204,6 +211,7 @@ export class WorkspaceService {
     clock,
     serviceRepository,
     workspaceMountRepository,
+    projectRepository,
     workspaceMemberRepository,
     pipelineRegistry,
     riskPolicyRepository,
@@ -224,6 +232,7 @@ export class WorkspaceService {
     this.clock = clock
     this.serviceRepository = serviceRepository
     this.workspaceMountRepository = workspaceMountRepository
+    this.projectRepository = projectRepository
     this.pipelineRegistry = pipelineRegistry
     this.riskPolicyRepository = riskPolicyRepository
     this.workspaceMemberRepository = workspaceMemberRepository
@@ -467,7 +476,7 @@ export class WorkspaceService {
     const visibleBlocks = localBlocks.filter((b) => !localHidden.has(b.id))
     const composed = await this.composeBoard(visibleBlocks, mounts)
     // Pass 2 (composed): a FOREIGN service archived on its home board reaches this board only via
-    // its mount, so `composeBoard` re-fetches its (archived) subtree via `listByServices`. Seed the
+    // its mount, so `composeBoard` re-fetches its (archived) subtree via `listByOwners`. Seed the
     // final hide-set with pass 1's ids and grow it over the composed board so that frame + subtree
     // are dropped here too. A local frame re-pulled as "foreign" is already in `localHidden`, so it
     // is not double-counted as a fresh foreign archive.
@@ -523,6 +532,13 @@ export class WorkspaceService {
     // an internal pipeline needs its name on the card that offers to start it. Narrowing this to
     // the offered set would leave that card naming an id.
     const pipelineCatalogNames = Object.fromEntries(catalog.map((p) => [p.id, p.name]))
+    // The checkpoints each catalog entry SHIPS, so the builder can tell them from the ones a
+    // workspace added to its copy (a stored built-in row holds both).
+    const pipelineCatalogApprovals = Object.fromEntries(
+      catalog
+        .filter((p) => p.gates?.some(Boolean))
+        .map((p) => [p.id, { agentKinds: [...p.agentKinds], gates: [...(p.gates ?? [])] }]),
+    )
     // The complement: built-ins WITHDRAWN from the catalog, so the SPA can offer to remove a stored
     // copy this board was seeded with before the withdrawal. `seedPipelines` already excludes these,
     // so a retired id reaches the SPA through this channel alone — which is what keeps the "new
@@ -557,11 +573,20 @@ export class WorkspaceService {
       executions,
       pipelineCatalogVersions,
       pipelineCatalogNames,
+      pipelineCatalogApprovals,
       ...(retired.length ? { retiredPipelines: retired } : {}),
       riskPolicyCatalogVersions,
       modelPresetCatalogVersions,
       modelPresetCatalogNames,
       ...(archivedFrames.length ? { archivedServices: archivedFrames } : {}),
+    }
+  }
+
+  /** The service and project reads that resolve a mounted subject to its root block. */
+  private subjectReaders(): MountSubjectReaders {
+    return {
+      ...(this.serviceRepository ? { serviceRepository: this.serviceRepository } : {}),
+      ...(this.projectRepository ? { projectRepository: this.projectRepository } : {}),
     }
   }
 
@@ -580,22 +605,21 @@ export class WorkspaceService {
 
     const byId = new Map(localBlocks.map((b) => [b.id, b]))
     const localIds = new Set(byId.keys())
-    // The per-workspace layout override for each mounted service's frame.
+    // The per-workspace layout override for each mounted subject's root.
     const frameLayout = new Map<string, WorkspaceMount>()
-    // Resolve every mounted service in one batched query (not a `get` per mount).
-    const services = await this.serviceRepository.listByIds(mounts.map((m) => m.serviceId))
-    const frameOf = new Map(services.map((s) => [s.id, s.frameBlockId]))
-    const foreignServiceIds: string[] = []
+    // Resolve every mounted subject's root in one batched query per subject kind.
+    const rootOf = await rootBlocksOfMounts(mounts, this.subjectReaders())
+    const foreignOwnerIds: string[] = []
     for (const mount of mounts) {
-      const frameBlockId = frameOf.get(mount.serviceId)
-      if (!frameBlockId) continue
-      frameLayout.set(frameBlockId, mount)
-      // Pull in the subtree only for services homed in ANOTHER workspace — a local service's
+      const rootBlockId = rootOf.get(mount.subjectId)
+      if (!rootBlockId) continue
+      frameLayout.set(rootBlockId, mount)
+      // Pull in the subtree only for subjects homed in ANOTHER workspace: a local subject's
       // blocks are already in `localBlocks`.
-      if (!localIds.has(frameBlockId)) foreignServiceIds.push(mount.serviceId)
+      if (!localIds.has(rootBlockId)) foreignOwnerIds.push(mount.subjectId)
     }
-    // One batched query for all foreign subtrees (not one per service).
-    for (const b of await this.blockRepository.listByServices(foreignServiceIds)) {
+    // One batched query for all foreign subtrees (not one per subject).
+    for (const b of await this.blockRepository.listByOwners(foreignOwnerIds)) {
       if (!byId.has(b.id)) byId.set(b.id, b)
     }
 
@@ -618,7 +642,7 @@ export class WorkspaceService {
     if (mounts.length === 0) return localExecutions
     const byId = new Map(localExecutions.map((e) => [e.id, e]))
     // One batched query for every mounted service's runs (not one round-trip per mount).
-    for (const e of await this.executionRepository.listByServices(mounts.map((m) => m.serviceId))) {
+    for (const e of await this.executionRepository.listByOwners(mounts.map((m) => m.subjectId))) {
       if (!byId.has(e.id)) byId.set(e.id, e)
     }
     return [...byId.values()]
@@ -626,6 +650,11 @@ export class WorkspaceService {
 
   async delete(id: string): Promise<void> {
     await this.require(id)
+    // Re-home the SHARED subjects this board homes: a service or project another board still
+    // mounts must NOT be destroyed just because its home board is deleted. Planned before the
+    // purge, so the artifacts anchored on a re-homed subject's blocks (a project's offloaded
+    // findings, a task's attached images) move with it instead of being purged with the board.
+    const rehome = await this.planSharedServiceRehome(id)
     // Reclaim the board's binary artifacts (screenshots + reference images) — BOTH the metadata
     // rows AND the heavy blob bytes — BEFORE the row cascade. The retention sweeps only ever see
     // LIVE workspaces (`listVisible`), so a deleted board's artifacts would otherwise leak their
@@ -636,7 +665,9 @@ export class WorkspaceService {
     // rows survive rather than orphaning the bytes). But because a deleted board never reappears
     // in `listVisible`, no retention sweep will revisit those rows — reclaim is then out-of-band,
     // so the failure is LOGGED (not silent) rather than promising an auto-retry that can't happen.
-    await this.purgeBinaryArtifacts(id)
+    // A carry that failed skips the purge: purging then would destroy the re-homed subjects'
+    // artifacts along with the board's own, so they are kept for the same out-of-band reclaim.
+    if (await this.carryRehomedArtifacts(id, rehome)) await this.purgeBinaryArtifacts(id)
     // Freeze the board's remaining spend into the durable cost rollup while the rows it is
     // folded from are still here. `spend_days` deliberately survives a board delete, but the
     // sweep that fills it only reaches boards that still exist, so without this the board's
@@ -645,17 +676,63 @@ export class WorkspaceService {
     // BECAUSE they were expensive. Runs before the cascade for the same reason the artifact
     // purge does: afterwards there is nothing left to read.
     await this.foldFinalSpend(id)
-    // Re-home the SHARED services this board homes: a service another board still mounts must NOT
-    // be destroyed just because its home board is deleted (both teams lose the shared subtree).
-    // Resolve, per homed service, whether a surviving board mounts it and hand the cascade a
-    // re-home plan; services with no other mount fall through to the normal reclaim.
-    const rehome = await this.planSharedServiceRehome(id)
     await this.workspaceRepository.delete(id, rehome)
     // Drop every cached access decision for the now-deleted board (workspace-rbac): the roster
     // cascaded away with the row, so a stale grant/denial entry would just be dead weight until
     // its TTL. Invalidate after the delete commits (invalidation is the coherence story, not the
     // TTL). No-op when the cache isn't wired.
     await this.workspaceAccessCache?.invalidateGroup(id)
+  }
+
+  /**
+   * Move the artifacts anchored on each re-homed subject's blocks to the board it moves to.
+   * Best-effort like the purge, and false when the carry failed.
+   */
+  private async carryRehomedArtifacts(
+    id: string,
+    rehome: readonly MountRehome[],
+  ): Promise<boolean> {
+    if (!this.resolveBinaryArtifactStore || rehome.length === 0) return true
+    const resolve = this.resolveBinaryArtifactStore
+    const blocks = await this.blockRepository.listByOwners(rehome.map((r) => r.subjectId))
+    const roots = await subjectsOwningRoots(
+      blocks.filter((b) => b.parentId === null),
+      this.subjectReaders(),
+    )
+    // Root ids repeat across boards, so only the subjects being re-homed name a root here.
+    const rehomed = new Set(rehome.map((r) => r.subjectId))
+    const subjectOfRoot = new Map(
+      roots.filter((r) => rehomed.has(r.subjectId)).map((r) => [r.rootBlockId, r.subjectId]),
+    )
+    const parentOf = new Map(blocks.map((b) => [b.id, b.parentId]))
+    const rootOf = (blockId: string): string => {
+      let current = blockId
+      for (let parent = parentOf.get(current); parent; parent = parentOf.get(current)) {
+        current = parent
+      }
+      return current
+    }
+    const blockIdsByOwner = new Map<string, string[]>()
+    for (const block of blocks) {
+      const owner = subjectOfRoot.get(rootOf(block.id))
+      if (!owner) continue
+      blockIdsByOwner.set(owner, [...(blockIdsByOwner.get(owner) ?? []), block.id])
+    }
+    const carried = await runBestEffort(
+      this.logger ?? noopLogger,
+      'workspace delete: carry re-homed artifacts',
+      async () => {
+        const store = await resolve(id)
+        if (!store) return true
+        for (const { subjectId, toWorkspaceId } of rehome) {
+          const blockIds = blockIdsByOwner.get(subjectId) ?? []
+          if (blockIds.length) await store.moveBlocks([id, toWorkspaceId], blockIds)
+        }
+        return true
+      },
+      { workspaceId: id, subjects: rehome.length },
+    )
+    return carried === true
   }
 
   /** Purge every binary artifact (rows + blob bytes) of a board being deleted. No-op when the
@@ -814,30 +891,39 @@ export class WorkspaceService {
    * the choice is deterministic). A service mounted by no other board is omitted — the delete
    * cascade reclaims it as before. No-op (empty) when the service repos aren't wired.
    */
-  private async planSharedServiceRehome(id: string): Promise<ServiceRehome[]> {
+  private async planSharedServiceRehome(id: string): Promise<MountRehome[]> {
     if (!this.serviceRepository || !this.workspaceMountRepository) return []
     const blocks = await this.blockRepository.listByWorkspace(id)
-    const frameIds = blocks
-      .filter((b) => b.level === 'frame' && b.parentId === null)
-      .map((b) => b.id)
-    if (frameIds.length === 0) return []
-    const homed = await this.serviceRepository.listByFrameBlocks(frameIds)
+    const roots = blocks.filter(
+      (b) => (b.level === 'frame' || b.level === 'project') && b.parentId === null,
+    )
+    if (roots.length === 0) return []
+    // Root block ids are not unique across boards (every seeded board carries `blk_auth`), so a
+    // subject is homed here only when THIS board's root row carries its owner stamp. That stamp is
+    // also what the re-home moves, and it holds whether or not this board still mounts the subject.
+    const homedHere = new Set<string>()
+    for (const row of await this.blockRepository.findByIds(roots.map((b) => b.id))) {
+      if (row.workspaceId === id && row.ownerId) homedHere.add(row.ownerId)
+    }
+    const homed = (await subjectsOwningRoots(roots, this.subjectReaders()))
+      .filter((s) => homedHere.has(s.subjectId))
+      .map((s) => ({ id: s.subjectId }))
     if (homed.length === 0) return []
-    // One batched mount read for every homed service (not a listByService per service).
-    const mounts = await this.workspaceMountRepository.listByServiceIds(homed.map((s) => s.id))
+    // One batched mount read for every homed subject (not one per subject).
+    const mounts = await this.workspaceMountRepository.listBySubjectIds(homed.map((s) => s.id))
     const externalByService = new Map<string, WorkspaceMount[]>()
     for (const m of mounts) {
       if (m.workspaceId === id) continue // the home board's own mount is going away with it
-      const list = externalByService.get(m.serviceId)
+      const list = externalByService.get(m.subjectId)
       if (list) list.push(m)
-      else externalByService.set(m.serviceId, [m])
+      else externalByService.set(m.subjectId, [m])
     }
-    const rehome: ServiceRehome[] = []
+    const rehome: MountRehome[] = []
     for (const service of homed) {
       const external = externalByService.get(service.id)
       if (!external || external.length === 0) continue
       const target = external.reduce((a, b) => (a.createdAt <= b.createdAt ? a : b))
-      rehome.push({ serviceId: service.id, toWorkspaceId: target.workspaceId })
+      rehome.push({ subjectId: service.id, toWorkspaceId: target.workspaceId })
     }
     return rehome
   }

@@ -129,6 +129,8 @@ import type {
   WorkspaceSettingsModule,
 } from './module-shapes.js'
 
+export { createProjectsModule } from './projects-module.js'
+
 export function createServicesModule(deps: CoreDependencies): ServicesModule | undefined {
   const { serviceRepository, workspaceMountRepository } = deps
   if (!serviceRepository || !workspaceMountRepository) return undefined
@@ -1377,6 +1379,7 @@ export function createRecurringModule(
     clock: deps.clock,
     serviceRepository: deps.serviceRepository,
     workspaceMountRepository: deps.workspaceMountRepository,
+    resolveBinaryArtifactStore: deps.resolveBinaryArtifactStore,
     // Validates a `bug-intake` pipeline's schedule carries an `issueIntake` config whose source
     // is a connected task source. Absent (no task sources wired) → the presence check still runs.
     taskConnectionService,

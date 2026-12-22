@@ -6,6 +6,10 @@ import { defineMonorepoBootstrapConformance } from './core-monorepo-bootstrap.js
 import { defineCoreWorkspaceFeaturesConformance } from './core-workspace-features.js'
 import { defineCoreWorkspacesConformance } from './core-workspaces.js'
 import { defineCoreRiskPolicyTiersConformance } from './core-risk-policy-tiers.js'
+import { defineCoreProjectsConformance } from './core-projects.js'
+import { defineCoreResearchRunsConformance } from './core-research-runs.js'
+import { defineCoreProjectViewsConformance } from './core-project-views.js'
+import { defineCoreTaskProjectLinksConformance } from './core-task-project-links.js'
 
 // The core backend conformance (workspaces, run persistence, planning, and the remaining
 // workspace feature surfaces), split into cohesive sibling files so no single suite file grows
@@ -19,5 +23,9 @@ export function defineCoreConformance(harness: ConformanceHarness): void {
     defineCorePlanningConformance(harness)
     defineCoreWorkspaceFeaturesConformance(harness)
     defineCoreRiskPolicyTiersConformance(harness)
+    defineCoreProjectsConformance(harness)
+    defineCoreResearchRunsConformance(harness)
+    defineCoreProjectViewsConformance(harness)
+    defineCoreTaskProjectLinksConformance(harness)
   })
 }

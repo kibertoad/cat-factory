@@ -1,5 +1,279 @@
 # @cat-factory/kernel
 
+## 0.369.0
+
+### Minor Changes
+
+- f1549d0: A step whose capability credential is missing now parks instead of failing.
+  
+  - A dispatch that throws the new `CapabilityCredentialMissingError` parks the step on a capability
+    credential wait recording the key, the subject that declared it, its label, the onboarding
+    instructions and what the agent observed. The run panel shows them, links to the
+    capability-credentials panel, and any member resumes once the key is stored; a premature resume
+    is refused with `capability_credential_still_missing`.
+  - `PipelineStep.credentialWait` is now a union on `subject` (`personal`, `capability`). A wait
+    persisted before this release decodes as `unrecorded` rather than being read as personal: it
+    cannot be resumed (`credential_wait_unrecorded`), and its run must be restarted. Internal break.
+  - A new `project-definition` capability-credential subject resolves from the credential store
+    only, never from the deployment's environment.
+  - Public API: `capability_credential_missing` and `credential_wait_unrecorded` join the
+    unanswerable-wait reasons (OpenAPI 1.95.0, SDKs regenerated).
+- c153f58: A project pins a definition of its own kind when it is created. A project kind declares whether
+  its projects pin one (`definition: 'required' | 'optional'`), and creating such a project takes a
+  `definition` field naming the key, an optional version (the highest by default) and the values for
+  the definition's `inputs`. The project records the definition's version and content hash. The
+  refusals are `project_definition_required`, `project_definition_not_accepted`,
+  `project_definition_not_found` and `project_definition_inputs_invalid`.
+  
+  Definitions are read through one port, `ProjectDefinitionSource`, keyed by kind: the ones a
+  deployment registers in code on a `ProjectDefinitionRegistry` (a new option on `start()`,
+  `startLocal()` and the Worker, constructed with each kind's spec validator) composed with an
+  account's stored ones. A mothership-mode node reads the registered ones from the mothership over
+  `GET /internal/project-definitions` and refuses with `project_definitions_unreachable` when it
+  cannot.
+  
+  A project task's outcome sequence number is claimed per task (`reserveTaskSeq`), so a replayed or
+  retried start keeps its place; a taskless outcome still takes `reserveSeq` from the same order.
+  Adds the `project_task_seqs` table on D1 (`0116_project_task_seqs.sql`) and Postgres.
+- 146fad0: A project task's outcome body over the effective inline threshold is now offloaded to the
+  account's blob store, for every project kind, through one `ProjectOutcomeStore` that holds the body
+  as opaque JSON and leaves decoding to the kind's module. The body is an `outcome` artifact anchored
+  on the project's root block, exempt from the age-based retention sweep and reclaimed with the
+  project. Deleting the board that homes a project another board still mounts now carries the
+  artifacts anchored on its blocks to the board it is re-homed to, instead of purging them with the
+  board. A body that cannot be offloaded and is over the runtime's own row ceiling is refused with
+  `outcome_too_large_for_inline`; an offloaded body that cannot be read is refused with
+  `outcome_body_unavailable` (503).
+  
+  The create-project form lists the definitions of the picked kind the account can pin
+  (`GET /workspaces/:workspaceId/project-kinds/:kind/definitions`), each with a one-line summary its
+  kind's module writes (`ProjectKindModule.definitionSummary`), and renders the picked definition's
+  inputs, so a kind that pins a definition can be created from the board. Every project refusal
+  reason has translated copy. A research revision now records the text of the ad-hoc questions it
+  answers, so a later `clarify` or `refresh` task can ask them again.
+  
+  The public run-evidence surface lists and serves only the artifact kinds it documents, so an
+  `outcome` artifact never appears as run evidence.
+- 1d12bc8: Projects reach the public API (OpenAPI 1.97.0), for every project kind: list the project kinds and
+  read each one's JSON Schemas, publish and read a kind's definitions, create projects and link
+  services, create and run tasks under a project (`PublicProjectTask` under
+  `/api/v1/projects/{projectId}/tasks`), read a project's outcomes and the view its kind computes, and
+  resume a run parked on a missing capability credential
+  (`POST /api/v1/runs/{runId}/credential/resume`). A definition's spec, an outcome's body and a
+  project's view are opaque in the spec. The `/api/v1/tasks/{taskId}` operations that answer a
+  `PublicTask` refuse a project task with `task_owned_by_project`; the run projection and the event
+  stream serve both.
+  
+  A `ProjectKindModule` may now declare `view` (its reading of a project's outcomes) and `schemas`
+  (the valibot schemas of its spec, outcome body and view); the research kind declares both.
+  Publishing goes through `ProjectDefinitionPublisher`, which validates the spec with the kind's
+  module through the new `validateProjectDefinition`. `ProjectRecordRepository` gains a batched
+  `listPins` on both runtimes. The SDKs are regenerated.
+- 2665cce: A project task now runs, through one engine path for every project kind, and research is the
+  first kind that uses it.
+  
+  - A project kind ships a `ProjectKindModule`, its code half: how its definitions validate, how a
+    task is planned and its agent briefed, how a parked dispatch's checkpoint folds into the reply,
+    and which artifacts an outcome references. `ProjectKindModuleRegistry` is a new option on
+    `start()`, `startLocal()` and the Worker, defaulting to the built-in kinds' modules, and the
+    default definition registry validates exactly those kinds.
+  - The engine's `ProjectStepController` does the rest for every kind: it refuses a changed or
+    missing pinned definition, claims the task's outcome sequence when it first starts, fixes the
+    kind's plan on the step (`PipelineStep.project`), hands the agent the kind's brief
+    (`AgentRunContext.project`), parks on a credential the agent asks for with its partial output
+    kept on the step, and records one outcome per task, inline.
+  - The platform ships a built-in `research` kind (`defaultProjectKindRegistry()`, which now pins a
+    definition with `definition: 'required'`), the `research` task type (refused under a service with
+    `task_type_requires_project`), the `project-research` pipeline purpose and the `pl_research`
+    pipeline. Its `project-researcher` agent runs on the `ui` image as the new `container-project`
+    surface, dispatching the harness's `project` job.
+  - New refusals: `project_not_pinned`, `project_definition_changed`,
+    `project_task_already_recorded` and `outcome_too_large_for_inline`, plus the research kind's own
+    `research_nothing_to_ask`.
+  - The input gate does not judge a research task's description: its brief is the definition.
+  - The board's create-project form hides a kind that requires a definition until it can collect one.
+  
+  Public API 1.96.0: the task-type vocabulary gains `research`. SDKs regenerated.
+- 391c2ca: A task can link projects as read-only context. Every dispatch of the task reads each linked
+  project's current result, rendered by its kind's module (the new optional
+  `ProjectKindModule.renderContext`) or, for a kind that renders none, as the newest outcome of each
+  stream. It is summarised in the prompt's linked-context index and given in full as a
+  `project-<name>.md` file in `.cat-context/`. A research project contributes its folded findings
+  with coverage. The step records which outcome it read (`contextProjects`).
+  
+  A link is admitted only for a project of the task's organization (`project_link_invalid`) that has
+  a result to read, meaning at least one outcome (`project_has_no_result`). Links are made on the board's task inspector, over
+  `/workspaces/:workspaceId/blocks/:blockId/projects`, over the public
+  `/api/v1/tasks/{taskId}/projects` routes, with the create-time `projects` field, and through an
+  initiative item's `spawn.projects`. Public API 1.98.0; SDKs regenerated.
+  
+  Links live in a new `task_project_links` table on D1 (`0117_task_project_links.sql`) and Postgres,
+  and are dropped when either the task or the project is deleted. `ProjectRecordRepository` gains the
+  batched `listOutcomesOfProjects` and `projectsWithOutcomes` on both runtimes. The research-projects
+  initiative tracker is now ADR 0069.
+
+### Patch Changes
+
+- Updated dependencies [f1549d0]
+- Updated dependencies [c153f58]
+- Updated dependencies [146fad0]
+- Updated dependencies
+- Updated dependencies [1d12bc8]
+- Updated dependencies [2665cce]
+- Updated dependencies [391c2ca]
+  - @cat-factory/contracts@0.385.0
+
+## 0.368.0
+
+### Minor Changes
+
+- fec22dc: Generalize the board mount and the block and run owner stamp from services to mounted subjects,
+  ahead of projects. Internal break, with no behaviour change:
+  
+  - `WorkspaceMount.serviceId` is now `subjectId`, on the internal board snapshot and the mount
+    routes. The SPA ships with the same release.
+  - The `workspace_services` table is now `workspace_mounts` (`service_id` to `subject_id`), and
+    `blocks.service_id` and `agent_runs.service_id` are now `owner_id`. Migrations rename them in
+    place on D1 (`0113_mount_subjects.sql`) and Postgres.
+  - Kernel ports: `BlockRepository.listByOwners`/`setOwner`/`insert(…, ownerId)` and
+    `findById(s)`'s `ownerId`, `ExecutionRepository.listByOwners`,
+    `BootstrapJobRepository.listByOwners`, `WorkspaceMountRepository.listBySubjectIds`/
+    `countBySubjectIds`/`removeBySubjects`, and `MountRehome` (was `ServiceRehome`).
+  - Mothership mode: these port methods are the `/internal/persistence` method names, and the mount
+    record's `subjectId` is what the `serviceMount` scope rule reads, so a node and its mothership
+    must run the same build. A node one build behind gets `unknown_method` on every board that
+    mounts a service, and its mount writes are refused. Update the nodes together with the
+    mothership.
+- 20f9af0: Add project outcome persistence on both runtimes, for projects of any kind: account-published
+  project definitions (immutable per kind, key and version), the definition each project pins, an
+  atomic per-project outcome sequence, outcome revisions (first write wins, inline or offloaded body,
+  opaque to the platform) and the outcome-storage policy tiers. Migrations add five tables on D1
+  (`0115_project_outcomes.sql`) and Postgres. Deleting a project, or the board that homes it,
+  reclaims its records. Nothing writes these yet; the first project kind's run does in a later slice.
+- 6b25215: Add projects: account-owned peers of services, mounted onto boards and holding tasks under a
+  `project` root block. A deployment registers project kinds on the new `ProjectKindRegistry`
+  (`projectKindRegistry` on `start()`, `startLocal()` and the Worker overrides); a kind decides
+  which task types a project takes. New workspace routes create a project, link it to services,
+  and mount or unmount it; the board snapshot carries `projectCatalog` and `projectKinds`.
+  
+  Internal breaks: `WorkspaceMount` gains a required `subjectKind`, `blockTypeSchema` and
+  `blockLevelSchema` gain `project`, and the public, blueprint and fragment surfaces now take
+  `serviceFrameTypeSchema` (the same values they accepted before). Migrations add the `projects`
+  and `project_service_links` tables and `workspace_mounts.subject_kind` on D1 (`0114_projects.sql`)
+  and Postgres.
+  
+  The workspace-delete re-home plan now keeps only subjects in the board's own account and mounted
+  on it, so deleting a seeded board can no longer re-home another board's service that shares a
+  frame id.
+- fc07533: Add the generic project-definition and project-outcome contracts (the definition envelope with an
+  opaque kind-owned `spec`, the pin, the outcome revision envelope and the outcome-storage policy),
+  kernel's `ProjectDefinitionRegistry` with per-kind spec validators, the definition content hash
+  and the storage-policy resolver, plus the research kind's own spec, findings body, fold and
+  coverage built on them. Nothing reads them yet.
+
+### Patch Changes
+
+- Updated dependencies [fec22dc]
+- Updated dependencies [20f9af0]
+- Updated dependencies [6b25215]
+- Updated dependencies [aa80dd3]
+- Updated dependencies [fc07533]
+  - @cat-factory/contracts@0.384.0
+
+## 0.367.3
+
+### Patch Changes
+
+- Updated dependencies [86e1b94]
+  - @cat-factory/contracts@0.383.0
+
+## 0.367.2
+
+### Patch Changes
+
+- Updated dependencies [71dd42a]
+  - @cat-factory/contracts@0.382.0
+
+## 0.367.1
+
+### Patch Changes
+
+- Updated dependencies [0883cfa]
+  - @cat-factory/contracts@0.381.0
+
+## 0.367.0
+
+### Minor Changes
+
+- 534264e: Review effort levels and a challenge queue for the PR deep review.
+  
+  - A review task takes an effort level (`low`, `medium`, `high`, `xhigh`, `max`; `high` by default) on `taskTypeFields.reviewEffort`. A risk policy carries `postImplementationReviewEffort` (default `high`) for the post-implementation reviewer. The level sets the findings cap, whether unconfirmed findings are reported, whether each finding gets a verification pass, and the pr-reviewer's slice fan-out. The default `high` now runs a verification pass, so a default review spends more than before.
+  - Challenged findings queue: at most three investigators run at once, the rest read `queued`, and selection stays editable while they run. Resolve and dismiss wait for the queue to drain. Public API: `queued` joins the PR review finding challenge status (OpenAPI 1.92.0, SDKs regenerated).
+  - Internal break: the step field `pendingChallenge` is replaced by `challengeJobs`. A challenge in flight on an existing run when this deploys is dropped: the review returns to awaiting selection with that finding still marked `investigating`, so it cannot be challenged again, while the rest of the review resolves normally.
+
+### Patch Changes
+
+- Updated dependencies [534264e]
+  - @cat-factory/contracts@0.380.0
+
+## 0.366.0
+
+### Minor Changes
+
+- 69f364e: A risk policy now sets how verbose a requirements review is. `requirementFindingFloor` is the lowest severity the reviewer raises (`high`, `medium` or `low`). It defaults to `medium`, so `low` findings are no longer raised on existing policies either. `requirementFloorProgression` (null by default) moves that floor with the task estimate. Below `mediumFrom` only `high` is raised, from `mediumFrom` `high` and `medium`, and from `lowFrom` everything, read against the highest of the estimate's complexity, risk and impact. With no estimate on the task, the fixed floor applies. The reviewer prompt names the floor (`requirement-review` prompt v7), the engine drops anything returned below it, and each pass records the floor, where it came from and how many findings it dropped on `RequirementReview.findingFloor`. The review window shows that record, and the risk-policy editor gains the controls.
+  
+  `reviewItemSeveritySchema` moves to the new `requirement-finding-floor` module of `@cat-factory/contracts` and is still exported from the package root. Migration: D1 `0112_requirement_finding_floor`, plus a Drizzle migration on Node, adds `requirement_finding_floor` and `requirement_floor_progression` to `merge_threshold_presets` and `account_risk_policies`, and `finding_floor` to `requirement_reviews`.
+  
+  A requirements decision read through `/api/v1` carries the same record as `findingFloor` (`PublicRequirementsFindingFloor`, null on a review recorded without one), so a headless caller can tell a filtered review from one that found little: the OpenAPI surface is 1.91.0, and the SDKs are regenerated.
+
+### Patch Changes
+
+- Updated dependencies [69f364e]
+  - @cat-factory/contracts@0.379.0
+
+## 0.365.0
+
+### Minor Changes
+
+- 7c1214e: A task's refined requirements can be written into the description of the tracker issue(s) it came from, replacing it; every tracker keeps the previous description in its history. The requirements review window has an "Update linked issues" button, and a new workspace writeback setting, `writebackRequirementsToDescription` (off by default), does the same automatically when a requirements review settles and the run moves on. The write is idempotent by content: an issue already holding the document is left alone and reported `already_current`. The last outcome per issue is recorded on the review (`issueWriteback`) and listed in the window, and counted on `writeback.requirements_description`. Jira receives ADF, now with nested lists, code blocks, quotes, emphasis and links, sized against Jira's 32,767-character field limit; that converter also improves the Jira tickets the platform files and every Jira comment it writes.
+  
+  New internal route `POST /workspaces/:workspaceId/blocks/:blockId/requirement-review/update-linked-issues`, two conflict reasons (`refined_requirements_unavailable`, `no_linked_issues`), a new `IssueWritebackProvider.writeRefinedRequirements` port method, an optional `TaskSourceWritebackAdapter.replaceDescription` (implemented for Jira, Linear, GitHub Issues and GitLab Issues) and an optional `replaceIssueBody` on the GitHub and VCS client ports. `RequirementReviewRepository` gains `recordIssueWriteback`.
+  
+  The tracker writeback's exactly-once marker for comments is now one generic table, `writeback_posts`, replacing `review_question_posts`: the migration (D1 `0111`, a Drizzle migration on Node) copies the parked-review question markers over and drops the old table, and `reviewQuestionPostRepository` becomes `writebackPostRepository` on `IssueWritebackService` and the persistence RPC. Its claim answers `claimed`, `posted` or `held` in one statement. The same migration adds `tracker_settings.writeback_requirements_to_description` and `requirement_reviews.issue_writeback`.
+
+### Patch Changes
+
+- Updated dependencies [7c1214e]
+  - @cat-factory/contracts@0.378.0
+
+## 0.364.0
+
+### Minor Changes
+
+- dbbcfd9: Images can be attached to a task as context, when creating it or later from the inspector (up to six per task). They are stored as `context` artifacts in the account's binary-artifact storage, at the workspace that homes the task (so a task under a shared service keeps one set whichever board attached them), kept for as long as the task exists, moved with it when it is dragged into a service homed elsewhere, and removed with it. The retention sweep reclaims any whose task no longer exists. Only a task takes images: an upload naming another block is refused with `task_image_block_not_task`.
+  
+  The agents that work on the task are shown them as real image input wherever their model path accepts images: an inline step attaches them to its model request, the requirements, clarity and brainstorm reviewers do the same, and a container step on an image-capable CLI gets them as files under `.cat-context/task-images/`. Where a step cannot carry an image (a text-only model, an undeclared model, a Pi or Codex container, the ambient text-only inline path, a consensus panel or a delegated executor) its prompt names the images and states why they were withheld.
+  
+  `GET /api/v1/runs/{runId}/artifacts` can now list a `context` artifact (task-scoped) beside screenshots, references and assets: the OpenAPI surface is 1.90.0. The executor image is 1.164.0, which parses the new `taskImages` job field and reports it on the capability handshake.
+
+### Patch Changes
+
+- Updated dependencies [dbbcfd9]
+  - @cat-factory/contracts@0.377.0
+
+## 0.363.2
+
+### Patch Changes
+
+- 31f32a1: A gate parameter's declared default now reaches the gate. The new contracts helper `effectiveGateConfigFields` fills every parameter a step leaves unanswered (absent, a blank string or an empty multi-select) with the default the gate declared, and every reader goes through it: pipeline save and run admission validate its result, the engine freezes it onto the gate state, and the pipeline builder renders it. The builder still stores only what the author chose, so a default the deployment changes later reaches existing pipelines.
+  
+  A `required` gate parameter with no value and no default is now refused at pipeline save and at run admission (start, retry and restart), also when the step carries no gate configuration at all. The refusal is a 422 with `details.reason: 'gate_config_fields_invalid'` and a `problems` list; the reason is exported as `GATE_CONFIG_REFUSAL_REASONS` and the SPA shows translated copy for it. The builder also shows a hint for such a step before save.
+  
+  Boot now refuses a descriptor field whose declared default breaks its own rules (for example a number outside `min`/`max`) with `<surface>_field_default_invalid`, because every door fills defaults in and such a default would refuse every creation for a value the caller never sent.
+- Updated dependencies [09ccd89]
+- Updated dependencies [31f32a1]
+  - @cat-factory/contracts@0.376.0
+
 ## 0.363.1
 
 ### Patch Changes

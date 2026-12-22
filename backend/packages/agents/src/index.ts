@@ -107,6 +107,7 @@ export {
   SPEC_AWARE_TRAIT,
   BINARY_STORAGE_TRAIT,
   DESIGN_IMAGES_TRAIT,
+  TASK_IMAGES_TRAIT,
   INTERVIEW_GATE_TRAIT,
   CURATION_GATE_TRAIT,
   REVIEW_SKILLS_TRAIT,
@@ -249,6 +250,19 @@ export {
   GENERATED_BINARY_DIR,
   designImagesSection,
 } from './agents/prompts/standard.js'
+export {
+  TASK_IMAGE_DIR,
+  renderTaskImages,
+  taskImagesSection,
+} from './agents/prompts/task-images.js'
+export {
+  type InlineImageOutcome,
+  type InlineImageStore,
+  type LoadedDesignImage,
+  imageParts,
+  inlineImageStore,
+  prepareInlineImages,
+} from './agents/runtime/design-images.js'
 export { toolServersSection } from './agents/prompts/capabilities.js'
 export {
   type AcceptanceAgentKind,
@@ -539,6 +553,13 @@ export {
   FRAGMENT_BRIEF_SYSTEM_PROMPT,
   renderFragmentBriefPrompt,
 } from './agents/prompts/fragment-brief.js'
+export {
+  FINDINGS_SHAPE_HINT,
+  PROJECT_RESEARCHER_AGENT_KINDS,
+  PROJECT_RESEARCHER_KIND,
+  projectResearcherUserPrompt,
+  registerProjectResearcherAgent,
+} from './agents/kinds/project-researcher.js'
 export {
   ENVIRONMENT_ANALYST_KIND,
   ENVIRONMENT_ANALYST_AGENT_KINDS,

@@ -8,6 +8,8 @@ export {
   ValidationError,
   ConflictError,
   CredentialRequiredError,
+  CapabilityCredentialMissingError,
+  type MissingCapabilityCredential,
   ForbiddenError,
   UnavailableError,
   UnauthorizedError,
@@ -252,6 +254,7 @@ export {
   BUGFIX_PIPELINE_ID,
   TEST_VERIFIED_BUGFIX_PIPELINE_ID,
   BUG_FISHING_PIPELINE_ID,
+  RESEARCH_PIPELINE_ID,
   CODE_COMMENTS_PIPELINE_ID,
   BUSINESS_DOCS_PIPELINE_ID,
   DOCUMENT_PIPELINE_ID,
@@ -894,6 +897,8 @@ export {
   describeFreshnessGap,
   freshnessHeaderLines,
 } from './domain/document-freshness.js'
+// Which result of a linked project a dispatch read, recorded on the step.
+export type { StepContextProject } from '@cat-factory/contracts'
 
 // Tiered consensus selection: which of a step's candidate model groups a task's estimate earns.
 export {
@@ -1182,3 +1187,51 @@ export {
 } from './domain/notification-audience.js'
 
 export { type TaskContextView, renderTaskContext } from './shared/tasks-prompt.logic.js'
+
+// Project definitions a deployment registers in code, and the content hash a project pins.
+export {
+  ProjectDefinitionRegistry,
+  projectDefinitionContentHash,
+  validateProjectDefinition,
+} from './domain/project-definition-registry.js'
+
+// The account, workspace and project tiers of the outcome-storage policy, and where an outcome
+// body is placed under it.
+export {
+  type EffectiveOutcomeStoragePolicy,
+  type OutcomePlacement,
+  placeOutcomeBody,
+  resolveOutcomeStoragePolicy,
+} from './domain/outcome-storage-policy.js'
+
+// Project kinds a deployment registers in code, and the mount-subject reads that resolve a
+// mounted service or project to its root block.
+export {
+  ProjectKindRegistry,
+  defaultProjectDefinitionRegistry,
+  defaultProjectKindModuleRegistry,
+  defaultProjectKindRegistry,
+  projectKindTaskType,
+} from './domain/project-kind-registry.js'
+// The code half of a project kind, and the research kind the platform ships.
+export {
+  type ProjectKindModule,
+  ProjectKindModuleRegistry,
+  type ProjectTaskInput,
+  type ProjectTaskPlan,
+  type ProjectViewInput,
+  type ProjectContextRendering,
+} from './domain/project-kind-module.js'
+export {
+  PROJECT_RESEARCHER_AGENT_KIND,
+  RESEARCH_PROJECT_KIND,
+  mergeFindingsBodies,
+  researchKindModule,
+  selectQuestionIds,
+} from './domain/research-kind.js'
+export {
+  type MountSubjectReaders,
+  type MountSubjectRoot,
+  rootBlocksOfMounts,
+  subjectsOwningRoots,
+} from './domain/mount-subjects.js'
